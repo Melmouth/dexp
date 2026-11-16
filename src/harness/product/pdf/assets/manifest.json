@@ -1,0 +1,23 @@
+{
+  "pele": {
+    "version": "1.8.0",
+    "source": "npm:pele/dist/pele.global.js",
+    "license": "MIT",
+    "uncompressed_sha256": "9bf34b3a9a19351dc69d0d238e365560331a8ae392c41656df7f5090653253d0"
+  },
+  "fonts": {
+    "version": "2.37",
+    "source": "https://github.com/dejavu-fonts/dejavu-fonts/releases/tag/version_2_37",
+    "license": "Bitstream Vera and public domain"
+  },
+  "sha256": {
+    "DejaVuSans-Bold.ttf": "5c1247acef7f2b8522a31742c76d6adcb5569bacc0be7ceaa4dc39dd252ce895",
+    "DejaVuSans-BoldOblique.ttf": "58d78a24ddff9ab30427550d68f0b9b7dd28d6690f9f4b3e4ebac7105252e9b2",
+    "DejaVuSans-Oblique.ttf": "2d7b524ce7d51db78591b4e19c8185b89f3af0aa6534c5e524cf0c6f4ea673de",
+    "DejaVuSans.ttf": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+    "DejaVuSansMono.ttf": "c805f9436dbc268644c1d9584f01a601a653e028e08fd74b9b949f6cf8304d88",
+    "dejavu-license.txt": "e180b3d65bf650dffffd71dd21b6180767b469a18dd87e1d8552be69bb9ecdf0",
+    "pele-license.txt": "311bccc30de6f7b9cbfb64232bb0c911ccb2191abe316550813ae25b2c7925b9",
+    "pele.global.js.gz": "ac02fa6c9a3cf80ee90f55d446a551550a833293441a03379f05aae36327effc"
+  }
+}

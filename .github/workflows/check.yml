@@ -1,0 +1,214 @@
+name: Check
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      base_image:
+        description: Qualified CPython/Debian base image including @sha256 digest
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  local-contracts:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.14.0'
+          cache: npm
+          cache-dependency-path: apps/console/package-lock.json
+      - run: python -m pip install uv==0.11.24
+      - run: uv lock --check
+      - run: make install
+      - run: make check
+      - run: uv run python -m build --wheel
+  shared-ui:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.14.0'
+          cache: npm
+          cache-dependency-path: apps/console/package-lock.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - run: python -m pip install uv==0.11.24
+      - run: uv lock --check
+      - run: make install
+      - run: make product-build
+      - run: npm --prefix apps/console exec -- playwright install --with-deps chromium
+      - run: make product-e2e
+      - run: npm --prefix apps/console run test:ux
+      - run: npm --prefix apps/console run test:knowledge
+      - run: npm --prefix apps/console run test:collaboration
+      - run: npm --prefix apps/console run test:renderer
+      - run: npm --prefix apps/console run test:sessions
+      - run: npm --prefix apps/console run test:demo
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shared-ui-qualification
+          path: apps/console/dist/qualification
+  shared-state:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - run: python -m pip install uv==0.11.24
+      - run: uv sync --locked --extra dev --extra data --extra mcp --extra product
+      - run: test -x /usr/lib/postgresql/16/bin/initdb
+      - run: make product-state-check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shared-state-postgresql-qualification
+          path: dist/qualification/shared-state-*
+  desktop-windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.14.0'
+          cache: npm
+          cache-dependency-path: apps/console/package-lock.json
+      - run: npm --prefix apps/console ci --ignore-scripts
+      - run: npm --prefix apps/console run build
+      - run: npm --prefix apps/console test
+      - run: npm --prefix apps/console run dist:desktop:win
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-desktop-unsigned-qualification
+          path: apps/console/dist/installers/*.exe
+  installed-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11.15'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.14.0'
+          cache: npm
+          cache-dependency-path: apps/console/package-lock.json
+      - run: python -m pip install uv==0.11.24
+      - run: uv lock --check
+      - run: make install
+      - run: make product-build
+      - run: make product-dependencies
+      - run: uv run python tools/build_product_release.py --output dist/ci-package
+      - name: Install, migrate disposable PostgreSQL, repeat and check actual HTTP health
+        run: |
+          uv run python - <<'PY'
+          from pathlib import Path
+          import subprocess,sys
+          archives=list(Path('dist/ci-package').glob('*.zip'))
+          if len(archives)!=1: raise SystemExit('Expected one engineering product bundle')
+          subprocess.run([sys.executable,'tools/qualify_product_installation.py','--archive',str(archives[0]),
+              '--output','dist/qualification/installed-package.json','--qualification','--with-disposable-postgres','--offline'],check=True)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: installed-package-engineering-qualification
+          path: |
+            dist/qualification/installed-package.json
+            dist/ci-package/*.zip
+  signed-candidate:
+    if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: [local-contracts, shared-state, shared-ui, installed-package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: release-signing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11.15'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.14.0'
+      - run: python -m pip install uv==0.11.24
+      - run: uv lock --check
+      - run: make install
+      - run: make product-build
+      - run: make product-dependencies
+      - name: Admit publisher key from protected release environment
+        env:
+          HARNESS_CI_PUBLISHER_KEY: ${{ secrets.HARNESS_PUBLISHER_SIGNING_KEY_PEM }}
+        run: |
+          uv run python - <<'PY'
+          import os
+          from pathlib import Path
+          from cryptography.hazmat.primitives import serialization
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+          raw=os.environ.pop('HARNESS_CI_PUBLISHER_KEY','')
+          if not raw: raise SystemExit('Publisher signing key is required; unsigned fallback is forbidden')
+          key=serialization.load_pem_private_key(raw.encode(),password=None)
+          if not isinstance(key,Ed25519PrivateKey): raise SystemExit('An Ed25519 publisher key is required')
+          root=Path(os.environ['RUNNER_TEMP'])
+          fd=os.open(root/'harness-publisher.key',os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+          with os.fdopen(fd,'wb') as f: f.write(raw.encode())
+          (root/'harness-publisher.pub').write_bytes(key.public_key().public_bytes(serialization.Encoding.PEM,serialization.PublicFormat.SubjectPublicKeyInfo))
+          PY
+      - name: Build signed candidate and immutable image context
+        id: candidate
+        env:
+          BASE_IMAGE: ${{ inputs.base_image }}
+        run: |
+          uv run python tools/build_product_release.py --output dist/signed-candidate --private-key "$RUNNER_TEMP/harness-publisher.key" --public-key "$RUNNER_TEMP/harness-publisher.pub"
+          uv run python - <<'PY'
+          import os,subprocess,sys
+          from pathlib import Path
+          from harness.product_release import extract_product_archive,verify_bundle
+          root=Path(os.environ['RUNNER_TEMP']); archives=list(Path('dist/signed-candidate').glob('*.zip'))
+          if len(archives)!=1: raise SystemExit('Expected exactly one signed candidate')
+          bundle=extract_product_archive(archives[0],root/'harness-admitted-bundle')
+          value=verify_bundle(bundle,root/'harness-publisher.pub')
+          subprocess.run([sys.executable,'product/deployment/prepare_context.py','--bundle',str(bundle),
+              '--output',str(root/'harness-image-context'),'--base-image',os.environ['BASE_IMAGE'],
+              '--public-key',str(root/'harness-publisher.pub')],check=True)
+          subprocess.run([sys.executable,'tools/qualify_product_installation.py','--archive',str(archives[0]),
+              '--public-key',str(root/'harness-publisher.pub'),'--output','dist/qualification/signed-installation.json',
+              '--with-disposable-postgres','--offline'],check=True)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('product_version='+value['version']+'\n')
+          PY
+      - name: Build and qualify the local container without source/model network
+        env:
+          PRODUCT_VERSION: ${{ steps.candidate.outputs.product_version }}
+        run: |
+          docker build --tag data-harness:qualification "$RUNNER_TEMP/harness-image-context"
+          uv run python tools/qualify_product_container.py --image data-harness:qualification --expected-product-version "$PRODUCT_VERSION" --output dist/qualification/local-container.json
+          mkdir -p dist/container
+          docker image save --output dist/container/data-harness.tar data-harness:qualification
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-server-candidate-target-acceptance-required
+          path: |
+            dist/signed-candidate/*.zip
+            dist/qualification/signed-installation.json
+            dist/qualification/local-container.json
+            dist/container/data-harness.tar
+      - name: Remove ephemeral publisher key
+        if: always()
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          (Path(os.environ['RUNNER_TEMP'])/'harness-publisher.key').unlink(missing_ok=True)
+          PY

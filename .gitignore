@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.harness/
+.env
+output/
+*.db
+*.db-wal
+*.db-shm
+node_modules/
+.vite-plus/
+playwright-report/
+test-results/
+*.sqlite-wal
+*.sqlite-shm
+
+.sandbox/
+
+# Historical local source infrastructure; never product source.
+db_sandbox_demo/

@@ -1,0 +1,6 @@
+version: 2
+sources:
+  - name: bronze
+    schema: landing
+    tables:
+      - name: raw_api_record

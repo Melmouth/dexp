@@ -1,0 +1,1824 @@
+{
+  "source_version": "0.6.1",
+  "source_kind": "immutable_installed_wheel",
+  "scope": "Synthetic existing graph, column lineage, ETL traversal, knowledge search and relationship behavior; no source, model or customer state",
+  "normalizations": [
+    "Native annotation and relation IDs are deterministic fixture UUIDs",
+    "Native annotation and relation creation times are fixed fixture timestamps"
+  ],
+  "behavior": {
+    "investigation": {
+      "resource": "data://warehouse/silver/suppliers",
+      "metadata": {
+        "id": "data://warehouse/silver/suppliers",
+        "status": "active",
+        "properties": {
+          "columns": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "organisation_id",
+              "type": "text"
+            },
+            {
+              "name": "valid_from",
+              "type": "text"
+            },
+            {
+              "name": "valid_to",
+              "type": "text"
+            },
+            {
+              "name": "deleted",
+              "type": "text"
+            }
+          ],
+          "description": "Fournisseurs et commandes par organisation"
+        },
+        "conflicts": {},
+        "observations": [
+          {
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "node": {
+              "id": "data://warehouse/silver/suppliers",
+              "kind": "dataset",
+              "name": "suppliers",
+              "namespace": "silver",
+              "properties": {
+                "columns": [
+                  {
+                    "name": "id",
+                    "type": "text"
+                  },
+                  {
+                    "name": "organisation_id",
+                    "type": "text"
+                  },
+                  {
+                    "name": "valid_from",
+                    "type": "text"
+                  },
+                  {
+                    "name": "valid_to",
+                    "type": "text"
+                  },
+                  {
+                    "name": "deleted",
+                    "type": "text"
+                  }
+                ],
+                "description": "Fournisseurs et commandes par organisation"
+              },
+              "provenance": {
+                "confidence": null,
+                "method": "declared",
+                "ref": "fixture:architecture-golden"
+              }
+            }
+          }
+        ],
+        "kind": "dataset",
+        "name": "suppliers",
+        "namespace": "silver",
+        "schema_status": "current",
+        "columns_observed_at": "2026-01-01T12:00:00.000000+00:00"
+      },
+      "profile": {
+        "status": "not_requested",
+        "reason": "metadata_only",
+        "metrics": [],
+        "row_count": null
+      },
+      "lineage": {
+        "resource": "data://warehouse/silver/suppliers",
+        "direction": "upstream",
+        "resources": [
+          "data://warehouse/gold/supplier_orders",
+          "data://warehouse/raw/orders",
+          "data://warehouse/raw/suppliers",
+          "data://warehouse/silver/suppliers",
+          "urn:operation:aggregate",
+          "urn:operation:feedback",
+          "urn:operation:normalize"
+        ],
+        "edges": [
+          {
+            "id": "urn:edge:golden:2",
+            "kind": "writes",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "urn:operation:normalize",
+            "target": "data://warehouse/silver/suppliers",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          },
+          {
+            "id": "urn:edge:golden:6",
+            "kind": "writes",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "urn:operation:feedback",
+            "target": "data://warehouse/silver/suppliers",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          },
+          {
+            "id": "urn:edge:golden:0",
+            "kind": "reads",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "data://warehouse/raw/orders",
+            "target": "urn:operation:normalize",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          },
+          {
+            "id": "urn:edge:golden:1",
+            "kind": "reads",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "data://warehouse/raw/suppliers",
+            "target": "urn:operation:normalize",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          },
+          {
+            "id": "urn:edge:golden:5",
+            "kind": "reads",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "data://warehouse/gold/supplier_orders",
+            "target": "urn:operation:feedback",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          },
+          {
+            "id": "urn:edge:golden:4",
+            "kind": "writes",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "urn:operation:aggregate",
+            "target": "data://warehouse/gold/supplier_orders",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          },
+          {
+            "id": "urn:edge:golden:3",
+            "kind": "reads",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "data://warehouse/silver/suppliers",
+            "target": "urn:operation:aggregate",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          }
+        ],
+        "truncated": false
+      },
+      "graph": {
+        "schema_version": 1,
+        "resource": "data://warehouse/silver/suppliers",
+        "direction": "upstream",
+        "resources": [
+          "data://warehouse/gold/supplier_orders",
+          "data://warehouse/raw/orders",
+          "data://warehouse/raw/suppliers",
+          "data://warehouse/silver/suppliers",
+          "urn:operation:aggregate",
+          "urn:operation:feedback",
+          "urn:operation:normalize"
+        ],
+        "edges": [
+          {
+            "id": "urn:edge:golden:2",
+            "kind": "writes",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "urn:operation:normalize",
+            "target": "data://warehouse/silver/suppliers",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          },
+          {
+            "id": "urn:edge:golden:6",
+            "kind": "writes",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "urn:operation:feedback",
+            "target": "data://warehouse/silver/suppliers",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          },
+          {
+            "id": "urn:edge:golden:0",
+            "kind": "reads",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "data://warehouse/raw/orders",
+            "target": "urn:operation:normalize",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          },
+          {
+            "id": "urn:edge:golden:1",
+            "kind": "reads",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "data://warehouse/raw/suppliers",
+            "target": "urn:operation:normalize",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          },
+          {
+            "id": "urn:edge:golden:5",
+            "kind": "reads",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "data://warehouse/gold/supplier_orders",
+            "target": "urn:operation:feedback",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          },
+          {
+            "id": "urn:edge:golden:4",
+            "kind": "writes",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "urn:operation:aggregate",
+            "target": "data://warehouse/gold/supplier_orders",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          },
+          {
+            "id": "urn:edge:golden:3",
+            "kind": "reads",
+            "properties": {},
+            "provenance": {
+              "confidence": null,
+              "method": "declared",
+              "ref": "fixture:architecture-golden"
+            },
+            "source": "data://warehouse/silver/suppliers",
+            "target": "urn:operation:aggregate",
+            "connector": "warehouse",
+            "snapshot_id": "fixture-revision-1",
+            "observed_at": "2026-01-01T12:00:00.000000+00:00",
+            "status": "active",
+            "observation_status": "active"
+          }
+        ],
+        "truncated": false,
+        "depth": 5,
+        "depth_unit": "graph_edges",
+        "depth_reached": 3,
+        "distances_in_graph_edges": {
+          "data://warehouse/silver/suppliers": 0,
+          "urn:operation:normalize": 1,
+          "urn:operation:feedback": 1,
+          "data://warehouse/raw/orders": 2,
+          "data://warehouse/raw/suppliers": 2,
+          "data://warehouse/gold/supplier_orders": 2,
+          "urn:operation:aggregate": 3
+        },
+        "truncation_reasons": [],
+        "frontier": [],
+        "complete_within_depth": true,
+        "max_nodes": 1000,
+        "max_edges": 5000,
+        "nodes": [
+          {
+            "id": "data://warehouse/gold/supplier_orders",
+            "status": "active",
+            "properties": {
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "text"
+                },
+                {
+                  "name": "supplier_id",
+                  "type": "text"
+                }
+              ],
+              "description": "Fournisseurs et commandes par organisation"
+            },
+            "conflicts": {},
+            "observations": [
+              {
+                "connector": "warehouse",
+                "snapshot_id": "fixture-revision-1",
+                "observed_at": "2026-01-01T12:00:00.000000+00:00",
+                "status": "active",
+                "node": {
+                  "id": "data://warehouse/gold/supplier_orders",
+                  "kind": "dataset",
+                  "name": "supplier_orders",
+                  "namespace": "gold",
+                  "properties": {
+                    "columns": [
+                      {
+                        "name": "id",
+                        "type": "text"
+                      },
+                      {
+                        "name": "supplier_id",
+                        "type": "text"
+                      }
+                    ],
+                    "description": "Fournisseurs et commandes par organisation"
+                  },
+                  "provenance": {
+                    "confidence": null,
+                    "method": "declared",
+                    "ref": "fixture:architecture-golden"
+                  }
+                }
+              }
+            ],
+            "kind": "dataset",
+            "name": "supplier_orders",
+            "namespace": "gold",
+            "schema_status": "current",
+            "columns_observed_at": "2026-01-01T12:00:00.000000+00:00"
+          },
+          {
+            "id": "data://warehouse/raw/orders",
+            "status": "active",
+            "properties": {
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "text"
+                },
+                {
+                  "name": "supplier_id",
+                  "type": "text"
+                },
+                {
+                  "name": "organisation_id",
+                  "type": "text"
+                },
+                {
+                  "name": "ordered_at",
+                  "type": "text"
+                }
+              ],
+              "description": "Fournisseurs et commandes par organisation"
+            },
+            "conflicts": {},
+            "observations": [
+              {
+                "connector": "warehouse",
+                "snapshot_id": "fixture-revision-1",
+                "observed_at": "2026-01-01T12:00:00.000000+00:00",
+                "status": "active",
+                "node": {
+                  "id": "data://warehouse/raw/orders",
+                  "kind": "dataset",
+                  "name": "orders",
+                  "namespace": "raw",
+                  "properties": {
+                    "columns": [
+                      {
+                        "name": "id",
+                        "type": "text"
+                      },
+                      {
+                        "name": "supplier_id",
+                        "type": "text"
+                      },
+                      {
+                        "name": "organisation_id",
+                        "type": "text"
+                      },
+                      {
+                        "name": "ordered_at",
+                        "type": "text"
+                      }
+                    ],
+                    "description": "Fournisseurs et commandes par organisation"
+                  },
+                  "provenance": {
+                    "confidence": null,
+                    "method": "declared",
+                    "ref": "fixture:architecture-golden"
+                  }
+                }
+              }
+            ],
+            "kind": "dataset",
+            "name": "orders",
+            "namespace": "raw",
+            "schema_status": "current",
+            "columns_observed_at": "2026-01-01T12:00:00.000000+00:00"
+          },
+          {
+            "id": "data://warehouse/raw/suppliers",
+            "status": "active",
+            "properties": {
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "text"
+                },
+                {
+                  "name": "organisation_id",
+                  "type": "text"
+                },
+                {
+                  "name": "valid_from",
+                  "type": "text"
+                },
+                {
+                  "name": "valid_to",
+                  "type": "text"
+                },
+                {
+                  "name": "deleted",
+                  "type": "text"
+                }
+              ],
+              "description": "Fournisseurs et commandes par organisation"
+            },
+            "conflicts": {},
+            "observations": [
+              {
+                "connector": "warehouse",
+                "snapshot_id": "fixture-revision-1",
+                "observed_at": "2026-01-01T12:00:00.000000+00:00",
+                "status": "active",
+                "node": {
+                  "id": "data://warehouse/raw/suppliers",
+                  "kind": "dataset",
+                  "name": "suppliers",
+                  "namespace": "raw",
+                  "properties": {
+                    "columns": [
+                      {
+                        "name": "id",
+                        "type": "text"
+                      },
+                      {
+                        "name": "organisation_id",
+                        "type": "text"
+                      },
+                      {
+                        "name": "valid_from",
+                        "type": "text"
+                      },
+                      {
+                        "name": "valid_to",
+                        "type": "text"
+                      },
+                      {
+                        "name": "deleted",
+                        "type": "text"
+                      }
+                    ],
+                    "description": "Fournisseurs et commandes par organisation"
+                  },
+                  "provenance": {
+                    "confidence": null,
+                    "method": "declared",
+                    "ref": "fixture:architecture-golden"
+                  }
+                }
+              }
+            ],
+            "kind": "dataset",
+            "name": "suppliers",
+            "namespace": "raw",
+            "schema_status": "current",
+            "columns_observed_at": "2026-01-01T12:00:00.000000+00:00"
+          },
+          {
+            "id": "data://warehouse/silver/suppliers",
+            "status": "active",
+            "properties": {
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "text"
+                },
+                {
+                  "name": "organisation_id",
+                  "type": "text"
+                },
+                {
+                  "name": "valid_from",
+                  "type": "text"
+                },
+                {
+                  "name": "valid_to",
+                  "type": "text"
+                },
+                {
+                  "name": "deleted",
+                  "type": "text"
+                }
+              ],
+              "description": "Fournisseurs et commandes par organisation"
+            },
+            "conflicts": {},
+            "observations": [
+              {
+                "connector": "warehouse",
+                "snapshot_id": "fixture-revision-1",
+                "observed_at": "2026-01-01T12:00:00.000000+00:00",
+                "status": "active",
+                "node": {
+                  "id": "data://warehouse/silver/suppliers",
+                  "kind": "dataset",
+                  "name": "suppliers",
+                  "namespace": "silver",
+                  "properties": {
+                    "columns": [
+                      {
+                        "name": "id",
+                        "type": "text"
+                      },
+                      {
+                        "name": "organisation_id",
+                        "type": "text"
+                      },
+                      {
+                        "name": "valid_from",
+                        "type": "text"
+                      },
+                      {
+                        "name": "valid_to",
+                        "type": "text"
+                      },
+                      {
+                        "name": "deleted",
+                        "type": "text"
+                      }
+                    ],
+                    "description": "Fournisseurs et commandes par organisation"
+                  },
+                  "provenance": {
+                    "confidence": null,
+                    "method": "declared",
+                    "ref": "fixture:architecture-golden"
+                  }
+                }
+              }
+            ],
+            "kind": "dataset",
+            "name": "suppliers",
+            "namespace": "silver",
+            "schema_status": "current",
+            "columns_observed_at": "2026-01-01T12:00:00.000000+00:00"
+          },
+          {
+            "id": "urn:operation:aggregate",
+            "status": "active",
+            "properties": {
+              "expression": "preserve orders with applicable supplier version"
+            },
+            "conflicts": {},
+            "observations": [
+              {
+                "connector": "warehouse",
+                "snapshot_id": "fixture-revision-1",
+                "observed_at": "2026-01-01T12:00:00.000000+00:00",
+                "status": "active",
+                "node": {
+                  "id": "urn:operation:aggregate",
+                  "kind": "operation",
+                  "name": "aggregate",
+                  "namespace": "",
+                  "properties": {
+                    "expression": "preserve orders with applicable supplier version"
+                  },
+                  "provenance": {
+                    "confidence": null,
+                    "method": "declared",
+                    "ref": "fixture:architecture-golden"
+                  }
+                }
+              }
+            ],
+            "kind": "operation",
+            "name": "aggregate",
+            "namespace": "",
+            "schema_status": "not_applicable",
+            "columns_observed_at": null
+          },
+          {
+            "id": "urn:operation:feedback",
+            "status": "active",
+            "properties": {
+              "expression": "declared cycle for traversal protection"
+            },
+            "conflicts": {},
+            "observations": [
+              {
+                "connector": "warehouse",
+                "snapshot_id": "fixture-revision-1",
+                "observed_at": "2026-01-01T12:00:00.000000+00:00",
+                "status": "active",
+                "node": {
+                  "id": "urn:operation:feedback",
+                  "kind": "operation",
+                  "name": "feedback",
+                  "namespace": "",
+                  "properties": {
+                    "expression": "declared cycle for traversal protection"
+                  },
+                  "provenance": {
+                    "confidence": null,
+                    "method": "declared",
+                    "ref": "fixture:architecture-golden"
+                  }
+                }
+              }
+            ],
+            "kind": "operation",
+            "name": "feedback",
+            "namespace": "",
+            "schema_status": "not_applicable",
+            "columns_observed_at": null
+          },
+          {
+            "id": "urn:operation:normalize",
+            "status": "active",
+            "properties": {
+              "expression": "keep latest supplier version per organisation"
+            },
+            "conflicts": {},
+            "observations": [
+              {
+                "connector": "warehouse",
+                "snapshot_id": "fixture-revision-1",
+                "observed_at": "2026-01-01T12:00:00.000000+00:00",
+                "status": "active",
+                "node": {
+                  "id": "urn:operation:normalize",
+                  "kind": "operation",
+                  "name": "normalize",
+                  "namespace": "",
+                  "properties": {
+                    "expression": "keep latest supplier version per organisation"
+                  },
+                  "provenance": {
+                    "confidence": null,
+                    "method": "declared",
+                    "ref": "fixture:architecture-golden"
+                  }
+                }
+              }
+            ],
+            "kind": "operation",
+            "name": "normalize",
+            "namespace": "",
+            "schema_status": "not_applicable",
+            "columns_observed_at": null
+          }
+        ],
+        "semantics": "Dependency traversal uses lineage, reads and writes only; joins are independent associations."
+      },
+      "annotations": [
+        {
+          "id": "00000000000000000000000000000001",
+          "resource": "data://warehouse/silver/suppliers",
+          "kind": "alias",
+          "text": "Définition fournisseur : alias",
+          "status": "proposed",
+          "provenance": "fixture:reviewed-context",
+          "created_at": "2026-01-01T12:00:00+00:00",
+          "legacy_annotation_id": 1,
+          "scope": "table",
+          "column_name": "",
+          "confirmations": 0,
+          "confirmed_by": "",
+          "created_by": "fixture:reviewed-context"
+        },
+        {
+          "id": "00000000000000000000000000000002",
+          "resource": "data://warehouse/silver/suppliers",
+          "kind": "correction",
+          "text": "Définition fournisseur : correction",
+          "status": "proposed",
+          "provenance": "fixture:reviewed-context",
+          "created_at": "2026-01-01T12:00:00+00:00",
+          "legacy_annotation_id": 2,
+          "scope": "table",
+          "column_name": "",
+          "confirmations": 0,
+          "confirmed_by": "",
+          "created_by": "fixture:reviewed-context"
+        },
+        {
+          "id": "00000000000000000000000000000003",
+          "resource": "data://warehouse/silver/suppliers",
+          "kind": "deprecation",
+          "text": "Définition fournisseur : deprecation",
+          "status": "proposed",
+          "provenance": "fixture:reviewed-context",
+          "created_at": "2026-01-01T12:00:00+00:00",
+          "legacy_annotation_id": 3,
+          "scope": "table",
+          "column_name": "",
+          "confirmations": 0,
+          "confirmed_by": "",
+          "created_by": "fixture:reviewed-context"
+        },
+        {
+          "id": "00000000000000000000000000000004",
+          "resource": "data://warehouse/silver/suppliers",
+          "kind": "rule",
+          "text": "Définition fournisseur : rule",
+          "status": "confirmed",
+          "provenance": "fixture:reviewed-context",
+          "created_at": "2026-01-01T12:00:00+00:00",
+          "legacy_annotation_id": 4,
+          "scope": "table",
+          "column_name": "",
+          "confirmations": 1,
+          "confirmed_by": "harness:data.confirm",
+          "created_by": "fixture:reviewed-context"
+        },
+        {
+          "id": "00000000000000000000000000000005",
+          "resource": "data://warehouse/silver/suppliers",
+          "kind": "tip",
+          "text": "Définition fournisseur : tip",
+          "status": "proposed",
+          "provenance": "fixture:reviewed-context",
+          "created_at": "2026-01-01T12:00:00+00:00",
+          "legacy_annotation_id": 5,
+          "scope": "table",
+          "column_name": "",
+          "confirmations": 0,
+          "confirmed_by": "",
+          "created_by": "fixture:reviewed-context"
+        },
+        {
+          "id": "00000000000000000000000000000006",
+          "resource": "data://warehouse/silver/suppliers",
+          "kind": "warning",
+          "text": "Définition fournisseur : warning",
+          "status": "confirmed",
+          "provenance": "fixture:reviewed-context",
+          "created_at": "2026-01-01T12:00:00+00:00",
+          "legacy_annotation_id": 6,
+          "scope": "table",
+          "column_name": "",
+          "confirmations": 1,
+          "confirmed_by": "harness:data.confirm",
+          "created_by": "fixture:reviewed-context"
+        },
+        {
+          "id": "00000000000000000000000000000007",
+          "resource": "column://warehouse/silver/suppliers/id",
+          "kind": "warning",
+          "text": "Identifiant fournisseur historisé",
+          "status": "proposed",
+          "provenance": "fixture:column-context",
+          "created_at": "2026-01-01T12:00:00+00:00",
+          "legacy_annotation_id": 7,
+          "scope": "column",
+          "column_name": "id",
+          "confirmations": 0,
+          "confirmed_by": "",
+          "created_by": "fixture:column-context"
+        }
+      ],
+      "joins": [
+        {
+          "id": "00000000000000000000000000000008",
+          "source": "data://warehouse/raw/orders",
+          "target": "data://warehouse/silver/suppliers",
+          "kind": "join",
+          "details_json": "{\"columns\": [\"supplier_id\", \"id\"], \"cardinality\": \"N:1\"}",
+          "provenance": "fixture:simple-pair",
+          "created_at": "2026-01-01T12:00:00+00:00",
+          "identity": "7da9e8fa4e7de129c9758a90e8a0a45eb12bb0671fcae60a49663067011ca77b",
+          "properties": {
+            "columns": [
+              "supplier_id",
+              "id"
+            ],
+            "cardinality": "N:1"
+          },
+          "connector": null,
+          "status": "active"
+        },
+        {
+          "id": "00000000000000000000000000000009",
+          "source": "data://warehouse/raw/orders",
+          "target": "data://warehouse/silver/suppliers",
+          "kind": "join",
+          "details_json": "{\"columns\": [[\"supplier_id\", \"id\"], [\"organisation_id\", \"organisation_id\"]], \"conditions\": {\"deleted\": false}, \"null_semantics\": \"nulls_distinct\", \"temporal\": {\"source_time\": \"ordered_at\", \"start\": \"valid_from\", \"end\": \"valid_to\", \"end_inclusive\": false, \"open_end\": true}}",
+          "provenance": "fixture:complete-predicates",
+          "created_at": "2026-01-01T12:00:00+00:00",
+          "identity": "semantic:cf699af49a3e4386d80ad7605027a3b9ff2a726baad5cdebe01b5aa27e453979",
+          "properties": {
+            "columns": [
+              [
+                "supplier_id",
+                "id"
+              ],
+              [
+                "organisation_id",
+                "organisation_id"
+              ]
+            ],
+            "conditions": {
+              "deleted": false
+            },
+            "null_semantics": "nulls_distinct",
+            "temporal": {
+              "source_time": "ordered_at",
+              "start": "valid_from",
+              "end": "valid_to",
+              "end_inclusive": false,
+              "open_end": true
+            }
+          },
+          "connector": null,
+          "status": "active"
+        }
+      ],
+      "joins_truncated": false,
+      "findings": [],
+      "limitations": [
+        "Observations retain their provenance and possible conflicts; lineage is not causal proof.",
+        "Missing measurements do not establish data quality.",
+        "Proposed annotations require human confirmation."
+      ]
+    },
+    "dataset_graph": {
+      "schema_version": 1,
+      "resource": "data://warehouse/gold/supplier_orders",
+      "direction": "upstream",
+      "resources": [
+        "data://warehouse/gold/supplier_orders",
+        "data://warehouse/silver/suppliers",
+        "urn:operation:aggregate"
+      ],
+      "edges": [
+        {
+          "id": "urn:edge:golden:4",
+          "kind": "writes",
+          "properties": {},
+          "provenance": {
+            "confidence": null,
+            "method": "declared",
+            "ref": "fixture:architecture-golden"
+          },
+          "source": "urn:operation:aggregate",
+          "target": "data://warehouse/gold/supplier_orders",
+          "connector": "warehouse",
+          "snapshot_id": "fixture-revision-1",
+          "observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "status": "active",
+          "observation_status": "active"
+        },
+        {
+          "id": "urn:edge:golden:3",
+          "kind": "reads",
+          "properties": {},
+          "provenance": {
+            "confidence": null,
+            "method": "declared",
+            "ref": "fixture:architecture-golden"
+          },
+          "source": "data://warehouse/silver/suppliers",
+          "target": "urn:operation:aggregate",
+          "connector": "warehouse",
+          "snapshot_id": "fixture-revision-1",
+          "observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "status": "active",
+          "observation_status": "active"
+        }
+      ],
+      "truncated": true,
+      "depth": 2,
+      "depth_unit": "graph_edges",
+      "depth_reached": 2,
+      "distances_in_graph_edges": {
+        "data://warehouse/gold/supplier_orders": 0,
+        "urn:operation:aggregate": 1,
+        "data://warehouse/silver/suppliers": 2
+      },
+      "truncation_reasons": [
+        "depth_limit"
+      ],
+      "frontier": [
+        {
+          "resource": "data://warehouse/silver/suppliers",
+          "depth": 2,
+          "reasons": [
+            "depth_limit"
+          ]
+        }
+      ],
+      "complete_within_depth": true,
+      "max_nodes": 1000,
+      "max_edges": 5000,
+      "nodes": [
+        {
+          "id": "data://warehouse/gold/supplier_orders",
+          "status": "active",
+          "properties": {
+            "columns": [
+              {
+                "name": "id",
+                "type": "text"
+              },
+              {
+                "name": "supplier_id",
+                "type": "text"
+              }
+            ],
+            "description": "Fournisseurs et commandes par organisation"
+          },
+          "conflicts": {},
+          "observations": [
+            {
+              "connector": "warehouse",
+              "snapshot_id": "fixture-revision-1",
+              "observed_at": "2026-01-01T12:00:00.000000+00:00",
+              "status": "active",
+              "node": {
+                "id": "data://warehouse/gold/supplier_orders",
+                "kind": "dataset",
+                "name": "supplier_orders",
+                "namespace": "gold",
+                "properties": {
+                  "columns": [
+                    {
+                      "name": "id",
+                      "type": "text"
+                    },
+                    {
+                      "name": "supplier_id",
+                      "type": "text"
+                    }
+                  ],
+                  "description": "Fournisseurs et commandes par organisation"
+                },
+                "provenance": {
+                  "confidence": null,
+                  "method": "declared",
+                  "ref": "fixture:architecture-golden"
+                }
+              }
+            }
+          ],
+          "kind": "dataset",
+          "name": "supplier_orders",
+          "namespace": "gold",
+          "schema_status": "current",
+          "columns_observed_at": "2026-01-01T12:00:00.000000+00:00"
+        },
+        {
+          "id": "data://warehouse/silver/suppliers",
+          "status": "active",
+          "properties": {
+            "columns": [
+              {
+                "name": "id",
+                "type": "text"
+              },
+              {
+                "name": "organisation_id",
+                "type": "text"
+              },
+              {
+                "name": "valid_from",
+                "type": "text"
+              },
+              {
+                "name": "valid_to",
+                "type": "text"
+              },
+              {
+                "name": "deleted",
+                "type": "text"
+              }
+            ],
+            "description": "Fournisseurs et commandes par organisation"
+          },
+          "conflicts": {},
+          "observations": [
+            {
+              "connector": "warehouse",
+              "snapshot_id": "fixture-revision-1",
+              "observed_at": "2026-01-01T12:00:00.000000+00:00",
+              "status": "active",
+              "node": {
+                "id": "data://warehouse/silver/suppliers",
+                "kind": "dataset",
+                "name": "suppliers",
+                "namespace": "silver",
+                "properties": {
+                  "columns": [
+                    {
+                      "name": "id",
+                      "type": "text"
+                    },
+                    {
+                      "name": "organisation_id",
+                      "type": "text"
+                    },
+                    {
+                      "name": "valid_from",
+                      "type": "text"
+                    },
+                    {
+                      "name": "valid_to",
+                      "type": "text"
+                    },
+                    {
+                      "name": "deleted",
+                      "type": "text"
+                    }
+                  ],
+                  "description": "Fournisseurs et commandes par organisation"
+                },
+                "provenance": {
+                  "confidence": null,
+                  "method": "declared",
+                  "ref": "fixture:architecture-golden"
+                }
+              }
+            }
+          ],
+          "kind": "dataset",
+          "name": "suppliers",
+          "namespace": "silver",
+          "schema_status": "current",
+          "columns_observed_at": "2026-01-01T12:00:00.000000+00:00"
+        },
+        {
+          "id": "urn:operation:aggregate",
+          "status": "active",
+          "properties": {
+            "expression": "preserve orders with applicable supplier version"
+          },
+          "conflicts": {},
+          "observations": [
+            {
+              "connector": "warehouse",
+              "snapshot_id": "fixture-revision-1",
+              "observed_at": "2026-01-01T12:00:00.000000+00:00",
+              "status": "active",
+              "node": {
+                "id": "urn:operation:aggregate",
+                "kind": "operation",
+                "name": "aggregate",
+                "namespace": "",
+                "properties": {
+                  "expression": "preserve orders with applicable supplier version"
+                },
+                "provenance": {
+                  "confidence": null,
+                  "method": "declared",
+                  "ref": "fixture:architecture-golden"
+                }
+              }
+            }
+          ],
+          "kind": "operation",
+          "name": "aggregate",
+          "namespace": "",
+          "schema_status": "not_applicable",
+          "columns_observed_at": null
+        }
+      ],
+      "semantics": "Dependency traversal uses lineage, reads and writes only; joins are independent associations."
+    },
+    "column_lineage": {
+      "resource": "column://warehouse/silver/suppliers/id",
+      "direction": "upstream",
+      "resources": [
+        "column://warehouse/raw/suppliers/id",
+        "column://warehouse/silver/suppliers/id"
+      ],
+      "edges": [
+        {
+          "id": "urn:edge:golden:7",
+          "kind": "lineage",
+          "properties": {},
+          "provenance": {
+            "confidence": null,
+            "method": "declared",
+            "ref": "fixture:architecture-golden"
+          },
+          "source": "column://warehouse/raw/suppliers/id",
+          "target": "column://warehouse/silver/suppliers/id",
+          "connector": "warehouse",
+          "snapshot_id": "fixture-revision-1",
+          "observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "status": "active",
+          "observation_status": "active"
+        }
+      ],
+      "truncated": false,
+      "depth": 5,
+      "depth_unit": "graph_edges",
+      "depth_reached": 1,
+      "distances_in_graph_edges": {
+        "column://warehouse/silver/suppliers/id": 0,
+        "column://warehouse/raw/suppliers/id": 1
+      },
+      "truncation_reasons": [],
+      "frontier": [],
+      "complete_within_depth": true,
+      "max_nodes": 1000,
+      "max_edges": 5000
+    },
+    "etl_lineage": {
+      "table": "data://warehouse/gold/supplier_orders",
+      "upstream": {
+        "resource": "data://warehouse/gold/supplier_orders",
+        "direction": "upstream",
+        "depth": 1,
+        "depth_unit": "dataset_hops",
+        "depth_reached": 1,
+        "nodes": [
+          {
+            "id": "data://warehouse/gold/supplier_orders",
+            "kind": "dataset",
+            "name": "supplier_orders",
+            "namespace": "gold",
+            "status": "active",
+            "properties": {
+              "details_omitted": true,
+              "omitted_fields": [
+                "columns",
+                "description"
+              ],
+              "column_count": 2,
+              "column_count_status": "recorded"
+            },
+            "conflicting_fields": [],
+            "observations": [
+              {
+                "status": "active",
+                "observation_ref": "o1",
+                "provenance": {
+                  "method": "declared",
+                  "confidence": null
+                }
+              }
+            ],
+            "observations_truncated": false
+          },
+          {
+            "id": "urn:operation:aggregate",
+            "kind": "operation",
+            "name": "aggregate",
+            "namespace": "",
+            "status": "active",
+            "properties": {},
+            "conflicting_fields": [],
+            "observations": [
+              {
+                "status": "active",
+                "observation_ref": "o1",
+                "provenance": {
+                  "method": "declared",
+                  "confidence": null
+                }
+              }
+            ],
+            "observations_truncated": false
+          },
+          {
+            "id": "data://warehouse/silver/suppliers",
+            "kind": "dataset",
+            "name": "suppliers",
+            "namespace": "silver",
+            "status": "active",
+            "properties": {
+              "details_omitted": true,
+              "omitted_fields": [
+                "columns",
+                "description"
+              ],
+              "column_count": 5,
+              "column_count_status": "recorded"
+            },
+            "conflicting_fields": [],
+            "observations": [
+              {
+                "status": "active",
+                "observation_ref": "o1",
+                "provenance": {
+                  "method": "declared",
+                  "confidence": null
+                }
+              }
+            ],
+            "observations_truncated": false
+          }
+        ],
+        "edges": [
+          {
+            "id": "urn:edge:golden:4",
+            "source": "urn:operation:aggregate",
+            "target": "data://warehouse/gold/supplier_orders",
+            "kind": "writes",
+            "observation_ref": "o1",
+            "provenance": {
+              "method": "declared",
+              "confidence": null
+            }
+          },
+          {
+            "id": "urn:edge:golden:3",
+            "source": "data://warehouse/silver/suppliers",
+            "target": "urn:operation:aggregate",
+            "kind": "reads",
+            "observation_ref": "o1",
+            "provenance": {
+              "method": "declared",
+              "confidence": null
+            }
+          }
+        ],
+        "truncated": true,
+        "truncation_reasons": [
+          "depth_limit"
+        ],
+        "frontier": [
+          {
+            "resource": "data://warehouse/silver/suppliers",
+            "depth": 1,
+            "reasons": [
+              "depth_limit"
+            ],
+            "next_resources": [
+              {
+                "resource": "urn:operation:feedback",
+                "kind": "operation"
+              },
+              {
+                "resource": "urn:operation:normalize",
+                "kind": "operation"
+              }
+            ],
+            "next_resources_truncated": false
+          }
+        ],
+        "frontier_truncated": false,
+        "source_coverage": {
+          "status": "not_reported",
+          "scope": "Connector-declared interpretation of signaled objects, not exhaustive source coverage.",
+          "incomplete_resources": [],
+          "observations_truncated": false
+        },
+        "complete_within_depth": true,
+        "distances_in_graph_edges": {
+          "data://warehouse/gold/supplier_orders": 0,
+          "urn:operation:aggregate": 1,
+          "data://warehouse/silver/suppliers": 2
+        },
+        "distances_in_dataset_hops": {
+          "data://warehouse/gold/supplier_orders": 0,
+          "urn:operation:aggregate": 0,
+          "data://warehouse/silver/suppliers": 1
+        },
+        "bounds": {
+          "nodes": 100,
+          "edges": 300
+        }
+      },
+      "downstream": {
+        "resource": "data://warehouse/gold/supplier_orders",
+        "direction": "downstream",
+        "depth": 1,
+        "depth_unit": "dataset_hops",
+        "depth_reached": 1,
+        "nodes": [
+          {
+            "id": "data://warehouse/gold/supplier_orders",
+            "kind": "dataset",
+            "name": "supplier_orders",
+            "namespace": "gold",
+            "status": "active",
+            "properties": {
+              "details_omitted": true,
+              "omitted_fields": [
+                "columns",
+                "description"
+              ],
+              "column_count": 2,
+              "column_count_status": "recorded"
+            },
+            "conflicting_fields": [],
+            "observations": [
+              {
+                "status": "active",
+                "observation_ref": "o1",
+                "provenance": {
+                  "method": "declared",
+                  "confidence": null
+                }
+              }
+            ],
+            "observations_truncated": false
+          },
+          {
+            "id": "urn:operation:feedback",
+            "kind": "operation",
+            "name": "feedback",
+            "namespace": "",
+            "status": "active",
+            "properties": {},
+            "conflicting_fields": [],
+            "observations": [
+              {
+                "status": "active",
+                "observation_ref": "o1",
+                "provenance": {
+                  "method": "declared",
+                  "confidence": null
+                }
+              }
+            ],
+            "observations_truncated": false
+          },
+          {
+            "id": "data://warehouse/silver/suppliers",
+            "kind": "dataset",
+            "name": "suppliers",
+            "namespace": "silver",
+            "status": "active",
+            "properties": {
+              "details_omitted": true,
+              "omitted_fields": [
+                "columns",
+                "description"
+              ],
+              "column_count": 5,
+              "column_count_status": "recorded"
+            },
+            "conflicting_fields": [],
+            "observations": [
+              {
+                "status": "active",
+                "observation_ref": "o1",
+                "provenance": {
+                  "method": "declared",
+                  "confidence": null
+                }
+              }
+            ],
+            "observations_truncated": false
+          }
+        ],
+        "edges": [
+          {
+            "id": "urn:edge:golden:5",
+            "source": "data://warehouse/gold/supplier_orders",
+            "target": "urn:operation:feedback",
+            "kind": "reads",
+            "observation_ref": "o1",
+            "provenance": {
+              "method": "declared",
+              "confidence": null
+            }
+          },
+          {
+            "id": "urn:edge:golden:6",
+            "source": "urn:operation:feedback",
+            "target": "data://warehouse/silver/suppliers",
+            "kind": "writes",
+            "observation_ref": "o1",
+            "provenance": {
+              "method": "declared",
+              "confidence": null
+            }
+          }
+        ],
+        "truncated": true,
+        "truncation_reasons": [
+          "depth_limit"
+        ],
+        "frontier": [
+          {
+            "resource": "data://warehouse/silver/suppliers",
+            "depth": 1,
+            "reasons": [
+              "depth_limit"
+            ],
+            "next_resources": [
+              {
+                "resource": "urn:operation:aggregate",
+                "kind": "operation"
+              }
+            ],
+            "next_resources_truncated": false
+          }
+        ],
+        "frontier_truncated": false,
+        "source_coverage": {
+          "status": "not_reported",
+          "scope": "Connector-declared interpretation of signaled objects, not exhaustive source coverage.",
+          "incomplete_resources": [],
+          "observations_truncated": false
+        },
+        "complete_within_depth": true,
+        "distances_in_graph_edges": {
+          "data://warehouse/gold/supplier_orders": 0,
+          "urn:operation:feedback": 1,
+          "data://warehouse/silver/suppliers": 2
+        },
+        "distances_in_dataset_hops": {
+          "data://warehouse/gold/supplier_orders": 0,
+          "urn:operation:feedback": 0,
+          "data://warehouse/silver/suppliers": 1
+        },
+        "bounds": {
+          "nodes": 100,
+          "edges": 300
+        }
+      },
+      "mermaid": "flowchart LR\n  n0[\"gold.supplier_orders\"]\n  n1[\"silver.suppliers\"]\n  n2[\"aggregate\"]\n  n3[\"feedback\"]\n  n0 -->|reads| n3\n  n1 -->|reads| n2\n  n2 -->|writes| n0\n  n3 -->|writes| n1",
+      "truncated": true,
+      "limitations": [
+        "Only lineage, reads and writes define dependencies; joins are separate relationships.",
+        "Dependencies reflect recorded observations, not proof of causal or business correctness.",
+        "Execution status comes from snapshots, not a live service health check."
+      ],
+      "format": "canonical_graph",
+      "tool": "etl_lineage",
+      "schema_version": 1,
+      "provenance_scope": "Stored graph observations; runtime evidence identifies this read.",
+      "scan_truncated": false,
+      "summary_details": {
+        "scope": "Graph and search nodes summarize identity and coverage; omitted fields are marked on each node.",
+        "dataset_inspection": {
+          "tool": "describe_schema",
+          "schema": "Use the dataset namespace",
+          "table": "Use its exact dataset name",
+          "db": "Use its observed catalog source alias; resolve ambiguous objects before inspection."
+        },
+        "provenance": "observation_ref resolves to graph_observations, preserving the exact snapshot, date and provenance."
+      },
+      "graph_observations": {
+        "o1": {
+          "snapshot_id": "fixture-revision-1",
+          "observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "provenance": {
+            "confidence": null,
+            "method": "declared",
+            "ref": "fixture:architecture-golden"
+          }
+        }
+      }
+    },
+    "search": {
+      "matches": [
+        {
+          "resource": "data://warehouse/silver/suppliers",
+          "kind": "dataset",
+          "name": "suppliers",
+          "namespace": "silver",
+          "dataset": "data://warehouse/silver/suppliers",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "organisation_id",
+              "type": "text"
+            },
+            {
+              "name": "valid_from",
+              "type": "text"
+            },
+            {
+              "name": "valid_to",
+              "type": "text"
+            },
+            {
+              "name": "deleted",
+              "type": "text"
+            }
+          ],
+          "schema_status": "current",
+          "columns_observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "status": "active",
+          "description": "Fournisseurs et commandes par organisation",
+          "conflicts": {},
+          "historical_schema": null,
+          "search_rank": -0.8666467362092837
+        },
+        {
+          "resource": "data://warehouse/raw/suppliers",
+          "kind": "dataset",
+          "name": "suppliers",
+          "namespace": "raw",
+          "dataset": "data://warehouse/raw/suppliers",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "organisation_id",
+              "type": "text"
+            },
+            {
+              "name": "valid_from",
+              "type": "text"
+            },
+            {
+              "name": "valid_to",
+              "type": "text"
+            },
+            {
+              "name": "deleted",
+              "type": "text"
+            }
+          ],
+          "schema_status": "current",
+          "columns_observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "status": "active",
+          "description": "Fournisseurs et commandes par organisation",
+          "conflicts": {},
+          "historical_schema": null,
+          "search_rank": -0.8561798124785165
+        },
+        {
+          "resource": "data://warehouse/gold/supplier_orders",
+          "kind": "dataset",
+          "name": "supplier_orders",
+          "namespace": "gold",
+          "dataset": "data://warehouse/gold/supplier_orders",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "supplier_id",
+              "type": "text"
+            }
+          ],
+          "schema_status": "current",
+          "columns_observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "status": "active",
+          "description": "Fournisseurs et commandes par organisation",
+          "conflicts": {},
+          "historical_schema": null,
+          "search_rank": -0.62064396442452
+        },
+        {
+          "resource": "data://warehouse/raw/orders",
+          "kind": "dataset",
+          "name": "orders",
+          "namespace": "raw",
+          "dataset": "data://warehouse/raw/orders",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "supplier_id",
+              "type": "text"
+            },
+            {
+              "name": "organisation_id",
+              "type": "text"
+            },
+            {
+              "name": "ordered_at",
+              "type": "text"
+            }
+          ],
+          "schema_status": "current",
+          "columns_observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "status": "active",
+          "description": "Fournisseurs et commandes par organisation",
+          "conflicts": {},
+          "historical_schema": null,
+          "search_rank": -0.5486112965433474
+        },
+        {
+          "resource": "column://warehouse/raw/suppliers/id",
+          "kind": "column",
+          "name": "id",
+          "namespace": "raw",
+          "dataset": "data://warehouse/raw/suppliers",
+          "columns": [],
+          "schema_status": "not_applicable",
+          "columns_observed_at": null,
+          "observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "status": "active",
+          "description": null,
+          "conflicts": {},
+          "historical_schema": null,
+          "search_rank": -0.3572262548226998
+        },
+        {
+          "resource": "column://warehouse/silver/suppliers/id",
+          "kind": "column",
+          "name": "id",
+          "namespace": "silver",
+          "dataset": "data://warehouse/silver/suppliers",
+          "columns": [],
+          "schema_status": "not_applicable",
+          "columns_observed_at": null,
+          "observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "status": "active",
+          "description": null,
+          "conflicts": {},
+          "historical_schema": null,
+          "search_rank": -0.3572262548226998
+        },
+        {
+          "resource": "urn:operation:aggregate",
+          "kind": "operation",
+          "name": "aggregate",
+          "namespace": "",
+          "dataset": null,
+          "columns": [],
+          "schema_status": "not_applicable",
+          "columns_observed_at": null,
+          "observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "status": "active",
+          "description": null,
+          "conflicts": {},
+          "historical_schema": null,
+          "search_rank": -1.804953560371517e-06
+        },
+        {
+          "resource": "urn:operation:normalize",
+          "kind": "operation",
+          "name": "normalize",
+          "namespace": "",
+          "dataset": null,
+          "columns": [],
+          "schema_status": "not_applicable",
+          "columns_observed_at": null,
+          "observed_at": "2026-01-01T12:00:00.000000+00:00",
+          "status": "active",
+          "description": null,
+          "conflicts": {},
+          "historical_schema": null,
+          "search_rank": -1.804953560371517e-06
+        }
+      ],
+      "truncated": false,
+      "catalog": {
+        "status": "ready",
+        "resource_count": 9,
+        "oldest_source_observation": "2026-01-01T12:00:00.000000+00:00",
+        "latest_source_observation": "2026-01-01T12:00:00.000000+00:00",
+        "next_action": null,
+        "scope": "Recorded catalog observations; an empty or partial catalog does not establish absence in live sources."
+      },
+      "retrieval": {
+        "engine": "fts5_bm25",
+        "terms": [
+          "fournisseur"
+        ],
+        "expanded_terms": [
+          "frs",
+          "fournisseur",
+          "fournisseurs",
+          "supplier",
+          "suppliers",
+          "vendor",
+          "vendors"
+        ],
+        "semantics": "Keyword and abbreviation retrieval; ranking is not proof of business equivalence."
+      }
+    },
+    "relationship_ids": {
+      "simple": "00000000000000000000000000000008",
+      "complete": "00000000000000000000000000000009"
+    },
+    "relations": [
+      {
+        "id": "00000000000000000000000000000008",
+        "source": "data://warehouse/raw/orders",
+        "target": "data://warehouse/silver/suppliers",
+        "kind": "join",
+        "details_json": "{\"columns\": [\"supplier_id\", \"id\"], \"cardinality\": \"N:1\"}",
+        "provenance": "fixture:simple-pair",
+        "created_at": "2026-01-01T12:00:00+00:00",
+        "identity": "7da9e8fa4e7de129c9758a90e8a0a45eb12bb0671fcae60a49663067011ca77b"
+      },
+      {
+        "id": "00000000000000000000000000000009",
+        "source": "data://warehouse/raw/orders",
+        "target": "data://warehouse/silver/suppliers",
+        "kind": "join",
+        "details_json": "{\"columns\": [[\"supplier_id\", \"id\"], [\"organisation_id\", \"organisation_id\"]], \"conditions\": {\"deleted\": false}, \"null_semantics\": \"nulls_distinct\", \"temporal\": {\"source_time\": \"ordered_at\", \"start\": \"valid_from\", \"end\": \"valid_to\", \"end_inclusive\": false, \"open_end\": true}}",
+        "provenance": "fixture:complete-predicates",
+        "created_at": "2026-01-01T12:00:00+00:00",
+        "identity": "semantic:cf699af49a3e4386d80ad7605027a3b9ff2a726baad5cdebe01b5aa27e453979"
+      }
+    ]
+  }
+}

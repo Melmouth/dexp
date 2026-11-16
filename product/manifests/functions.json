@@ -1,0 +1,609 @@
+{
+  "schema_version": 1,
+  "scope": "Current executable capability families and regression coverage; not external deployment qualification.",
+  "families": {
+    "clients.hooks": {
+      "entrypoints": [
+        "src/harness/clients/export.py",
+        "src/harness/clients/git_hooks.py",
+        "src/harness/clients/hooks.py"
+      ],
+      "tests": [
+        "tests/test_client_git_hooks.py",
+        "tests/test_hook_integration.py",
+        "tests/test_workflow_hooks.py"
+      ]
+    },
+    "clients.instructions": {
+      "entrypoints": [
+        "src/harness/clients/export.py",
+        "src/harness/clients/playbooks.py"
+      ],
+      "tests": [
+        "tests/test_named_client_hooks.py",
+        "tests/test_workflow_hooks.py"
+      ]
+    },
+    "clients.workflows": {
+      "entrypoints": [
+        "src/harness/clients/export.py",
+        "src/harness/clients/playbooks.py"
+      ],
+      "tests": [
+        "tests/test_named_client_hooks.py",
+        "tests/test_workflow_hooks.py"
+      ]
+    },
+    "context.domain_seeds": {
+      "entrypoints": [
+        "src/harness/config.py",
+        "src/harness/product/knowledge_operator.py"
+      ],
+      "tests": [
+        "tests/test_compat.py"
+      ]
+    },
+    "costs.codeburn": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/telemetry/codeburn_bridge.py"
+      ],
+      "tests": [
+        "tests/parity/test_files_costs.py"
+      ]
+    },
+    "costs.consumption": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/tracing.py",
+        "src/harness/telemetry/usage_tracker.py"
+      ],
+      "tests": [
+        "tests/parity/test_files_costs.py",
+        "tests/test_quality_scope.py",
+        "tests/test_usage_transcripts.py"
+      ]
+    },
+    "costs.reference": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/telemetry/cost_registry.py"
+      ],
+      "tests": [
+        "tests/parity/test_files_costs.py",
+        "tests/test_compat.py"
+      ]
+    },
+    "costs.reference_and_consumption": {
+      "entrypoints": [
+        "src/harness/telemetry/fleet_cost_report.py",
+        "src/harness/telemetry/usage_tracker.py"
+      ],
+      "tests": [
+        "tests/test_quality_scope.py",
+        "tests/test_usage_transcripts.py"
+      ]
+    },
+    "costs.rendering": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/tracing.py",
+        "src/harness/telemetry/usage_render.py"
+      ],
+      "tests": [
+        "tests/parity/test_files_costs.py",
+        "tests/test_quality_scope.py"
+      ]
+    },
+    "distribution.installation": {
+      "entrypoints": [
+        "install.py",
+        "src/harness/clients/export.py",
+        "src/harness/config.py",
+        "tools/build_release.py"
+      ],
+      "tests": [
+        "tests/test_client_profiles.py",
+        "tests/test_config.py",
+        "tests/test_installation.py"
+      ]
+    },
+    "documentation.ast_facts": {
+      "entrypoints": [
+        "src/harness/reporting/source_facts.py"
+      ],
+      "tests": [
+        "tests/parity/test_files_costs.py",
+        "tests/parity/test_utilities.py"
+      ]
+    },
+    "documentation.regeneration": {
+      "entrypoints": [
+        "src/harness/reporting/documentation.py"
+      ],
+      "tests": [
+        "tests/parity/test_utilities.py"
+      ]
+    },
+    "environments.preproduction": {
+      "entrypoints": [
+        "src/harness/access.py",
+        "src/harness/app.py",
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/tracing.py",
+        "src/harness/config.py",
+        "src/harness/data/orchestration.py"
+      ],
+      "tests": [
+        "tests/test_compat.py",
+        "tests/test_routing_decisions.py",
+        "tests/test_source_access.py"
+      ]
+    },
+    "etl.lineage": {
+      "entrypoints": [
+        "src/harness/compat/canonical.py"
+      ],
+      "tests": [
+        "tests/parity/test_sql_etl.py",
+        "tests/test_canonical_compat.py"
+      ]
+    },
+    "etl.snapshots": {
+      "entrypoints": [
+        "src/harness/compat/canonical.py",
+        "src/harness/data/orchestration.py",
+        "src/harness/graph/store.py"
+      ],
+      "tests": [
+        "tests/test_canonical_compat.py",
+        "tests/test_catalog_orchestration.py",
+        "tests/test_graph.py"
+      ]
+    },
+    "evidence.assessment": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/tracing.py",
+        "src/harness/plugins/evidence.py"
+      ],
+      "tests": [
+        "tests/parity/test_canonical_tracing.py",
+        "tests/test_evidence_assessment.py",
+        "tests/test_historical_assessment_window.py"
+      ]
+    },
+    "evidence.ledger": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/tracing.py",
+        "src/harness/core/runtime.py",
+        "src/harness/telemetry/evidence_ledger.py"
+      ],
+      "tests": [
+        "tests/parity/test_canonical_tracing.py",
+        "tests/parity/test_worker.py",
+        "tests/test_evidence_assessment.py"
+      ]
+    },
+    "files.csv_excel": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/files/cli.py",
+        "src/harness/files/service.py"
+      ],
+      "tests": [
+        "tests/parity/test_files_costs.py",
+        "tests/test_shared_compat_runtime.py"
+      ]
+    },
+    "files.paths": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/files/paths.py"
+      ],
+      "tests": [
+        "tests/parity/test_files_costs.py",
+        "tests/test_shared_compat_runtime.py"
+      ]
+    },
+    "knowledge.annotations": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/catalog_bridge.py",
+        "src/harness/knowledge/annotation_store.py",
+        "src/harness/compat/auxiliary.py",
+        "src/harness/knowledge/service.py"
+      ],
+      "tests": [
+        "tests/parity/test_local.py",
+        "tests/test_shared_catalog.py",
+        "tests/test_shared_compat_runtime.py"
+      ]
+    },
+    "knowledge.joins": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/catalog_bridge.py",
+        "src/harness/knowledge/join_store.py",
+        "src/harness/data/relationships.py",
+        "src/harness/compat/auxiliary.py"
+      ],
+      "tests": [
+        "tests/parity/test_local.py",
+        "tests/test_shared_catalog.py"
+      ]
+    },
+    "maintenance.backup": {
+      "entrypoints": [
+        "src/harness/persistence/backup.py",
+        "src/harness/persistence/catalog_backup.py"
+      ],
+      "tests": [
+        "tests/parity/test_files_costs.py",
+        "tests/test_catalog_backup.py"
+      ]
+    },
+    "maintenance.column_index": {
+      "entrypoints": [
+        "src/harness/cli.py",
+        "src/harness/compat/column_projection.py",
+        "src/harness/data/catalog_index.py",
+        "src/harness/data/orchestration.py"
+      ],
+      "tests": [
+        "tests/parity/test_utilities.py",
+        "tests/test_catalog_orchestration.py",
+        "tests/test_column_projection.py"
+      ]
+    },
+    "maintenance.configuration": {
+      "entrypoints": [
+        "src/harness/config.py",
+        "tools/deployment_service.py"
+      ],
+      "tests": [
+        "tests/test_config.py",
+        "tests/test_deployment_operator_tools.py"
+      ]
+    },
+    "maintenance.diagnostics": {
+      "entrypoints": [
+        "src/harness/cli.py",
+        "src/harness/diagnostics.py",
+        "src/harness/product_cli.py"
+      ],
+      "tests": [
+        "tests/parity/test_diagnostics.py"
+      ]
+    },
+    "maintenance.etl_refresh": {
+      "entrypoints": [
+        "src/harness/cli.py",
+        "src/harness/compat/canonical.py",
+        "src/harness/data/orchestration.py"
+      ],
+      "tests": [
+        "tests/parity/test_utilities.py",
+        "tests/test_catalog_orchestration.py"
+      ]
+    },
+    "maintenance.km_health": {
+      "entrypoints": [
+        "src/harness/cli.py",
+        "src/harness/compat/auxiliary.py",
+        "src/harness/compat/bridge.py"
+      ],
+      "tests": [
+        "tests/parity/test_local.py",
+        "tests/test_quality_scope.py"
+      ]
+    },
+    "maintenance.utilities": {
+      "entrypoints": [
+        "src/harness/cli.py",
+        "src/harness/compat/auxiliary.py",
+        "src/harness/data/orchestration.py",
+        "src/harness/persistence/backup.py",
+        "src/harness/persistence/catalog_backup.py"
+      ],
+      "tests": [
+        "tests/parity/test_utilities.py",
+        "tests/test_quality_scope.py"
+      ]
+    },
+    "maintenance.versions": {
+      "entrypoints": [
+        "install.py",
+        "src/harness/product_cli.py",
+        "src/harness/product_release.py"
+      ],
+      "tests": [
+        "tests/test_installation.py"
+      ]
+    },
+    "metrics.adoption": {
+      "entrypoints": [
+        "src/harness/telemetry/fleet_cost_report.py",
+        "src/harness/telemetry/harness_usage.py"
+      ],
+      "tests": [
+        "tests/test_usage_transcripts.py"
+      ]
+    },
+    "metrics.execution_logs": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/tracing.py",
+        "src/harness/telemetry/mcp_logger.py"
+      ],
+      "tests": [
+        "tests/parity/test_worker.py"
+      ]
+    },
+    "metrics.performance": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/telemetry/mcp_perf.py"
+      ],
+      "tests": [
+        "tests/parity/test_files_costs.py",
+        "tests/parity/test_worker.py"
+      ]
+    },
+    "quality.join_health": {
+      "entrypoints": [
+        "src/harness/compat/auxiliary.py",
+        "src/harness/compat/bridge.py",
+        "src/harness/relations/validation.py"
+      ],
+      "tests": [
+        "tests/parity/test_local.py",
+        "tests/test_quality_scope.py"
+      ]
+    },
+    "quality.measure_semantics": {
+      "entrypoints": [
+        "src/harness/analysis/measure.py",
+        "src/harness/analysis/quality.py"
+      ],
+      "tests": [
+        "tests/parity/test_sql_etl.py",
+        "tests/test_compat.py"
+      ]
+    },
+    "quality.scoring": {
+      "entrypoints": [
+        "src/harness/analysis/quality.py",
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/measurements.py",
+        "src/harness/quality_monitoring.py"
+      ],
+      "tests": [
+        "tests/parity/test_sql_etl.py",
+        "tests/test_compat.py",
+        "tests/test_quality_monitoring.py",
+        "tests/test_quality_scope.py"
+      ]
+    },
+    "quality.thresholds": {
+      "entrypoints": [
+        "src/harness/analysis/settings.py",
+        "src/harness/compat/bridge.py",
+        "src/harness/analysis/settings_tools.py"
+      ],
+      "tests": [
+        "tests/parity/test_local.py",
+        "tests/test_quality_scope.py"
+      ]
+    },
+    "quality.verdicts": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/tracing.py",
+        "src/harness/connectors/sqlite_analysis.py",
+        "src/harness/relations/validation.py"
+      ],
+      "tests": [
+        "tests/parity/test_sql_etl.py"
+      ]
+    },
+    "reporting.dashboard": {
+      "entrypoints": [
+        "src/harness/telemetry/fleet_cost_report.py",
+        "src/harness/telemetry/fleet_dashboard.py"
+      ],
+      "tests": [
+        "tests/parity/test_utilities.py"
+      ]
+    },
+    "reporting.dashboard_assets": {
+      "entrypoints": [
+        "src/harness/telemetry/assets/fleet_dashboard.css",
+        "src/harness/telemetry/assets/fleet_dashboard.js",
+        "src/harness/telemetry/fleet_dashboard.py"
+      ],
+      "tests": [
+        "tests/parity/test_utilities.py"
+      ]
+    },
+    "reporting.fleet": {
+      "entrypoints": [
+        "src/harness/telemetry/fleet_cost_report.py"
+      ],
+      "tests": [
+        "tests/parity/test_utilities.py",
+        "tests/test_usage_transcripts.py"
+      ]
+    },
+    "reporting.legends": {
+      "entrypoints": [
+        "src/harness/telemetry/fleet_cost_report.py",
+        "src/harness/telemetry/fleet_dashboard.py"
+      ],
+      "tests": [
+        "tests/parity/test_utilities.py"
+      ]
+    },
+    "reporting.pdf": {
+      "entrypoints": [
+        "src/harness/product/pdf/__init__.py",
+        "src/harness/reporting/pdf_cli.py"
+      ],
+      "tests": [
+        "tests/parity/test_files_costs.py"
+      ]
+    },
+    "reporting.style": {
+      "entrypoints": [
+        "src/harness/files/cli.py",
+        "src/harness/files/service.py",
+        "src/harness/product/pdf/__init__.py",
+        "src/harness/reporting/pdf_cli.py",
+        "src/harness/reporting/style.py"
+      ],
+      "tests": [
+        "tests/parity/test_files_costs.py"
+      ]
+    },
+    "runtime.architecture": {
+      "entrypoints": [
+        "src/harness/app.py",
+        "src/harness/compat/bridge.py"
+      ],
+      "tests": [
+        "tests/test_core_runtime.py",
+        "tests/test_shared_compat_runtime.py"
+      ]
+    },
+    "runtime.caching": {
+      "entrypoints": [
+        "src/harness/analysis/plans.py",
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/tracing.py",
+        "src/harness/core/runtime.py"
+      ],
+      "tests": [
+        "tests/parity/test_sql_etl.py",
+        "tests/test_core_runtime.py"
+      ]
+    },
+    "runtime.errors": {
+      "entrypoints": [
+        "src/harness/analysis/errors.py",
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/tracing.py",
+        "src/harness/results/query_errors.py"
+      ],
+      "tests": [
+        "tests/parity/test_worker.py",
+        "tests/test_quality_scope.py"
+      ]
+    },
+    "runtime.identity": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/knowledge/context.py",
+        "src/harness/telemetry/context.py"
+      ],
+      "tests": [
+        "tests/parity/test_local.py",
+        "tests/test_shared_catalog.py"
+      ]
+    },
+    "runtime.original_tools": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/tracing.py",
+        "src/harness/transports/mcp.py"
+      ],
+      "tests": [
+        "tests/parity/test_sql_etl.py",
+        "tests/test_mcp_named_tools.py",
+        "tests/test_quality_scope.py",
+        "tests/test_shared_compat_runtime.py"
+      ]
+    },
+    "runtime.package": {
+      "entrypoints": [
+        "src/harness/app.py"
+      ],
+      "tests": [
+        "tests/test_compat.py"
+      ]
+    },
+    "runtime.sqlite_resilience": {
+      "entrypoints": [
+        "src/harness/compat/catalog_bridge.py",
+        "src/harness/persistence/retry.py"
+      ],
+      "tests": [
+        "tests/test_shared_catalog.py"
+      ]
+    },
+    "search.columns": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/column_projection.py",
+        "src/harness/data/search.py",
+        "src/harness/data/catalog_index.py"
+      ],
+      "tests": [
+        "tests/test_column_projection.py",
+        "tests/test_postgres_discovery.py",
+        "tests/test_shared_compat_runtime.py"
+      ]
+    },
+    "sql.execution": {
+      "entrypoints": [
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/queries.py",
+        "src/harness/compat/tracing.py",
+        "src/harness/data/query_session.py",
+        "src/harness/data/sources.py"
+      ],
+      "tests": [
+        "tests/parity/test_sql_etl.py",
+        "tests/parity/test_sql_policy.py",
+        "tests/test_postgres_query.py"
+      ]
+    },
+    "sql.generators": {
+      "entrypoints": [
+        "src/harness/analysis/plans.py",
+        "src/harness/compat/bridge.py",
+        "src/harness/compat/tracing.py",
+        "src/harness/connectors/postgres_analysis.py",
+        "src/harness/connectors/sqlite_analysis.py"
+      ],
+      "tests": [
+        "tests/parity/test_sql_etl.py",
+        "tests/parity/test_sql_policy.py",
+        "tests/test_compat.py"
+      ]
+    },
+    "utilities.credential_encoding": {
+      "entrypoints": [
+        "src/harness/credential_encoding.py"
+      ],
+      "tests": [
+        "tests/parity/test_files_costs.py"
+      ]
+    },
+    "runtime.investigation": {
+      "entrypoints": [
+        "src/harness/product/investigation_plan.py",
+        "src/harness/product/investigation_execution.py",
+        "src/harness/product/investigation_deliverables.py",
+        "src/harness/product/methodology_review.py",
+        "src/harness/product/delegation_continuation.py"
+      ],
+      "tests": [
+        "tests/product/test_investigation_execution.py",
+        "tests/product/test_investigation_mcp_pipeline.py",
+        "tests/product/test_business_answer_continuation.py",
+        "tests/product/test_delegation_continuation.py"
+      ]
+    }
+  }
+}

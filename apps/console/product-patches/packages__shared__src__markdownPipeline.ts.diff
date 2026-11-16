@@ -1,0 +1,346 @@
+--- upstream/packages/shared/src/markdownPipeline.ts
++++ product/packages/shared/src/markdownPipeline.ts
+@@ -1,6 +1,11 @@
+ import type { Paragraph, PhrasingContent, Root, RootContent } from "mdast";
+ import { remarkKeepWindowsPaths } from "./markdownWindowsPaths.ts";
+-import { type PluggableList, type Processor, type Transformer, unified } from "unified";
++import {
++  type PluggableList,
++  type Processor,
++  type Transformer,
++  unified,
++} from "unified";
+ import remarkParse from "remark-parse";
+ import remarkRehype from "remark-rehype";
+ import { find, html } from "property-information";
+@@ -10,12 +15,12 @@
+ import remarkGfm from "remark-gfm";
+ import { remarkGithubAlerts } from "./markdownGithubAlerts.ts";
+ import { remarkNormalizeListItemIndentation } from "./markdownListIndentation.ts";
++const CODEX_ARTIFACT_TEMPLATE_HAST_PROPERTIES: string[] = [];
+ import {
+-  CODEX_ARTIFACT_TEMPLATE_HAST_PROPERTIES,
+-  remarkCodexDirectives,
+-} from "./codexMarkdownDirectives.ts";
+-import { isWindowsDrivePathHref, normalizeMarkdownLinkDestination } from "./markdownLinks.ts";
+-import { THREAD_LINK_PROTOCOL } from "./threadLinks.ts";
++  isWindowsDrivePathHref,
++  normalizeMarkdownLinkDestination,
++} from "./markdownLinks.ts";
++const THREAD_LINK_PROTOCOL = "t3-thread";
+ 
+ type MarkdownImageHastNode = {
+   type?: string;
+@@ -25,9 +30,15 @@
+   children?: MarkdownImageHastNode[];
+ };
+ 
+-function meaningfulHastChildren(node: MarkdownImageHastNode): MarkdownImageHastNode[] {
++function meaningfulHastChildren(
++  node: MarkdownImageHastNode,
++): MarkdownImageHastNode[] {
+   return (node.children ?? []).filter(
+-    (child) => !(child.type === "text" && (child as { value?: string }).value?.trim() === ""),
++    (child) =>
++      !(
++        child.type === "text" &&
++        (child as { value?: string }).value?.trim() === ""
++      ),
+   );
+ }
+ 
+@@ -42,19 +53,26 @@
+   "blockquote",
+ ]);
+ 
+-function soleImageDescendant(node: MarkdownImageHastNode): MarkdownImageHastNode | undefined {
++function soleImageDescendant(
++  node: MarkdownImageHastNode,
++): MarkdownImageHastNode | undefined {
+   const children = meaningfulHastChildren(node);
+   if (children.length !== 1) return undefined;
+   const only = children[0];
+   if (only?.type !== "element") return undefined;
+   if (only.tagName === "img") return only;
+-  return only.tagName === "a" || only.tagName === "strong" || only.tagName === "em"
++  return only.tagName === "a" ||
++    only.tagName === "strong" ||
++    only.tagName === "em"
+     ? soleImageDescendant(only)
+     : undefined;
+ }
+ 
+ function markStandaloneImages(node: MarkdownImageHastNode) {
+-  if (node.type === "root" || (node.tagName && STANDALONE_IMAGE_BLOCKS.has(node.tagName))) {
++  if (
++    node.type === "root" ||
++    (node.tagName && STANDALONE_IMAGE_BLOCKS.has(node.tagName))
++  ) {
+     const image = soleImageDescendant(node);
+     if (image) image.properties = { ...image.properties, dataStandalone: true };
+   }
+@@ -70,11 +88,14 @@
+     const visit = (node: MarkdownImageHastNode) => {
+       if (node.type === "raw" && typeof node.value === "string") {
+         // Scan whole tags, attributes, and comments so embedded closing-anchor text cannot match a placeholder.
+-        const tags = /<!--[\s\S]*?(?:-->|$)|<\/?[A-Za-z](?:[^"'<>]|"[^"]*"|'[^']*')*>/g;
++        const tags =
++          /<!--[\s\S]*?(?:-->|$)|<\/?[A-Za-z](?:[^"'<>]|"[^"]*"|'[^']*')*>/g;
+         let offset = 0;
+         while (rawTextTag !== "plaintext") {
+           // Raw text ends at its closing tag even inside comment-looking text.
+-          const matcher = rawTextTag ? new RegExp(`</${rawTextTag}\\s*>`, "gi") : tags;
++          const matcher = rawTextTag
++            ? new RegExp(`</${rawTextTag}\\s*>`, "gi")
++            : tags;
+           matcher.lastIndex = offset;
+           const match = matcher.exec(node.value);
+           if (!match) break;
+@@ -86,14 +107,20 @@
+           }
+           if (tag.startsWith("<!--")) continue;
+           const closing = /^<\/([a-z]+)\s*>$/i.exec(tag)?.[1]?.toLowerCase();
+-          const opening = /^<([a-z]+)(?:\s|\/?>)/i.exec(tag)?.[1]?.toLowerCase();
++          const opening = /^<([a-z]+)(?:\s|\/?>)/i
++            .exec(tag)?.[1]
++            ?.toLowerCase();
+           if (
+             opening &&
+-            /^(?:script|style|textarea|title|xmp|iframe|noembed|noframes|plaintext)$/.test(opening)
++            /^(?:script|style|textarea|title|xmp|iframe|noembed|noframes|plaintext)$/.test(
++              opening,
++            )
+           ) {
+             rawTextTag = opening;
+           } else if (opening === "a") {
+-            anchors.push(node.value === tag && /^<a\s*\/?>$/i.test(tag) ? node : null);
++            anchors.push(
++              node.value === tag && /^<a\s*\/?>$/i.test(tag) ? node : null,
++            );
+           } else if (closing === "a") {
+             anchors.pop();
+           }
+@@ -109,7 +136,8 @@
+   };
+ }
+ 
+-const COLOR_SCHEME_MEDIA = /^\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)$/i;
++const COLOR_SCHEME_MEDIA =
++  /^\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)$/i;
+ 
+ /**
+  * The renderer resolves an `<img>`'s `src` (workspace files, host media) but never a `<source>`'s
+@@ -122,21 +150,31 @@
+   for (const source of picture.children) {
+     if (source.tagName !== "source" || !image) continue;
+     const media = source.properties?.media;
+-    const scheme = typeof media === "string" ? COLOR_SCHEME_MEDIA.exec(media)?.[1] : undefined;
++    const scheme =
++      typeof media === "string"
++        ? COLOR_SCHEME_MEDIA.exec(media)?.[1]
++        : undefined;
+     const srcSet = source.properties?.srcSet;
+     const candidate = Array.isArray(srcSet) ? srcSet[0] : srcSet;
+     // A candidate's URL runs to the first space (a descriptor such as `2x` may follow).
+     const url =
+-      typeof candidate === "string" ? candidate.trim().split(/\s/, 1)[0]?.replace(/,+$/, "") : "";
+-    const key = scheme?.toLowerCase() === "dark" ? "dataDarkSrc" : "dataLightSrc";
++      typeof candidate === "string"
++        ? candidate.trim().split(/\s/, 1)[0]?.replace(/,+$/, "")
++        : "";
++    const key =
++      scheme?.toLowerCase() === "dark" ? "dataDarkSrc" : "dataLightSrc";
+     // As in a browser, the first source that matches a scheme is the one shown.
+     if (scheme && url && image.properties?.[key] === undefined) {
+       // The sanitizer reads a drive letter as a protocol; as a file URL it resolves to the same path.
+-      const value = isWindowsDrivePathHref(url) ? `file:///${url.replaceAll("\\", "/")}` : url;
++      const value = isWindowsDrivePathHref(url)
++        ? `file:///${url.replaceAll("\\", "/")}`
++        : url;
+       image.properties = { ...image.properties, [key]: value };
+     }
+   }
+-  picture.children = picture.children.filter((child) => child.tagName !== "source");
++  picture.children = picture.children.filter(
++    (child) => child.tagName !== "source",
++  );
+ }
+ 
+ function rehypePreserveImageSourceMeta() {
+@@ -150,7 +188,9 @@
+       if (node.type === "element" && node.tagName === "img") {
+         node.properties = {
+           ...node.properties,
+-          ...(typeof src === "string" && isWindowsDrivePathHref(src) ? { dataLocalSrc: src } : {}),
++          ...(typeof src === "string" && isWindowsDrivePathHref(src)
++            ? { dataLocalSrc: src }
++            : {}),
+           ...(typeof title === "string" ? { dataMarkdownTitle: title } : {}),
+         };
+       }
+@@ -162,13 +202,19 @@
+   };
+ }
+ 
+-const IMAGE_SRC_PROTOCOLS = [...(defaultSchema.protocols?.src ?? []), "file", "t3-context"];
++const IMAGE_SRC_PROTOCOLS = [
++  ...(defaultSchema.protocols?.src ?? []),
++  "file",
++  "t3-context",
++];
+ 
+ const CHAT_MARKDOWN_SANITIZE_SCHEMA = {
+   ...defaultSchema,
+   attributes: {
+     ...defaultSchema.attributes,
+-    "*": (defaultSchema.attributes?.["*"] ?? []).filter((attribute) => attribute !== "title"),
++    "*": (defaultSchema.attributes?.["*"] ?? []).filter(
++      (attribute) => attribute !== "title",
++    ),
+     // Fence languages plus the two math classes the web chat's math plugin emits.
+     code: [
+       ["className", /^language-./, "math-inline", "math-display"],
+@@ -176,7 +222,10 @@
+       "dataInlineCode",
+     ],
+     blockquote: [...(defaultSchema.attributes?.blockquote ?? []), "dataAlert"],
+-    div: [...(defaultSchema.attributes?.div ?? []), ...CODEX_ARTIFACT_TEMPLATE_HAST_PROPERTIES],
++    div: [
++      ...(defaultSchema.attributes?.div ?? []),
++      ...CODEX_ARTIFACT_TEMPLATE_HAST_PROPERTIES,
++    ],
+     a: [...(defaultSchema.attributes?.a ?? []), "dataPullRequestAutolink"],
+     img: [
+       ...(defaultSchema.attributes?.img ?? []),
+@@ -208,7 +257,6 @@
+   remarkKeepWindowsPaths,
+   remarkGithubAlerts,
+   remarkNormalizeListItemIndentation,
+-  remarkCodexDirectives,
+   remarkBreakAroundImageLines,
+   remarkPreserveCodeMeta,
+   remarkNormalizeLinksAndTagInlineCode,
+@@ -220,7 +268,6 @@
+   remarkKeepWindowsPaths,
+   remarkGithubAlerts,
+   remarkNormalizeListItemIndentation,
+-  remarkCodexDirectives,
+   remarkBreakAroundImageLines,
+   remarkBreaks,
+   remarkPreserveCodeMeta,
+@@ -246,7 +293,10 @@
+  * link label nests `<a>`). Otherwise it only rewrites properties as hast-util-to-parse5 does and
+  * drops `data`, both repeated here, and moves blank text that renders the same.
+  */
+-function needsHtmlParser(node: MarkdownImageHastNode, scope: HtmlScope): boolean {
++function needsHtmlParser(
++  node: MarkdownImageHastNode,
++  scope: HtmlScope,
++): boolean {
+   if (node.type === "raw") return true;
+   let inner = scope;
+   if (node.type === "element" && node.tagName) {
+@@ -285,7 +335,11 @@
+   return (node.children ?? []).some((child) => needsHtmlParser(child, inner));
+ }
+ 
+-const TOP_SCOPE: HtmlScope = { anchor: false, paragraph: false, heading: false };
++const TOP_SCOPE: HtmlScope = {
++  anchor: false,
++  paragraph: false,
++  heading: false,
++};
+ 
+ /** rehype-raw reparses the whole tree through an HTML parser, which most trees can skip. */
+ function rehypeRawWhenPresent(this: Processor) {
+@@ -374,16 +428,30 @@
+   return (tree, file) => {
+     const source = String(file);
+     const visit = (node: Root | RootContent) => {
+-      if (!("children" in node) || node.type === "link" || node.type === "linkReference") return;
++      if (
++        !("children" in node) ||
++        node.type === "link" ||
++        node.type === "linkReference"
++      )
++        return;
+       for (let index = 0; index < node.children.length; index++) {
+         const child = node.children[index];
+         const next = node.children[index + 1];
+-        if (child?.type === "link" && /^https?:\/\//i.test(child.url) && next?.type === "text") {
++        if (
++          child?.type === "link" &&
++          /^https?:\/\//i.test(child.url) &&
++          next?.type === "text"
++        ) {
+           const suffix = /^[_~]+/.exec(next.value)?.[0];
+           if (!suffix) continue;
+-          const label = child.children.length === 1 ? child.children[0] : undefined;
++          const label =
++            child.children.length === 1 ? child.children[0] : undefined;
+           if (label?.type !== "text") continue;
+-          if (label.value !== child.url && `http://${label.value}` !== child.url) continue;
++          if (
++            label.value !== child.url &&
++            `http://${label.value}` !== child.url
++          )
++            continue;
+           const start = child.position?.start.offset;
+           const end = child.position?.end.offset;
+           const bare =
+@@ -419,7 +487,11 @@
+ function remarkPreserveCodeMeta() {
+   return (tree: MarkdownAstNode) => {
+     const visit = (node: MarkdownAstNode) => {
+-      if (node.type === "code" && typeof node.meta === "string" && node.meta.trim().length > 0) {
++      if (
++        node.type === "code" &&
++        typeof node.meta === "string" &&
++        node.meta.trim().length > 0
++      ) {
+         node.data = {
+           ...node.data,
+           hProperties: {
+@@ -454,7 +526,8 @@
+           },
+         };
+       }
+-      const childInsideLink = insideLink || node.type === "link" || node.type === "linkReference";
++      const childInsideLink =
++        insideLink || node.type === "link" || node.type === "linkReference";
+       node.children?.forEach((child) => visit(child, childInsideLink));
+     };
+ 
+@@ -492,20 +565,28 @@
+   const sources: Array<string> = [];
+   const visit = (node: ImageSourceNode) => {
+     if (node.type === "element" && node.tagName === "img") {
+-      const { src, dataLocalSrc, dataDarkSrc, dataLightSrc } = node.properties ?? {};
++      const { src, dataLocalSrc, dataDarkSrc, dataLightSrc } =
++        node.properties ?? {};
+       // The sanitizer drops a Windows drive path from `src`; the renderer reads it from here.
+       if (typeof dataLocalSrc === "string") {
+-        sources.push(normalizeMarkdownLinkDestination(dataLocalSrc).replaceAll("\\", "/"));
++        sources.push(
++          normalizeMarkdownLinkDestination(dataLocalSrc).replaceAll("\\", "/"),
++        );
+       } else if (typeof src === "string") {
+         sources.push(normalizeMarkdownLinkDestination(src));
+       }
+       // A `<picture>` shows one of these instead, by the viewer's theme.
+       for (const variant of [dataDarkSrc, dataLightSrc]) {
+-        if (typeof variant === "string") sources.push(normalizeMarkdownLinkDestination(variant));
++        if (typeof variant === "string")
++          sources.push(normalizeMarkdownLinkDestination(variant));
+       }
+     }
+     node.children?.forEach(visit);
+   };
+-  visit(imageSourceProcessor.runSync(imageSourceProcessor.parse(markdown)) as ImageSourceNode);
++  visit(
++    imageSourceProcessor.runSync(
++      imageSourceProcessor.parse(markdown),
++    ) as ImageSourceNode,
++  );
+   return sources;
+ }

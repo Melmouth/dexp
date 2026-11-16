@@ -1,0 +1,43 @@
+{
+  "appId": "com.dataharness.console",
+  "productName": "Data Explorer",
+  "directories": {
+    "output": "dist/installers",
+    "app": "dist/desktop"
+  },
+  "files": [
+    "main.cjs",
+    "preload.cjs",
+    "icon.png",
+    "LICENSE-T3",
+    "UPSTREAM.md",
+    "package.json",
+    "!node_modules{,/**/*}"
+  ],
+  "asar": true,
+  "npmRebuild": false,
+  "publish": null,
+  "artifactName": "data-harness-${version}-${os}-${arch}.${ext}",
+  "win": {
+    "target": ["nsis"],
+    "signAndEditExecutable": true
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "deleteAppDataOnUninstall": false
+  },
+  "linux": {
+    "target": ["AppImage"],
+    "category": "Office"
+  },
+  "executableName": "data-harness",
+  "extraResources": [
+    {
+      "from": "dist/notices",
+      "to": "notices"
+    }
+  ],
+  "icon": "apps/desktop/resources/product/icon.png"
+}

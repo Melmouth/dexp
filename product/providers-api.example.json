@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "profiles": {},
+  "accounts": [],
+  "workers_root": "/srv/data-harness/state/workers",
+  "maximum_workers": 16,
+  "turn_timeout": 1800,
+  "api_allowed_endpoints": [
+    "https://api.openai.com/v1/responses",
+    "https://api.anthropic.com/v1/messages",
+    "https://llm-gateway.example.invalid/v1/responses"
+  ],
+  "api_connections": [
+    {
+      "id": "enterprise-litellm",
+      "label": "API entreprise",
+      "driver": "litellm",
+      "protocol": "responses",
+      "endpoint": "https://llm-gateway.example.invalid/v1/responses",
+      "api_key_env": "HARNESS_LITELLM_KEY",
+      "workspace_ids": ["business"],
+      "state": "disabled",
+      "model_catalog": "openai",
+      "default_model": "gpt-6-luna",
+      "available_models": null,
+      "models": [
+        {
+          "id": "gpt-6-luna",
+          "is_default": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9_.-]*$"
+        },
+        "implementation": {
+          "type": "string",
+          "maxLength": 512,
+          "pattern": "\\S"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "enum": [
+                "valid",
+                "invalid",
+                "unknown",
+                "validating",
+                "disabled"
+              ]
+            },
+            "messages": {
+              "type": "array",
+              "maxItems": 256,
+              "items": {
+                "type": "string",
+                "maxLength": 4096,
+                "pattern": "\\S"
+              }
+            }
+          },
+          "required": [
+            "status"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "configuration": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 512,
+            "pattern": "\\S"
+          },
+          "value": {
+            "$ref": "#/$defs/publicValue"
+          },
+          "kind": {
+            "enum": [
+              "literal",
+              "expression",
+              "reference"
+            ]
+          },
+          "status": {
+            "enum": [
+              "observed",
+              "unresolved",
+              "redacted"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "kind",
+          "status"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "redacted"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "enum": [
+                    null,
+                    "[REDACTED]"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "running",
+            "stopped",
+            "disabled",
+            "invalid",
+            "unknown",
+            "starting",
+            "stopping",
+            "paused",
+            "queued",
+            "completed",
+            "failed",
+            "cancelled",
+            "waiting"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "maxLength": 64,
+          "format": "date-time"
+        },
+        "origin": {
+          "enum": [
+            "live",
+            "artifact"
+          ]
+        },
+        "metrics": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "\\S"
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "unit": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "\\S"
+              },
+              "scope": {
+                "enum": [
+                  "self",
+                  "descendants"
+                ]
+              },
+              "period_seconds": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "name",
+              "value",
+              "unit",
+              "scope"
+            ]
+          }
+        }
+      },
+      "required": [
+        "state",
+        "observed_at",
+        "origin"
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "omitted": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "maxLength": 4096,
+            "pattern": "\\S"
+          }
+        },
+        "unsupported": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "maxLength": 4096,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "required": [
+        "complete"
+      ]
+    }
+  },
+  "required": [
+    "version"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:harness:signal:1",
+  "title": "Connector public semantic signal v1",
+  "$comment": "Structural contract. Python validation additionally rejects credentials, non-finite numbers, duplicate configuration/metric identities and excessive public JSON nesting. Live-origin data is not current without a trusted per-call observation receipt.",
+  "$defs": {
+    "publicValue": {
+      "anyOf": [
+        {
+          "type": [
+            "null",
+            "boolean",
+            "number"
+          ]
+        },
+        {
+          "type": "string",
+          "maxLength": 32768
+        },
+        {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/publicValue"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 256,
+          "additionalProperties": {
+            "$ref": "#/$defs/publicValue"
+          }
+        }
+      ]
+    }
+  }
+}

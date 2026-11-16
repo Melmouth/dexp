@@ -1,0 +1,11 @@
+[harness]
+name = "Investigation de métadonnées"
+grants = ["read", "data.write"]
+
+[harness.authorization]
+mode = "required"
+technical_capabilities = ["data.refresh"]
+
+[sources.flow]
+driver = "snapshot"
+location = "flow.json"

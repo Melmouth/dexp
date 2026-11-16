@@ -1,0 +1,52 @@
+{
+  "name": "procurement_silver",
+  "version": "1.0.0",
+  "config-version": 2,
+  "profile": "procurement",
+  "model-paths": [
+    "models"
+  ],
+  "macro-paths": [
+    "macros"
+  ],
+  "test-paths": [
+    "tests"
+  ],
+  "models": {
+    "procurement_silver": {
+      "+post-hook": "analyze {{ this }}",
+      "staging": {
+        "+schema": "staging",
+        "+materialized": "table"
+      },
+      "silver": {
+        "+schema": "silver",
+        "+materialized": "table",
+        "document_revision": {
+          "+indexes": [
+            {
+              "columns": [
+                "entity_type",
+                "entity_id",
+                "effective_at",
+                "raw_record_id"
+              ]
+            }
+          ]
+        },
+        "exchange_rate": {
+          "+indexes": [
+            {
+              "columns": [
+                "rate_date",
+                "from_currency",
+                "to_currency",
+                "rate_type"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

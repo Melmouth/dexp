@@ -1,0 +1,34 @@
+version: 2
+models:
+  - name: f_purchase_order_item
+    columns:
+      - name: purchase_order_item_id
+        data_tests: [unique, not_null]
+  - name: f_invoice_item
+    columns:
+      - name: invoice_item_id
+        data_tests: [unique, not_null]
+  - name: f_spend_allocation
+    columns:
+      - name: spend_allocation_id
+        data_tests: [unique, not_null]
+  - name: f_goods_receipt_item
+    columns:
+      - name: goods_receipt_item_id
+        data_tests: [unique, not_null]
+  - name: f_payment_allocation
+    columns:
+      - name: payment_allocation_id
+        data_tests: [unique, not_null]
+  - name: f_open_purchase_order_daily
+    columns:
+      - name: open_purchase_order_daily_id
+        data_tests: [unique, not_null]
+  - name: f_invoice_balance_daily
+    columns:
+      - name: invoice_balance_daily_id
+        data_tests: [unique, not_null]
+  - name: f_contract_coverage_allocation
+    columns:
+      - name: coverage_allocation_id
+        data_tests: [unique, not_null]

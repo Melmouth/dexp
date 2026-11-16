@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "markdown": [
+    "[lien](javascript:alert(1))",
+    "[fichier](file:///private/operator.env)",
+    "<script>window.__unsafe=1</script>",
+    "![image](https://outside.invalid/pixel)"
+  ],
+  "mermaid": [
+    "flowchart LR\nA[\"<img src=x onerror=alert(1)>\"] --> B[Texte]",
+    "flowchart THIS IS INVALID"
+  ],
+  "titles": [
+    "Titre de recette",
+    "Même nom",
+    "👩🏽‍💻 Analyse électricité",
+    "Bearer qa-canary-not-a-real-credential",
+    "<img src=x onerror=alert(1)>",
+    "  ",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  ]
+}

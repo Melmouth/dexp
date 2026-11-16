@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "data-explorer-demo-environment"
+version = "0.9.0"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.in"]}
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["demo_environment*"]
+[tool.setuptools.package-data]
+demo_environment = ["dbt/**/*.sql", "dbt/**/*.yml", "*.json", "*.sql"]

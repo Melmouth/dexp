@@ -1,0 +1,31 @@
+{
+  "state": "/srv/data-harness/state/product",
+  "host": "127.0.0.1",
+  "port": 8787,
+  "allowed_hosts": ["harness.example.invalid", "127.0.0.1", "localhost"],
+  "allowed_origins": ["https://harness.example.invalid"],
+  "issuer": "https://identity.example.invalid/tenant",
+  "audience": "data-harness-product",
+  "jwks_url": "https://identity.example.invalid/tenant/jwks",
+  "authorization_endpoint": "https://identity.example.invalid/tenant/authorize",
+  "token_endpoint": "https://identity.example.invalid/tenant/token",
+  "client_id": "configure-with-your-identity-provider",
+  "redirect_uri": "https://harness.example.invalid/auth/callback",
+  "operator_groups": ["harness-operators"],
+  "max_concurrent_per_user": 2,
+  "max_concurrent_total": 16,
+  "max_task_seconds": 1800,
+  "provider_config": "/srv/data-harness/config/providers.json",
+  "static_root": "/srv/data-harness/release/web",
+  "workspaces": [
+    {
+      "id": "business",
+      "config_path": "/srv/data-harness/config/workspaces/business/harness.toml",
+      "groups": ["harness-analysts"],
+      "capabilities": ["read", "legacy"],
+      "sources": [],
+      "profile": "business-remote",
+      "policy_version": "1"
+    }
+  ]
+}

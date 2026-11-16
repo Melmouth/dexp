@@ -1,0 +1,1716 @@
+[
+  {
+    "name": "profile_table",
+    "description": "Profilage complet d'une table : colonnes, types, taux de NULL, cardinalité et volume.\nLe paramètre db indique la base cible (raw, dwh, dmt).\nEnrichi automatiquement avec la documentation (commentaires de table/colonnes)\net les jointures connues du catalogue KM).\nInclut un flag SCD2 explicite (vérifié via l'index de colonnes).",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str"
+      },
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 468
+  },
+  {
+    "name": "profile_column",
+    "description": "Profilage détaillé d'une colonne : type, min/max, distribution, top-10 valeurs.\nRetourne les résultats directement.",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str"
+      },
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "column",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 539
+  },
+  {
+    "name": "value_distribution",
+    "description": "Distribution des valeurs d'une colonne (GROUP BY + COUNT + pourcentage).\n\nLe verdict en fin de sortie dit ce que le top-N affiché **pèse** :\nmasse de queue, nombre de valeurs distinctes et entropie normalisée.\nSans cela, vingt valeurs sur une colonne à forte cardinalité peuvent\nreprésenter 1 % de la masse et se lire pourtant comme une description\nde la colonne.",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str"
+      },
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "column",
+        "type": "str"
+      },
+      {
+        "name": "limit",
+        "type": "int",
+        "default": 20
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 549
+  },
+  {
+    "name": "check_freshness",
+    "description": "Fraîcheur d'une table via MAX sur la colonne de date.\nRetourne les résultats directement.",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str"
+      },
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "date_column",
+        "type": "str",
+        "default": "_modified_date"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 619
+  },
+  {
+    "name": "check_duplicates",
+    "description": "Détection de doublons sur les colonnes spécifiées (séparées par des virgules).\n\nL'échantillon affiché est plafonné à 20 groupes ; le verdict en fin de\nsortie donne l'ampleur réelle — nombre total de groupes dupliqués et\npart des lignes concernées. Sans ce dénominateur, vingt groupes sur\nvingt-et-un et vingt groupes sur quatre mille se lisent pareil.",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str"
+      },
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "columns",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 724
+  },
+  {
+    "name": "check_nulls",
+    "description": "Taux de nullité pour les colonnes spécifiées (séparées par des virgules).\nRetourne les résultats directement.",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str"
+      },
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "columns",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 758
+  },
+  {
+    "name": "check_scd2_consistency",
+    "description": "Vérification de cohérence SCD2 : doublons de versions courantes et dates incohérentes.\nRetourne les résultats directement.",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str"
+      },
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "code_column",
+        "type": "str"
+      }
+    ],
+    "source_line": 768
+  },
+  {
+    "name": "check_cardinality",
+    "description": "Analyse de cardinalité entre deux tables (1:1, 1:N, N:1, N:M).\n\nLa cardinalité est **dérivée** des compteurs, non laissée à\nl'interprétation : `derive_cardinality` existait déjà mais n'était\nappelée que par le healthcheck, l'outil se contentant d'imprimer les\nquatre règles de lecture à côté des chiffres bruts.",
+    "arguments": [
+      {
+        "name": "source_schema",
+        "type": "str"
+      },
+      {
+        "name": "source_table",
+        "type": "str"
+      },
+      {
+        "name": "source_column",
+        "type": "str"
+      },
+      {
+        "name": "target_schema",
+        "type": "str"
+      },
+      {
+        "name": "target_table",
+        "type": "str"
+      },
+      {
+        "name": "target_column",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 780
+  },
+  {
+    "name": "check_orphans",
+    "description": "Détection d'orphelins via LEFT JOIN WHERE NULL.\nRetourne les résultats directement.",
+    "arguments": [
+      {
+        "name": "child_schema",
+        "type": "str"
+      },
+      {
+        "name": "child_table",
+        "type": "str"
+      },
+      {
+        "name": "child_column",
+        "type": "str"
+      },
+      {
+        "name": "parent_schema",
+        "type": "str"
+      },
+      {
+        "name": "parent_table",
+        "type": "str"
+      },
+      {
+        "name": "parent_column",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 808
+  },
+  {
+    "name": "find_join_columns",
+    "description": "Chercher les colonnes de jointure potentielles entre deux tables (matching *_id + catalogue).\nRetourne les résultats SQL + les jointures connues du catalogue.",
+    "arguments": [
+      {
+        "name": "schema1",
+        "type": "str"
+      },
+      {
+        "name": "table1",
+        "type": "str"
+      },
+      {
+        "name": "schema2",
+        "type": "str"
+      },
+      {
+        "name": "table2",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 823
+  },
+  {
+    "name": "km_lookup",
+    "description": "Chercher des jointures dans le catalogue. Filtrer par table source et/ou cible.\nRetourne les jointures trouvées avec cardinalité et confiance.\nEnrichi avec les annotations métier (warnings, dépréciations, règles) des tables impliquées.",
+    "arguments": [
+      {
+        "name": "source_table",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "target_table",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "source_schema",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "target_schema",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 838
+  },
+  {
+    "name": "km_add",
+    "description": "Ajouter une jointure validée au catalogue. Cardinalité : 1:1, 1:N, N:1, N:M.\nConfiance de 0.0 à 5.0. source_db/target_db : base de chaque table (raw, dwh, dmt).\nRetourne confirmation ou erreur si doublon.",
+    "arguments": [
+      {
+        "name": "source_schema",
+        "type": "str"
+      },
+      {
+        "name": "source_table",
+        "type": "str"
+      },
+      {
+        "name": "source_column",
+        "type": "str"
+      },
+      {
+        "name": "target_schema",
+        "type": "str"
+      },
+      {
+        "name": "target_table",
+        "type": "str"
+      },
+      {
+        "name": "target_column",
+        "type": "str"
+      },
+      {
+        "name": "cardinality",
+        "type": "str"
+      },
+      {
+        "name": "confidence",
+        "type": "float",
+        "default": 1.0
+      },
+      {
+        "name": "is_scd2",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "context",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "notes",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "source_db",
+        "type": "str",
+        "default": "dwh"
+      },
+      {
+        "name": "target_db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 855
+  },
+  {
+    "name": "km_delete",
+    "description": "Supprimer une jointure du catalogue par son identifiant.\nRetourne confirmation ou erreur si non trouvée.",
+    "arguments": [
+      {
+        "name": "join_id",
+        "type": "int"
+      }
+    ],
+    "source_line": 888
+  },
+  {
+    "name": "km_list",
+    "description": "Lister les jointures du catalogue, filtrées par schéma, contexte ou confiance minimale.\nRetourne toutes les jointures correspondantes.",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "context",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "min_confidence",
+        "type": "float",
+        "default": 0.0
+      }
+    ],
+    "source_line": 895
+  },
+  {
+    "name": "km_stats",
+    "description": "Statistiques du catalogue de jointures : nombre total, par schéma, par cardinalité, confiance moyenne.",
+    "arguments": [],
+    "source_line": 902
+  },
+  {
+    "name": "km_find_path",
+    "description": "Trouver les chemins de jointure entre deux tables via le catalogue (BFS).\nRetourne tous les chemins jusqu'à max_depth sauts, triés par nombre de hops puis confiance.\nEnrichi avec les annotations métier (warnings, dépréciations, règles) des tables traversées.",
+    "arguments": [
+      {
+        "name": "source_table",
+        "type": "str"
+      },
+      {
+        "name": "target_table",
+        "type": "str"
+      },
+      {
+        "name": "source_schema",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "target_schema",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "max_depth",
+        "type": "int",
+        "default": 4
+      },
+      {
+        "name": "min_confidence",
+        "type": "float",
+        "default": 0.0
+      }
+    ],
+    "source_line": 908
+  },
+  {
+    "name": "km_healthcheck",
+    "description": "Exécuter les vérifications de santé sur les jointures du catalogue.\nValide existence des tables/colonnes, cardinalité déclarée vs réelle, et taux d'orphelins.\nFiltrer par schema, context, ou IDs (séparés par virgules).\nRetourne un rapport avec statut par jointure (healthy/unhealthy/skipped).",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "context",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "join_ids",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "orphan_threshold",
+        "type": "float",
+        "default": 0.2
+      }
+    ],
+    "source_line": 930
+  },
+  {
+    "name": "km_health_report",
+    "description": "Rapport de santé des jointures (résultats stockés, sans ré-exécution).\nFiltrer par schéma ou afficher uniquement les jointures problématiques.",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "only_unhealthy",
+        "type": "bool",
+        "default": false
+      }
+    ],
+    "source_line": 958
+  },
+  {
+    "name": "search_columns",
+    "description": "Rechercher des colonnes par mots-clés dans l'index de métadonnées (noms, commentaires FR/EN, types).\nUtilise FTS5 avec ranking BM25. Le paramètre query accepte des mots-clés naturels\nen français ou anglais (ex: 'contrat signature date', 'montant fournisseur', 'supplier amount').\nFiltres optionnels : db (raw/dwh/dmt), schema, data_type.\nRetourne les colonnes les plus pertinentes avec leur localisation et commentaires.\nlimit=10 par défaut : mesuré sur échantillon représentatif, la bonne réponse\nest dans le top 10 dans 67% des cas où elle existe dans l'index — au-delà,\nsoit elle est hors de portée (vocabulaire), soit augmenter limit ne change\nquasi rien. Relever limit au cas par cas si besoin, pas par défaut.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "schema",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "data_type",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "limit",
+        "type": "int",
+        "default": 10
+      }
+    ],
+    "source_line": 969
+  },
+  {
+    "name": "column_index_stats",
+    "description": "Statistiques de l'index de colonnes : nombre total par base/schéma,\nfraîcheur d'indexation, couverture des commentaires.",
+    "arguments": [],
+    "source_line": 985
+  },
+  {
+    "name": "doc_add",
+    "description": "Ajouter une annotation métier sur un schéma, table ou colonne.\nScope: 'schema', 'table' ou 'column'. Categories: warning, rule, deprecation, alias, tip, correction.\nSource: 'user' (défaut), 'audit' ou 'auto'.\nRetourne confirmation ou suggestion de confirmation si annotation similaire existante.\nIMPORTANT : ne jamais appeler sans accord explicite de l'utilisateur.",
+    "arguments": [
+      {
+        "name": "scope",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str"
+      },
+      {
+        "name": "schema_name",
+        "type": "str"
+      },
+      {
+        "name": "category",
+        "type": "str"
+      },
+      {
+        "name": "content",
+        "type": "str"
+      },
+      {
+        "name": "table_name",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "column_name",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "source",
+        "type": "str",
+        "default": "user"
+      }
+    ],
+    "source_line": 997
+  },
+  {
+    "name": "doc_confirm",
+    "description": "Confirmer une annotation existante (+1 vote de confiance).\nUtilisé quand un utilisateur valide une observation déjà enregistrée.\nAugmente le score de confirmations sans créer de doublon.",
+    "arguments": [
+      {
+        "name": "annotation_id",
+        "type": "int"
+      }
+    ],
+    "source_line": 1014
+  },
+  {
+    "name": "doc_delete",
+    "description": "Supprimer une annotation par son identifiant.\nRetourne confirmation ou erreur si non trouvée.",
+    "arguments": [
+      {
+        "name": "annotation_id",
+        "type": "int"
+      }
+    ],
+    "source_line": 1022
+  },
+  {
+    "name": "doc_lookup",
+    "description": "Consulter les annotations métier actives pour un objet de données.\nRetourne toutes les annotations du scope correspondant, triées par priorité et confirmations.\nScope isolé : les annotations d'un schéma ne remontent PAS quand on consulte une table.",
+    "arguments": [
+      {
+        "name": "db",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "schema_name",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "table_name",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "column_name",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 1029
+  },
+  {
+    "name": "doc_search",
+    "description": "Rechercher dans toutes les annotations par mots-clés (FTS5 + BM25).\nCouvre le contenu, la catégorie et les noms d'objets.\nFiltres optionnels : scope (schema/table/column), category (warning/rule/deprecation/alias/tip/correction),\ndb (raw/dwh/dmt), schema_name (match exact).\nUtiliser AVANT de proposer une nouvelle annotation pour éviter les doublons.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "str"
+      },
+      {
+        "name": "limit",
+        "type": "int",
+        "default": 20
+      },
+      {
+        "name": "scope",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "category",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "schema_name",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 1039
+  },
+  {
+    "name": "execute_sql",
+    "description": "Exécuter une requête SQL arbitraire (DERNIER RECOURS).\nÀ utiliser UNIQUEMENT quand aucun outil spécialisé (profile_table, check_cardinality, etc.) ne couvre le besoin.\nValide que le SQL est read-only, ne commence pas par -- ou /*, et ne dépasse pas 10 000 caractères.\nRetourne les résultats directement.",
+    "arguments": [
+      {
+        "name": "sql",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 1056
+  },
+  {
+    "name": "describe_schema",
+    "description": "Lister les tables d'un schéma avec leurs volumétries estimées.\nEnrichi avec les commentaires des tables (index) et les annotations métier.",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 1069
+  },
+  {
+    "name": "find_columns",
+    "description": "Chercher des colonnes par nom dans tous les schémas (pattern LIKE).\nRetourne les résultats directement.",
+    "arguments": [
+      {
+        "name": "pattern",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 1086
+  },
+  {
+    "name": "smart_sample",
+    "description": "Échantillonner intelligemment une table — de façon REPRODUCTIBLE.\n\nL'échantillon est tiré par `md5(ctid || graine)` : deux appels avec la\nmême graine rendent les mêmes lignes. Un échantillon qu'on ne peut pas\nrejouer n'est pas une preuve, et l'ancien `ORDER BY RANDOM()` en\nproduisait un différent à chaque fois.\n\nLa graine figure dans la description de la sortie : la citer suffit à\npermettre à un tiers de reproduire l'observation.\n\nParamètres :\n  seed : graine de reproductibilité. Vide = graine du jour, stable sur\n         la journée. En fournir une explicitement pour rejouer un\n         échantillon d'une session antérieure.",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str"
+      },
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "n",
+        "type": "int",
+        "default": 10
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      },
+      {
+        "name": "where",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "seed",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 1093
+  },
+  {
+    "name": "search_columns_batch",
+    "description": "Rechercher des colonnes par mots-clés en parallèle — N requêtes en 1 seul roundtrip MCP.\n\nRemplace N appels séquentiels search_columns par un seul appel.\nChaque requête est exécutée en parallèle via FTS5+BM25.\n\nlimit=10 par défaut (voir search_columns) : sur un batch de N requêtes,\nla taille cumulée du résultat grandit vite — un limit=30 sur 12 requêtes\ndépasse le seuil qui déclenche la troncature de sortie volumineuse côté\nharnais (~50KB, cause d'une latence de plusieurs minutes sans rapport\navec l'exécution SQL elle-même, mesurée et documentée en 2026-09).\nRemonter limit augmente ce risque sans gain de pertinence mesurable.\n\nFormat du paramètre queries : liste de strings OU de dicts avec les clés :\n  - query      : mots-clés de recherche (obligatoire)\n  - db         : base cible (optionnel, remplace le paramètre db global si fourni)\n  - schema     : filtre schéma (optionnel)\n  - data_type  : filtre type SQL (optionnel)\n  - label      : libellé affiché dans le résultat (optionnel)\n  - limit      : nombre de résultats max (optionnel)\n\nExemple :\n  queries=[\"contrat numéro code\", \"date fin ferme\", \"fournisseur creditsafe\"]\n  queries=[{\"query\": \"contrat numéro\", \"db\": \"dwh\", \"label\": \"numero_contract\"},\n           {\"query\": \"date fin ferme\", \"db\": \"dwh\", \"label\": \"date_fin_ferme\"}]",
+    "arguments": [
+      {
+        "name": "queries",
+        "type": "list"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "schema",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "data_type",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "limit",
+        "type": "int",
+        "default": 10
+      }
+    ],
+    "source_line": 1122
+  },
+  {
+    "name": "doc_search_batch",
+    "description": "Rechercher dans les annotations par mots-clés en parallèle — N requêtes en 1 seul roundtrip MCP.\n\nRemplace N appels séquentiels doc_search par un seul appel.\nChaque requête est exécutée en parallèle via FTS5+BM25.\n\nFormat du paramètre queries : liste de strings OU de dicts avec les clés :\n  - query       : mots-clés de recherche (obligatoire)\n  - db          : base cible (optionnel, remplace le paramètre db global)\n  - schema_name : filtre schéma (optionnel)\n  - scope       : filtre scope (optionnel)\n  - category    : filtre catégorie (optionnel)\n  - label       : libellé affiché dans le résultat (optionnel)\n  - limit       : nombre de résultats max (optionnel)\n\nExemple :\n  queries=[\"contrat obsolète\", \"fournisseur évaluation\", \"staging exclure\"]\n  queries=[{\"query\": \"contrat\", \"category\": \"deprecation\", \"label\": \"dépréciations contrat\"}]",
+    "arguments": [
+      {
+        "name": "queries",
+        "type": "list"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "schema_name",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "scope",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "category",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "limit",
+        "type": "int",
+        "default": 20
+      }
+    ],
+    "source_line": 1188
+  },
+  {
+    "name": "execute_sql_batch",
+    "description": "Exécuter plusieurs requêtes SQL indépendantes en parallèle (DERNIER RECOURS).\n\nChaque requête est validée (read-only, pas de -- ou /*, max 10 000 chars)\npuis exécutée en parallèle. Les résultats sont retournés dans l'ordre des requêtes.\n\nFormat du paramètre queries : liste de dicts avec les clés :\n  - sql   : requête SQL (obligatoire)\n  - db    : base cible (optionnel, remplace le paramètre db global si fourni)\n  - label : libellé affiché dans le résultat (optionnel)\n\nExemple :\n  queries=[{\"sql\": \"SELECT ...\", \"db\": \"dwh\", \"label\": \"contrats actifs\"},\n           {\"sql\": \"SELECT ...\", \"db\": \"raw\", \"label\": \"établissements\"}]\n\nÀ utiliser UNIQUEMENT quand aucun outil spécialisé ne couvre le besoin.",
+    "arguments": [
+      {
+        "name": "queries",
+        "type": "list"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 1249
+  },
+  {
+    "name": "audit_table",
+    "description": "Audit qualité complet d'une table en un seul appel MCP.\n\nExécute en parallèle : fraîcheur, nullité (colonnes CSV), doublons, SCD2.\nRemplace 3-4 appels séquentiels (check_freshness + check_nulls + check_duplicates\n+ check_scd2_consistency) par un seul roundtrip.\n\nParamètres :\n  schema      : schéma de la table\n  table       : nom de la table\n  columns     : colonnes à auditer pour la nullité et les doublons (CSV, ex: \"col1,col2\")\n  code_column : colonne clé pour le check SCD2 (optionnel — ignoré si absent)\n  db          : base cible (raw, dwh, dmt)",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str"
+      },
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "columns",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "code_column",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 1306
+  },
+  {
+    "name": "validate_join",
+    "description": "Valider une jointure en un seul appel MCP : cardinalité + orphelins en parallèle.\n\nRemplace 2 appels séquentiels (check_cardinality + check_orphans) par un seul\nroundtrip. Retourne le résultat consolidé avec un verdict de fiabilité.\n\nInterprétation du verdict :\n  FIABLE     : orphelins ≤ 5%\n  ACCEPTABLE : orphelins 5-20%\n  DANGEREUX  : orphelins > 20% (jointure à éviter pour les agrégats)",
+    "arguments": [
+      {
+        "name": "source_schema",
+        "type": "str"
+      },
+      {
+        "name": "source_table",
+        "type": "str"
+      },
+      {
+        "name": "source_column",
+        "type": "str"
+      },
+      {
+        "name": "target_schema",
+        "type": "str"
+      },
+      {
+        "name": "target_table",
+        "type": "str"
+      },
+      {
+        "name": "target_column",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 1522
+  },
+  {
+    "name": "etl_lineage",
+    "description": "Tracer le lignage complet d'une table dans les flux NiFi ETL.\n\nMontre d'où viennent les données (sources upstream) et où elles vont\n(cibles downstream), avec un diagramme Mermaid coloré par couche\n(RAW=bleu, DWH=orange, DMT=vert).\n\nParamètres :\n  table     : nom de la table (ex: \"procurement_schema.contract\", \"contract\")\n  max_depth : profondeur max de traçage (défaut 5)\n\nLe premier appel charge le graphe de lignage (~5s), les suivants sont\ninstantanés (cache session 5 min).",
+    "arguments": [
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "max_depth",
+        "type": "int",
+        "default": 5
+      }
+    ],
+    "source_line": 1652
+  },
+  {
+    "name": "etl_impact",
+    "description": "Analyse d'impact d'une table : quelles tables sont affectées si elle change ?\n\nParamètres :\n  table     : nom de la table\n  direction : \"downstream\" (cibles alimentées), \"upstream\" (sources),\n              ou \"both\" (les deux, défaut)\n\nRetourne les tables impactées par niveau de profondeur, regroupées par couche,\navec un indice de criticité (FAIBLE/MOYENNE/ÉLEVÉE).",
+    "arguments": [
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "direction",
+        "type": "str",
+        "default": "both"
+      }
+    ],
+    "source_line": 1678
+  },
+  {
+    "name": "etl_search",
+    "description": "Recherche contextuelle dans les flux NiFi par mots-clés.\n\nCherche dans les process groups, processeurs et connexions NiFi.\nRetourne les résultats groupés par type avec les flux parents.\n\nParamètres :\n  query : mots-clés (ex: \"creditsafe\", \"establishment\", \"contrat\")",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "str"
+      }
+    ],
+    "source_line": 1700
+  },
+  {
+    "name": "etl_inspect_flow",
+    "description": "Inspecter un process group NiFi avec descente récursive dans les sous-groupes.\n\nAccepte un nom connu (DATA_LAKE, DATA_WAREHOUSE, DATA_MART, SUPPLIER_MDM_V2,\nCREDITSAFE, ALTARES, COCKPIT, APIS, SHARE, GESTION_METADONNEES,\nFLUX_ARCHIVES, SUIVI_TECHNIQUE) ou un UUID NiFi complet.\n\nParamètres :\n  process_group : nom connu ou UUID NiFi complet\n  max_depth     : profondeur d'inspection (défaut 1, max 5).\n                  1 = ce niveau seulement, 2 = + sous-groupes, 3 = + sous-sous-groupes...\n  filter        : filtre optionnel — ne montre que les processeurs\n                  dont le nom, le SQL ou les tables contiennent ce texte\n\nRetourne la vue d'ensemble (processeurs running/stopped), les sous-groupes\navec leurs UUID complets, et les processeurs SQL avec les tables référencées.",
+    "arguments": [
+      {
+        "name": "process_group",
+        "type": "str"
+      },
+      {
+        "name": "max_depth",
+        "type": "int",
+        "default": 1
+      },
+      {
+        "name": "filter",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 1720
+  },
+  {
+    "name": "etl_flow_status",
+    "description": "Vue d'ensemble de l'état de tous les process groups NiFi racine.\n\nRetourne un tableau avec le nom, le nombre de processeurs running/stopped/disabled,\net un indicateur d'état (🟢/🟡/🔴) pour chaque process group.\nInclut un résumé global avec le pourcentage de processeurs en exécution.",
+    "arguments": [],
+    "source_line": 1751
+  },
+  {
+    "name": "etl_get_sql",
+    "description": "Extraire le code SQL exact qui construit une table ou une colonne dans NiFi.\n\nCherche dans l'index SQL en mémoire tous les processeurs NiFi qui écrivent\ndans cette table, puis filtre par colonne si demandé. Retourne le SQL complet\navec le contexte (processeur, flux parent, tables source/cible).\n\nSi sqlglot est installé, retourne aussi le mapping colonne par colonne\n(quelle expression SQL alimente chaque colonne cible).\n\nParamètres :\n  table  : nom de la table (ex: \"procurement_schema.contract\", \"contract\")\n  column : nom de la colonne (optionnel — filtre les résultats)\n\nLe premier appel charge le graphe de lignage (~5s), les suivants sont\ninstantanés (index en mémoire).",
+    "arguments": [
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "column",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 1769
+  },
+  {
+    "name": "etl_inspect_processor",
+    "description": "Inspecter un processeur NiFi individuel : config complète, SQL, tables référencées.\n\nRetourne le SQL complet (pas de troncature), les tables source/cible extraites,\net le mapping colonnes si sqlglot est disponible.\n\nParamètres :\n  processor_id : UUID NiFi complet du processeur (obtenu via etl_search ou etl_inspect_flow)",
+    "arguments": [
+      {
+        "name": "processor_id",
+        "type": "str"
+      }
+    ],
+    "source_line": 1797
+  },
+  {
+    "name": "etl_search_sql",
+    "description": "Rechercher un pattern dans toutes les requêtes SQL des processeurs NiFi.\n\nÉquivalent d'un grep dans le SQL stocké en mémoire après chargement du graphe.\nFiltre optionnellement par table (source ou cible) pour cibler la recherche.\n\nParamètres :\n  pattern : texte à chercher dans le SQL (insensible à la casse)\n  table   : nom de table pour filtrer (optionnel, ex: \"procurement_schema.contract\")\n\nLe premier appel charge le graphe de lignage (~5s), les suivants sont\ninstantanés (index en mémoire).",
+    "arguments": [
+      {
+        "name": "pattern",
+        "type": "str"
+      },
+      {
+        "name": "table",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 1817
+  },
+  {
+    "name": "etl_trace_column",
+    "description": "Tracer la construction d'une colonne de bout en bout dans les flux NiFi.\n\nCombine index SQL, graphe de connexions et sqlglot pour retrouver\nle pipeline complet : du SELECT source jusqu'au PutDatabaseRecord cible.\nGère les cas PutDatabaseRecord (écriture implicite sans SQL) en remontant\nles connexions upstream pour trouver le processeur SQL source.\n\nParamètres :\n  table  : nom de la table cible (ex: \"procurement_schema.contract\", \"contract\")\n  column : nom de la colonne à tracer (ex: \"contract_firm_amount\")\n\nLe premier appel charge le graphe de lignage (~5s), les suivants sont\ninstantanés (index en mémoire).",
+    "arguments": [
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "column",
+        "type": "str"
+      }
+    ],
+    "source_line": 1841
+  },
+  {
+    "name": "etl_trace_data",
+    "description": "Tracer le chemin complet d'une donnée de RAW à DMT en un seul appel.\n\nSuit la donnée à travers toutes les couches du pipeline (RAW → STAGING → DWH → DMT)\nen identifiant les transformations SQL à chaque transition.\n\nParamètres :\n  table  : nom de la table (ex: \"procurement_schema.contract\", \"contract\")\n  column : colonne spécifique à tracer (optionnel)\n  mode   : \"summary\" (1 ligne par couche, ~500 tokens) ou\n           \"detail\" (SQL pertinent à chaque transition, ~2000-4000 tokens)\n\nLe premier appel charge le graphe de lignage (~5s), les suivants sont\ninstantanés (cache session 5 min).",
+    "arguments": [
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "column",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "mode",
+        "type": "str",
+        "default": "summary"
+      }
+    ],
+    "source_line": 1867
+  },
+  {
+    "name": "etl_snapshot_info",
+    "description": "Informations sur le snapshot ETL NiFi (cache persistant SQLite).\n\nRetourne l'état du snapshot : date, âge, TTL, volume de données indexées,\net l'état du graphe en mémoire dans la session courante.\nUtile pour diagnostiquer la fraîcheur des données ETL.",
+    "arguments": [],
+    "source_line": 1895
+  },
+  {
+    "name": "etl_refresh_snapshot",
+    "description": "Forcer le rafraîchissement du snapshot ETL NiFi.\n\nLance un BFS complet sur l'API NiFi (~1054 appels, ~5-8s),\nreconstruit le graphe de lignage, l'index SQL et le graphe de connexions,\npuis sauvegarde le tout dans le snapshot SQLite persistant.\n\nÀ utiliser après une mise en production NiFi ou si le snapshot est périmé.\n⚠️ Charge l'API NiFi — ne pas appeler en boucle.",
+    "arguments": [],
+    "source_line": 1908
+  },
+  {
+    "name": "infra_check",
+    "description": "Diagnostic infrastructure PostgreSQL : recovery, réplication, tables UNLOGGED, conflits, stats.\n\nExécute en parallèle 6 requêtes sur les vues système PostgreSQL pour un état complet\nde l'infrastructure. Aucun accès aux données utilisateur.\n\nParamètres :\n  db : base cible (raw, dwh, dmt)",
+    "arguments": [
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 1935
+  },
+  {
+    "name": "demonstrability_score",
+    "description": "Score de démontrabilité du tour d'analyse en cours (ou d'une session donnée).\n\nMesure l'adossement aux preuves de la session — pas la justesse du\nraisonnement — sur cinq dimensions lues dans evidence.db : couverture\nde provenance, qualité des mesures, perte d'information, fraîcheur des\nsources, reproductibilité. Voir demonstrability_score.py.\n\nOBLIGATION : appeler cet outil en fin de toute analyse SQL non\ntriviale (plusieurs requêtes, jointure validée, audit qualité...).\nLe hook Stop le rappelle si une session a fait de l'analyse sans\njamais l'appeler.\n\nFenêtrage — IMPORTANT pour un fil avec plusieurs demandes successives :\nsans `since_call_id`, le score porte sur TOUTE la session depuis le\ndébut, pas seulement la dernière demande. Une analyse complémentaire\ndans le même fil mélangerait alors son propre adossement avec celui\ndes analyses précédentes. Chaque rapport affiche `last_call_id` — le\nrepasser en `since_call_id` au prochain appel pour noter uniquement ce\nqui s'est passé depuis, et obtenir un score propre à la nouvelle\ndemande plutôt qu'une moyenne cumulée depuis le début du fil.\n\nParamètres :\n  session_id    : session à noter (vide = session courante)\n  since_call_id : ne compter que les appels postérieurs à ce call_id\n                  (vide = session complète). Un identifiant introuvable\n                  fait basculer sur la session complète, signalé en\n                  avertissement explicite dans le rapport.",
+    "arguments": [
+      {
+        "name": "session_id",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "since_call_id",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 1952
+  },
+  {
+    "name": "quality_score",
+    "description": "Score qualité d'une table : note 0-100, grade A-F, verdicts par dimension.\n\nCombine 5 dimensions (fraîcheur, complétude, cohérence, intégrité, volume)\nen un score pondéré déterministe. Les seuils proviennent du registre qualité\net les métriques des tables de monitoring DMT + outils MCP existants.\n\nSeules les dimensions réellement mesurées comptent : une dimension non\ncollectée est exclue du calcul, jamais créditée. La sortie indique la\ncouverture obtenue, et sous 60 % elle rend « non calculable » avec un\ngrade « ? » plutôt qu'une note assise sur un périmètre partiel. Un\nscore doit toujours être lu avec sa couverture : deux notes calculées\nsur des périmètres différents ne sont pas comparables.\n\nParamètres :\n  schema : schéma de la table\n  table  : nom de la table\n  db     : base cible (raw, dwh, dmt)",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "str"
+      },
+      {
+        "name": "table",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 2017
+  },
+  {
+    "name": "quality_overview",
+    "description": "Dashboard de fraîcheur des tables monitorées d'une base.\n\nInterroge le monitoring DMT et classe les tables, les plus\npréoccupantes en premier.\n\nN'émet PAS de score ni de grade : le DMT ne fournit que la fraîcheur\net un volume sans référence J-1, soit 25 % du poids — sous le seuil de\n60 % requis pour une note. Les colonnes Score et Grade affichent donc\n« — » et « ? » pour toutes les lignes, et la couverture est rappelée\nà côté. Ce qui est mesuré, et exploitable, c'est le verdict de\nfraîcheur par table.\n\nLe tri se fait par sévérité du pire verdict mesuré, les tables dont\nplus rien n'est mesurable en tête. Pour une note par table, utiliser\n`quality_score`.\n\nParamètres :\n  db : base cible (dwh par défaut)",
+    "arguments": [
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      }
+    ],
+    "source_line": 2070
+  },
+  {
+    "name": "quality_set_threshold",
+    "description": "Ajouter ou modifier un seuil qualité dans le registre.\n\nScopes disponibles :\n  freshness_sla     : SLA fraîcheur par fréquence (value=alert_hours, reason contient critical_hours)\n  freshness_override: Override fraîcheur par table (value=alert_hours, reason contient critical_hours)\n  completeness      : Seuil de complétude par colonne (value=min_fill_pct)\n  freshness_schema_default: Fréquence par défaut d'un schéma (reason=fréquence, ex: \"Quotidien\")\n\nParamètres :\n  scope       : type de seuil (freshness_sla, freshness_override, completeness, freshness_schema_default)\n  db          : base cible\n  schema_name : schéma (pour override, completeness et freshness_schema_default)\n  table_name  : table (pour override et completeness)\n  column_name : colonne (pour completeness uniquement)\n  value       : valeur principale du seuil\n  reason      : valeur secondaire ou description (fréquence pour freshness_schema_default)",
+    "arguments": [
+      {
+        "name": "scope",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      },
+      {
+        "name": "schema_name",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "table_name",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "column_name",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "value",
+        "type": "float",
+        "default": 0.0
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 2155
+  },
+  {
+    "name": "quality_set_spof",
+    "description": "Déclarer ou mettre à jour une table SPOF (Single Point of Failure).\n\nUne table SPOF est une table dont la corruption impacte en cascade\nde nombreuses autres tables du datalake.\n\nParamètres :\n  db          : base cible (raw, dwh, dmt)\n  schema_name : schéma de la table\n  table_name  : nom de la table\n  impact      : description de l'impact en cas de corruption\n  dependents  : nombre de tables dépendantes (0 si inconnu)",
+    "arguments": [
+      {
+        "name": "db",
+        "type": "str"
+      },
+      {
+        "name": "schema_name",
+        "type": "str"
+      },
+      {
+        "name": "table_name",
+        "type": "str"
+      },
+      {
+        "name": "impact",
+        "type": "str"
+      },
+      {
+        "name": "dependents",
+        "type": "int",
+        "default": 0
+      }
+    ],
+    "source_line": 2220
+  },
+  {
+    "name": "preprod_activate",
+    "description": "Activer l'accès aux bases de préproduction HLK (raw_preprod, dwh_preprod, dmt_preprod).\n\n🐉 HERE BE DRAGONS — Cette action ouvre l'accès aux bases de recette.\nLe paramètre confirm doit être exactement 'HERE BE DRAGONS' pour activer.\nLes données en préproduction peuvent différer de la production.\nLes jointures KM et annotations ne peuvent PAS être créées en préproduction.\nL'IA NE DOIT JAMAIS appeler cette fonction sans demande EXPLICITE de l'utilisateur.",
+    "arguments": [
+      {
+        "name": "confirm",
+        "type": "str"
+      }
+    ],
+    "source_line": 2682
+  },
+  {
+    "name": "preprod_deactivate",
+    "description": "Désactiver l'accès aux bases de préproduction et revenir en mode production.\nÀ appeler dès que le travail en préproduction est terminé.",
+    "arguments": [],
+    "source_line": 2695
+  },
+  {
+    "name": "preprod_status",
+    "description": "Vérifier l'état actuel de la gate préproduction.",
+    "arguments": [],
+    "source_line": 2702
+  },
+  {
+    "name": "usage_session_cost",
+    "description": "Coût de la session en cours (ou d'une session donnée).\n\nSans argument, cible la session active — identifiée par le pointeur écrit\nau démarrage, ou à défaut par le transcript modifié en dernier. La méthode\nretenue est indiquée dans la réponse.\n\nDétaille les tokens par catégorie, le coût, la part servie par le cache et\nl'économie qu'il représente. Un modèle absent du référentiel est signalé\ncomme non valorisé, jamais compté à zéro.",
+    "arguments": [
+      {
+        "name": "session_id",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 2731
+  },
+  {
+    "name": "usage_report",
+    "description": "Rapport de consommation de l'utilisateur courant, toutes sessions.\n\ndays : fenêtre en jours (30 par défaut, 0 = tout l'historique).\ngroup_by : 'day' (défaut), 'project', 'both' ou 'none' — ventilation\ncomplémentaire. La ventilation par modèle est toujours affichée.\n\nLe périmètre est le NNI de l'utilisateur, déduit de l'arborescence du dépôt :\nun rapport ne voit jamais la consommation d'un autre compte.",
+    "arguments": [
+      {
+        "name": "days",
+        "type": "int",
+        "default": 30
+      },
+      {
+        "name": "group_by",
+        "type": "str",
+        "default": "day"
+      }
+    ],
+    "source_line": 2752
+  },
+  {
+    "name": "usage_top_sessions",
+    "description": "Sessions les plus consommatrices sur la période.\n\nsort_by : 'cost' (défaut), 'tokens' ou 'calls'.\ndays : fenêtre en jours (0 = tout l'historique).\n\nSignale les sessions au-delà de trois fois le coût médian — utile pour\nrepérer une dérive (boucle d'outil, contexte relu en boucle) plutôt que\npour classer les utilisateurs.",
+    "arguments": [
+      {
+        "name": "days",
+        "type": "int",
+        "default": 30
+      },
+      {
+        "name": "limit",
+        "type": "int",
+        "default": 10
+      },
+      {
+        "name": "sort_by",
+        "type": "str",
+        "default": "cost"
+      }
+    ],
+    "source_line": 2780
+  },
+  {
+    "name": "usage_compare_codeburn",
+    "description": "Contrôle croisé : mesure interne confrontée à celle de codeburn.\n\nDeux lectures indépendantes des mêmes transcripts. L'accord sur un modèle\nvalide la grille tarifaire ; un modèle chiffré en interne mais absent chez\ncodeburn est un angle mort de ce dernier, et c'est ce que le référentiel\ncorrige.\n\nL'export codeburn prend une dizaine de secondes sur un mois ; le résultat\nest mis en cache 15 minutes. Si codeburn est absent, la mesure interne\nreste valide — l'outil le dit et s'arrête là.",
+    "arguments": [
+      {
+        "name": "days",
+        "type": "int",
+        "default": 30
+      }
+    ],
+    "source_line": 2803
+  },
+  {
+    "name": "usage_refresh_cache",
+    "description": "Vide le cache de lecture des transcripts et affiche l'état du parcours.\n\nÀ utiliser si un rapport paraît figé. En temps normal le cache s'invalide\nseul : il est indexé par taille et date de modification de chaque fichier.",
+    "arguments": [],
+    "source_line": 2829
+  },
+  {
+    "name": "cost_lookup",
+    "description": "Consulte le référentiel tarifaire — un modèle, ou la grille complète.\n\nSans argument, affiche toute la grille et l'état du référentiel (couverture\ntarifaire, facteurs RSE, intensités carbone).\n\nAvec un modèle, affiche le tarif applicable, ses facteurs environnementaux\ns'ils existent, et signale un éventuel repli de plateforme (trafic routé\npar un partenaire valorisé avec la grille premier parti).",
+    "arguments": [
+      {
+        "name": "model",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "platform",
+        "type": "str",
+        "default": "api"
+      }
+    ],
+    "source_line": 2852
+  },
+  {
+    "name": "cost_set_price",
+    "description": "Ajoute ou corrige une ligne tarifaire du référentiel.\n\nLes trois tarifs de cache sont facultatifs : laissés à -1, ils sont\ndérivés du prix d'entrée par les multiplicateurs publiés (×1,25 écriture\n5 min, ×2 écriture 1 h, ×0,1 lecture).\n\nplatform : api, vertex, bedrock ou foundry.\nsource : d'où vient le tarif — indispensable pour qu'un montant soit\ndéfendable devant un tiers.\n\nIMPORTANT : ne jamais appeler sans accord explicite de l'utilisateur.\nUn tarif faux contamine tous les rapports passés et futurs.",
+    "arguments": [
+      {
+        "name": "model_key",
+        "type": "str"
+      },
+      {
+        "name": "input_per_mtok",
+        "type": "float"
+      },
+      {
+        "name": "output_per_mtok",
+        "type": "float"
+      },
+      {
+        "name": "cache_write_5m_per_mtok",
+        "type": "float",
+        "default": -1.0
+      },
+      {
+        "name": "cache_write_1h_per_mtok",
+        "type": "float",
+        "default": -1.0
+      },
+      {
+        "name": "cache_read_per_mtok",
+        "type": "float",
+        "default": -1.0
+      },
+      {
+        "name": "platform",
+        "type": "str",
+        "default": "api"
+      },
+      {
+        "name": "currency",
+        "type": "str",
+        "default": "USD"
+      },
+      {
+        "name": "source",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "effective_from",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 2929
+  },
+  {
+    "name": "cost_set_rse_factor",
+    "description": "Enregistre les facteurs environnementaux d'un modèle.\n\nFacteurs attendus : énergie par million de tokens d'entrée et de sortie\n(Wh), eau (L/Mtok), et éventuellement un forfait carbone (gCO2e/Mtok) quand\nla source fournit directement du carbone plutôt que de l'énergie. Laisser\nà -1 ce qui n'est pas connu — au moins un facteur est requis.\n\nzone : zone d'hébergement, croisée avec l'intensité carbone pour déduire\nles gCO2e à partir de l'énergie.\nsource : OBLIGATOIRE. Un facteur environnemental sans référence n'est pas\nexploitable dans un rapport, et l'outil le refuse.\nconfidence : 'haute', 'moyenne' ou 'faible' — l'ordre de grandeur d'une\nestimation publique n'est pas une mesure constructeur.\n\nIMPORTANT : ne jamais appeler sans accord explicite de l'utilisateur.",
+    "arguments": [
+      {
+        "name": "model_key",
+        "type": "str"
+      },
+      {
+        "name": "wh_per_mtok_input",
+        "type": "float",
+        "default": -1.0
+      },
+      {
+        "name": "wh_per_mtok_output",
+        "type": "float",
+        "default": -1.0
+      },
+      {
+        "name": "water_l_per_mtok",
+        "type": "float",
+        "default": -1.0
+      },
+      {
+        "name": "gco2e_per_mtok_fixed",
+        "type": "float",
+        "default": -1.0
+      },
+      {
+        "name": "zone",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "method",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "confidence",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "source",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "platform",
+        "type": "str",
+        "default": "api"
+      }
+    ],
+    "source_line": 2993
+  },
+  {
+    "name": "cost_set_carbon_intensity",
+    "description": "Enregistre l'intensité carbone d'une zone d'hébergement (gCO2e/kWh).\n\nCroisée avec l'énergie d'un modèle pour en déduire l'empreinte carbone.\nLes intensités varient d'un facteur dix entre régions : une même\nconsommation de tokens n'a pas le même poids selon l'endroit où elle\ns'exécute.\n\nIMPORTANT : ne jamais appeler sans accord explicite de l'utilisateur.",
+    "arguments": [
+      {
+        "name": "zone",
+        "type": "str"
+      },
+      {
+        "name": "gco2e_per_kwh",
+        "type": "float"
+      },
+      {
+        "name": "year",
+        "type": "int",
+        "default": 0
+      },
+      {
+        "name": "source",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 3051
+  },
+  {
+    "name": "cost_rse_report",
+    "description": "État du volet environnemental du référentiel.\n\nListe les facteurs par modèle et les intensités carbone par zone. Tant\nqu'aucune source recevable n'est renseignée, les tables restent vides —\nafficher des facteurs inventés produirait des chiffres d'apparence sourcée\nmais indéfendables.",
+    "arguments": [],
+    "source_line": 3079
+  },
+  {
+    "name": "perf_report",
+    "description": "Rapport de latence agrégé par outil MCP (p50/p95/max, appels, erreurs).\n\nLit le log JSONL déjà écrit par l'instrumentation globale (chaque appel\ndes outils MCP est chronométré automatiquement, voir\n``_instrument_all_tools`` plus bas) — ne relance aucune requête, ne\nconsomme aucune ressource au-delà de la lecture du fichier.\n\nhours : fenêtre en heures (24 par défaut). La rétention du log est de\n24h (rotation automatique) : au-delà, la fenêtre ne peut rien voir de plus.\nmin_calls : ignore les outils appelés moins de N fois (bruit statistique).\n\nPour les outils qui émettent une ventilation interne (actuellement\n`search_columns`/`search_columns_batch`), une ligne de détail supplémentaire\nmontre où passe le temps (connexion SQLite, requête FTS5, scoring...).",
+    "arguments": [
+      {
+        "name": "hours",
+        "type": "int",
+        "default": 24
+      },
+      {
+        "name": "min_calls",
+        "type": "int",
+        "default": 1
+      }
+    ],
+    "source_line": 3096
+  },
+  {
+    "name": "file_inspect",
+    "description": "Inspecte un fichier CSV ou Excel : format, feuilles (Excel), en-têtes,\ntypes déduits par colonne, volume de lignes.\n\nTraité en sous-processus isolé (scripts/data_files_cli.py) — un fichier\nmalformé ou volumineux ne peut jamais impacter le reste de la session MCP.\nChemin relatif résolu contre input/ par défaut ; chemin absolu honoré tel quel.\n\nencoding (CSV uniquement) : à préciser si le fichier n'est pas en UTF-8\n(ex. un CSV écrit avec `encoding=\"latin-1\"` via export_query_to_file) —\nsans cet argument, un octet non-UTF-8 est décodé en mode tolérant\n(`errors=\"replace\"`), ce qui produit un mojibake silencieux plutôt qu'une\nerreur claire. Avec un `encoding` explicite, un octet incompatible lève\nune erreur `INVALID_ENCODING` explicite au lieu d'un contenu corrompu.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "str"
+      },
+      {
+        "name": "sheet",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "encoding",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 3123
+  },
+  {
+    "name": "file_read",
+    "description": "Lit un fichier CSV ou Excel et retourne les lignes en JSON.\n\ncolumns : liste CSV de noms de colonnes à extraire (défaut : toutes).\nlimit/offset : pagination — jamais de lecture intégrale implicite d'un\ngros fichier. Sous-processus isolé, mêmes garanties que file_inspect.\n\nencoding (CSV uniquement) : voir file_inspect — à préciser si le fichier\na été écrit dans un encodage autre qu'UTF-8.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "str"
+      },
+      {
+        "name": "sheet",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "columns",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "limit",
+        "type": "int",
+        "default": 500
+      },
+      {
+        "name": "offset",
+        "type": "int",
+        "default": 0
+      },
+      {
+        "name": "encoding",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 3146
+  },
+  {
+    "name": "file_search",
+    "description": "Cherche une valeur (sous-chaîne, insensible à la casse) dans un CSV/Excel.\n\ncolumn : restreint la recherche à une colonne (défaut : toutes les colonnes).\nRetourne les lignes en correspondance. Sous-processus isolé.\n\nencoding (CSV uniquement) : voir file_inspect — à préciser si le fichier\na été écrit dans un encodage autre qu'UTF-8, sous peine de chercher dans\nun contenu mal décodé (mojibake) et de ne rien trouver silencieusement.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "str"
+      },
+      {
+        "name": "query",
+        "type": "str"
+      },
+      {
+        "name": "sheet",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "column",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "limit",
+        "type": "int",
+        "default": 50
+      },
+      {
+        "name": "encoding",
+        "type": "str",
+        "default": ""
+      }
+    ],
+    "source_line": 3167
+  },
+  {
+    "name": "file_write",
+    "description": "Modifie un fichier CSV/Excel par un batch d'opérations atomique (tout ou rien).\n\nops_file : chemin d'un fichier JSON déjà écrit sur disque contenant la\nliste d'opérations — un UNIQUE TABLEAU JSON ([{\"op\":...}, {\"op\":...}]),\nPAS un objet par ligne (JSON-lines) : un fichier généré ligne à ligne\néchoue avec INVALID_OPERATION dès le 2e objet. À PRÉFÉRER à ops_json dès\nqu'un batch dépasse quelques opérations ou qu'il est généré plutôt\nqu'écrit à la main.\nRecopier un gros ops_json en toutes lettres dans l'appel d'outil coûte du\ntemps de GÉNÉRATION (des milliers de tokens de sortie quasi identiques),\npas du temps d'exécution — le CLI applique un batch de plusieurs\ncentaines d'opérations en une fraction de seconde une fois reçu. Préparer\nle JSON via un script (Bash/Python, quelques lignes) puis passer\nuniquement son chemin évite ce coût : l'appel d'outil reste court quelle\nque soit la taille du batch. Mutuellement exclusif avec ops_json.\n\nops_json : liste JSON d'opérations en ligne (pour un batch court, écrit\nà la main), par exemple :\n{\"op\":\"set_cell\",\"row\":0,\"column\":\"montant\",\"value\":1200.5}\n{\"op\":\"add_row\",\"values\":{\"a\":1,\"b\":2}}\n{\"op\":\"delete_row\",\"row\":3}\n{\"op\":\"add_column\",\"name\":\"statut\",\"default\":\"actif\"}\n{\"op\":\"delete_column\",\"name\":\"obsolete\"}\n{\"op\":\"rename_column\",\"from\":\"old\",\"to\":\"new\"}\n{\"op\":\"apply_style\",\"theme\":\"bleu\",\"title\":\"Titre\",\"freeze_header\":true,\"zebra\":true,\"autofit\":true}\n{\"op\":\"filter_rows\",\"predicate\":{\"column\":\"montant\",\"operator\":\"gt\",\"value\":1000}}\n{\"op\":\"sort_rows\",\"by\":[{\"column\":\"montant\",\"order\":\"desc\"}]}\n{\"op\":\"dedupe_rows\",\"columns\":[\"fournisseur\",\"ville\"],\"keep\":\"first\"}\n{\"op\":\"add_computed_column\",\"name\":\"montant_ht\",\"expression\":\"prix_unitaire * quantite\"}\n{\"op\":\"aggregate_rows\",\"group_by\":[\"fournisseur\"],\"aggregations\":[{\"column\":\"montant\",\"function\":\"sum\",\"as\":\"total\"},{\"column\":\"montant\",\"function\":\"count\",\"as\":\"nb\"}]}\n{\"op\":\"add_chart\",\"type\":\"bar\",\"title\":\"Titre\",\"category_column\":\"fournisseur\",\"value_columns\":[\"montant\"],\"anchor\":\"H2\"}\n{\"op\":\"add_conditional_format\",\"column\":\"montant\",\"rule\":\"color_scale\",\"min_color\":\"FFFFFF\",\"max_color\":\"FF0000\"}\n{\"op\":\"add_data_validation\",\"column\":\"statut\",\"values\":[\"Actif\",\"Clôturé\"]}\n{\"op\":\"set_cell_comment\",\"row\":0,\"column\":\"montant\",\"text\":\"Commentaire\",\"author\":\"Data Explorer\"}\n\n\"filter_rows\" — opérateurs : eq, neq, gt, gte, lt, lte, contains, in,\nis_empty, is_not_empty. Composition {\"and\":[...]}/{\"or\":[...]} d'un\nniveau. Jamais d'eval() — prédicats structurés fermés uniquement.\n\"sort_rows\" — tri multi-clés stable, coercition numérique automatique,\nvaleurs vides toujours en fin quel que soit l'ordre. \"dedupe_rows\" —\ncolumns optionnel (défaut : doublon strict de ligne), keep=first|last.\n\n\"add_computed_column\" — expression arithmétique (+,-,*,/) sur des colonnes\nexistantes, validée par whitelist d'AST : jamais un eval() sur une chaîne\nbrute, aucun appel de fonction/attribut/indexation possible. Valeur non\nnumérique ou division par zéro sur une ligne → None pour cette ligne\nseulement (jamais un chiffre halluciné). \"aggregate_rows\" — group_by\noptionnel (omis = un seul total général) ; fonctions fermées : sum, avg,\nmin, max, count. Remplace le contenu du fichier par le résultat groupé.\n\n\"add_chart\"/\"add_conditional_format\"/\"add_data_validation\"/\"set_cell_comment\"\n(Excel uniquement) — même famille qu'apply_style, agissent sur la feuille\nune fois les données écrites :\n- add_chart : type ∈ bar|line|pie, value_columns obligatoire (une série\n  par colonne), category_column optionnel, anchor optionnel (calculé à\n  droite du tableau par défaut). Graphique natif Excel, éditable.\n- add_conditional_format : rule ∈ color_scale|greater_than|less_than|\n  equal|data_bar. Jamais de formule Excel arbitraire acceptée — vocabulaire\n  fermé, paramètres nommés (value, min_color/mid_color/max_color,\n  fill_color) uniquement.\n- add_data_validation : liste déroulante à partir de `values` (liste\n  explicite), pas de plage/formule dynamique. Limite Excel de 255\n  caractères vérifiée (erreur claire, jamais tronqué en silence).\n- set_cell_comment : row = index de données (même convention que set_cell).\n\nFormules Excel : écrire une chaîne commençant par \"=\" via set_cell/add_row\nest transmis tel quel — Excel la calculera à l'ouverture. MAIS\nfile_read/file_inspect/file_search chargent en cache (data_only) : une\nformule jamais ouverte dans Excel se relit `None` côté harnais, jamais un\nrésultat inventé. On n'évalue jamais nous-mêmes une formule.\n\nPour joindre DEUX fichiers (inner/left/right/outer), utiliser l'outil\ndédié `file_join` plutôt qu'un op ici — ça opère sur deux sources, pas sur\nune édition en place d'un seul fichier.\n\nIMPORTANT — row est un index de DONNÉES (0 = première ligne sous l'en-tête),\nréévalué séquentiellement au fil du batch : un \"delete_row\"/\"add_row\" décale\nles lignes qui le suivent. Construire les opérations dans l'ordre où elles\ndoivent s'appliquer, comme des étapes à la main — pas comme des coordonnées\nfixes sur l'état initial du fichier. Ex : delete_row(row=4) puis\nset_cell(row=4, ...) vise la ligne qui a pris la place de celle supprimée,\npas la ligne 5 d'origine.\n\n\"apply_style\" (Excel uniquement) reprend la Direction Artistique des\nrapports PDF du harnais (scripts/md_to_pdf.py, constantes partagées dans\nscripts/report_style.py) : mêmes thèmes nommés rouge/vert/bleu/jaune/\nviolet/orange, en-tête coloré, zébrage, figeage de l'en-tête, largeurs de\ncolonnes ajustées — pour qu'une annexe Excel reste cohérente avec le\nrapport PDF d'une même livraison.\n\nMulti-feuilles : appeler `export_query_to_file`/`file_join` plusieurs fois\nvers le MÊME fichier xlsx avec un `sheet` différent (overwrite=true à\npartir du 2e appel) construit un classeur à plusieurs onglets — les autres\nfeuilles ne sont jamais écrasées.\n\noutput : chemin de sortie différent (sinon édition en place). create=True\nautorise la création d'un nouveau fichier si `path` n'existe pas encore.\ndelimiter/encoding : uniquement pour une cible CSV (défaut ',' / 'utf-8')\n— utile pour un CSV FR destiné à s'ouvrir directement dans Excel (qui\nattend souvent ';'). Sans effet sur une cible Excel.\n\nIMPORTANT : ne jamais appeler avec overwrite=True sans accord explicite de\nl'utilisateur — le fichier cible est écrasé (écriture atomique, mais\ndéfinitive). Sous-processus isolé, mêmes garanties que file_inspect.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "str"
+      },
+      {
+        "name": "ops_json",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "ops_file",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "sheet",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "output",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "overwrite",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "create",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "delimiter",
+        "type": "str",
+        "default": ","
+      },
+      {
+        "name": "encoding",
+        "type": "str",
+        "default": "utf-8"
+      }
+    ],
+    "source_line": 3188
+  },
+  {
+    "name": "file_join",
+    "description": "Joint deux fichiers CSV/Excel (inner/left/right/outer) vers un troisième\nfichier neuf — utile pour rapprocher un export externe (fourni par un\nfournisseur, une autre équipe) d'un fichier déjà présent, sans passer par\nle datalake. Pour joindre des DONNÉES DU DATALAKE entre elles, utiliser le\nSQL directement (execute_sql, export_query_to_file) — bien plus efficace\nqu'un aller-retour par fichiers.\n\nleft_key/right_key : colonnes de jointure de chaque côté (peuvent différer).\nhow : inner (par défaut), left, right, outer.\nleft_columns/right_columns : sous-ensemble de colonnes à conserver de\nchaque côté (CSV de noms, défaut : toutes). right_prefix : préfixe des\ncolonnes droites ; en son absence, une collision de nom avec une colonne\ngauche est résolue automatiquement par un préfixe \"right_\".\n\nIndex de hachage sur la clé droite (pas de coût quadratique) — les deux\nfichiers entiers tiennent en mémoire, bornés par les mêmes plafonds de\ntaille que les autres outils file_*. Sous-processus isolé, mêmes\ngaranties que file_inspect. IMPORTANT : ne jamais appeler avec\noverwrite=True sans accord explicite de l'utilisateur.\n\ndelimiter/encoding : n'affectent que la sortie si `output` est un CSV\n(défaut virgule/UTF-8, comportement inchangé) — ignorés pour une sortie\nExcel.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "str"
+      },
+      {
+        "name": "right",
+        "type": "str"
+      },
+      {
+        "name": "output",
+        "type": "str"
+      },
+      {
+        "name": "left_key",
+        "type": "str"
+      },
+      {
+        "name": "right_key",
+        "type": "str"
+      },
+      {
+        "name": "how",
+        "type": "str",
+        "default": "inner"
+      },
+      {
+        "name": "left_sheet",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "right_sheet",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "output_sheet",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "left_columns",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "right_columns",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "right_prefix",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "overwrite",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "delimiter",
+        "type": "str",
+        "default": ","
+      },
+      {
+        "name": "encoding",
+        "type": "str",
+        "default": "utf-8"
+      }
+    ],
+    "source_line": 3339
+  },
+  {
+    "name": "export_query_to_file",
+    "description": "Exécute une requête SQL en lecture et écrit directement le résultat dans\nun fichier CSV ou Excel — jamais les lignes elles-mêmes dans cette réponse\n(seul un résumé : nombre de lignes, colonnes, chemin, troncature). C'est\nl'outil à utiliser dès qu'un résultat dépasse ce qu'`execute_sql` peut\nraisonnablement afficher (plafonné à 500 lignes / 50 000 caractères) —\nex. \"exporte-moi ces 8000 contrats en Excel\".\n\nMême gate de sécurité SQL que execute_sql (read-only, pas de --/* en\ntête, pas de DML/DDL, 10 000 caractères max, même gate préproduction).\n\nmax_rows : plafond par défaut 50 000 (confortable pour \"plusieurs\nmilliers de lignes\"). Au-delà de 500 000, l'outil refuse — passer\nconfirm_large_export=True EXPLICITEMENT (jamais par défaut, jamais sans\nque l'utilisateur l'ait demandé) pour lever ce plafond dur : un export\naussi volumineux tient une connexion du pool partagé (10 connexions,\ntoutes bases, toute la session) plus longtemps et peut approcher le\ntimeout de requête (120s).\n\nformat : \"csv\" (écrit directement, sans sous-processus — la donnée vient\nde notre propre exécution SQL validée, pas d'un fichier utilisateur non\nfiable) ou \"xlsx\" (délégué au sous-processus data_files_cli.py, jamais\nd'import openpyxl dans le serveur ; theme/title appliquent la Direction\nArtistique comme apply_style de file_write).\n\nIMPORTANT : ne jamais appeler avec overwrite=True sans accord explicite de\nl'utilisateur, ni max_rows > 500 000 (confirm_large_export=True) sans\nqu'il l'ait demandé explicitement.\n\ndelimiter/encoding : n'affectent que le format \"csv\" (défaut virgule/UTF-8,\ncomportement inchangé) — ignorés pour \"xlsx\".",
+    "arguments": [
+      {
+        "name": "sql",
+        "type": "str"
+      },
+      {
+        "name": "path",
+        "type": "str"
+      },
+      {
+        "name": "db",
+        "type": "str",
+        "default": "dwh"
+      },
+      {
+        "name": "format",
+        "type": "str",
+        "default": "csv"
+      },
+      {
+        "name": "max_rows",
+        "type": "int",
+        "default": 50000
+      },
+      {
+        "name": "confirm_large_export",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "overwrite",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "sheet",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "theme",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "title",
+        "type": "str",
+        "default": ""
+      },
+      {
+        "name": "delimiter",
+        "type": "str",
+        "default": ","
+      },
+      {
+        "name": "encoding",
+        "type": "str",
+        "default": "utf-8"
+      }
+    ],
+    "source_line": 3393
+  }
+]

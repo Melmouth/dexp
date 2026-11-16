@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-harness"
+version = "0.9.0"
+description = "Data Explorer: composable, evidence-driven harness for models, tools and domain workflows"
+requires-python = ">=3.11"
+dependencies = ["SQLAlchemy>=2.0.57,<2.1", "alembic>=1.20.1,<1.21", "packaging>=26.3,<27", "tzdata>=2025.2,<2028"]
+
+[project.optional-dependencies]
+artifacts = ["boto3>=1.40,<2"]
+data = [
+    "pypdf>=6,<7",
+    "psycopg2-binary>=2.9,<3",
+    "requests>=2.31,<3",
+    "python-dotenv>=1,<2",
+    "openpyxl>=3.1,<4",
+    "reportlab>=4,<5",
+    "sqlglot>=30.29,<31",
+    "jsonschema>=4,<5",
+]
+mcp = ["mcp>=1.30,<2"]
+product = [
+    "sqlglot>=30.29,<31",
+    "psycopg2-binary>=2.9,<3",
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.34,<1",
+    "PyJWT[crypto]>=2.10,<3",
+    "httpx>=0.28,<1",
+    "reportlab>=4,<5",
+    "markdown-it-py>=4.3,<5",
+    "mdit-py-plugins>=0.7,<1",
+    "quickjs-ng==0.18.0.1",
+    "resvg-py==0.5.0",
+    "jsonschema>=4,<5",
+    "openpyxl>=3.1,<4",
+]
+dev = ["pytest>=8,<10", "pytest-xdist>=3.8,<4", "ruff>=0.9,<1", "build>=1,<2", "jsonschema>=4,<5"]
+
+[project.scripts]
+harness = "harness.cli:main"
+harness-product = "harness.product_cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["harness*"]
+
+[tool.setuptools.package-data]
+"harness" = [
+    "_core-requirements.txt", "**/*.json", "**/*.css", "**/*.js", "**/*.md", "**/*.sh", "**/*.toml",
+    "product/pdf/assets/*.ttf", "product/pdf/assets/*.txt",
+    "product/pdf/assets/*.js.gz",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

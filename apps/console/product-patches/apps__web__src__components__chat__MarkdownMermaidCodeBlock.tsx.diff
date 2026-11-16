@@ -1,0 +1,33 @@
+--- upstream/apps/web/src/components/chat/MarkdownMermaidCodeBlock.tsx
++++ product/apps/web/src/components/chat/MarkdownMermaidCodeBlock.tsx
+@@ -20,7 +20,7 @@
+   fenceTitle: string | null;
+   theme: "light" | "dark";
+   isStreaming: boolean;
+-  onExpand: (imageUrl: string) => void;
++  onExpand: (imageUrl: string, snapshot: Blob) => void;
+   children: ReactNode;
+ }) {
+   const [showCode, setShowCode] = useState(false);
+@@ -28,7 +28,7 @@
+   const revealSource = () => setShowCode(true);
+   const sourceRevealRef = findRevealRef(revealSource);
+   const showDiagram = !showCode && !isStreaming && code.trim().length > 0;
+-  const toggleLabel = showCode ? "Show diagram" : "Show code";
++  const toggleLabel = showCode ? "Afficher le diagramme" : "Afficher le code";
+   return (
+     <MarkdownCodeBlock
+       code={code}
+@@ -52,7 +52,11 @@
+                 />
+               }
+             >
+-              {showCode ? <WorkflowIcon className="size-3" /> : <CodeIcon className="size-3" />}
++              {showCode ? (
++                <WorkflowIcon className="size-3" />
++              ) : (
++                <CodeIcon className="size-3" />
++              )}
+             </TooltipTrigger>
+             <TooltipPopup side="top">{toggleLabel}</TooltipPopup>
+           </Tooltip>

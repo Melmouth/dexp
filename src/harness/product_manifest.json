@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "product": "data-harness-product",
+  "display_name": "Data Explorer",
+  "version": "0.9.0",
+  "api_version": 1,
+  "presentation_version": 2,
+  "state_schema": 1,
+  "state_database_names": [
+    "product.sqlite3",
+    "runtime.db",
+    "catalog.sqlite3",
+    "bridge-runtime.sqlite3",
+    "costs.sqlite3",
+    "evidence.sqlite3",
+    "etl.sqlite3",
+    "hooks.sqlite3",
+    "cost_registry.db",
+    "evidence.db",
+    "etl_snapshot.db",
+    "join_catalog.db"
+  ],
+  "components": {
+    "harness": "0.9.0",
+    "desktop_client": "0.8.0",
+    "t3": "0.1.7",
+    "t3_commit": "322f6544dfad0a3c8a0c8cbecf2c7f7874b14268",
+    "codex_qualification": "0.167.0",
+    "claude_cli_qualification": "2.1.119",
+    "claude_driver": "official_native_stdio",
+    "t3_claude_sdk_reference": "0.3.284"
+  },
+  "compatibility": {
+    "client_api_min": 1,
+    "client_api_max": 1
+  },
+  "topology": "dedicated_remote_backend_per_enterprise",
+  "public_mcp_tools": 77,
+  "original_tool_contracts": 72,
+  "providers": {
+    "codex": "disabled",
+    "claude": "disabled",
+    "openai_responses": "disabled",
+    "anthropic_messages": "disabled",
+    "litellm": "disabled"
+  },
+  "features": {
+    "state_backends": [
+      "sqlite_local",
+      "postgres_collaborative"
+    ],
+    "execution_modes": [
+      "native_subscription",
+      "enterprise_api"
+    ],
+    "api_protocols": [
+      "openai_responses",
+      "anthropic_messages",
+      "litellm_chat_completions",
+      "litellm_responses"
+    ],
+    "private_mcp": "harness",
+    "durable_dispatch": true,
+    "explicit_conversation_sharing": true,
+    "actor_and_conversation_source_grants": true,
+    "private_object_backends": [
+      "filesystem",
+      "s3"
+    ],
+    "explicit_state_migrations": true,
+    "configured_model_catalogs": true,
+    "openai_thinking_modes": [
+      "standard",
+      "pro"
+    ],
+    "state_engine": "sqlalchemy_core",
+    "state_migrations": "alembic",
+    "product_row_security": "actor_workspace_conversation",
+    "governed_knowledge": true,
+    "requester_acceptance": true,
+    "steward_certification": true,
+    "versioned_complete_relations": true,
+    "private_conversation_documents": [
+      "csv",
+      "xlsx",
+      "md",
+      "pdf"
+    ],
+    "versioned_document_outputs": true,
+    "source_object_inspection": true,
+    "administrable_permissions": true,
+    "tool_methodology": true,
+    "governed_relation_assistance": true,
+    "scheduled_catalog_maintenance": true,
+    "bounded_model_context": true,
+    "progressive_audited_result_delivery": true,
+    "declarative_spreadsheet_plans": "spreadsheet-plan-1",
+    "atomic_workbook_outputs": true,
+    "validated_capability_output_contracts": true,
+    "structured_compatibility_results": "tool-result-1",
+    "shared_result_observations": true,
+    "semantic_model_artifacts": true,
+    "composed_metadata_artifacts": true
+  },
+  "release_status": "engineering_qualification",
+  "production_requirements": [
+    "native_tool_boundary_qualified",
+    "provider_distribution_authorized",
+    "real_account_roundtrip_qualified",
+    "target_platform_qualified",
+    "client_identity_network_configured",
+    "publisher_signed_artifacts"
+  ],
+  "standalone_mcp_tools": 79
+}

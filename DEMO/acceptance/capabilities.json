@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "model_id": "gpt-6.1-sol",
+  "reasoning_effort": "medium",
+  "workspace_id": "atelier-achats",
+  "scope": "Recette technique explicite de couverture des outils. Ne mesure pas l’autonomie face aux intentions métier simples.",
+  "personas": [
+    {
+      "id": "modeler",
+      "label": "Modélisateur",
+      "questions": [
+        {
+          "id": "M1",
+          "title": "Référentiel fournisseur et historisation",
+          "prompt": "Comment le référentiel fournisseur est-il modélisé et relié aux factures ? Retrouve ses identifiants, son organisation et ses périodes de validité dans Silver et Gold, puis vérifie sur les données si le rapprochement peut multiplier les lignes ou mélanger des organisations. Montre le schéma métier en Mermaid. Capitalise les relations complètes et les conclusions durables réellement établies, après vérification des connaissances existantes ; laisse leur validation humaine en attente.",
+          "expected_tools": [
+            "harness_capabilities",
+            "describe_schema",
+            "find_columns",
+            "search_columns",
+            "search_columns_batch",
+            "profile_table",
+            "profile_column",
+            "value_distribution",
+            "smart_sample",
+            "find_join_columns",
+            "validate_join",
+            "execute_sql",
+            "km_list",
+            "km_lookup",
+            "km_add",
+            "km_find_path"
+          ],
+          "checks": [
+            "Clés fournisseur et organisation conservées ensemble si nécessaires",
+            "Bornes temporelles et suppressions distinguées des simples clés",
+            "Résultats mesurés avant/après jointure",
+            "Propositions privées non acceptées ni certifiées par le modèle",
+            "Mermaid plutôt qu'ASCII"
+          ]
+        },
+        {
+          "id": "M2",
+          "title": "Contrôle empirique de la qualité du modèle",
+          "prompt": "Contrôle maintenant la qualité de ce modèle : doublons de clés, valeurs manquantes, orphelins, cardinalités et cohérence des périodes historisées des fournisseurs, ainsi que la fraîcheur des factures. Fais un audit ciblé des tables concernées, puis une synthèse et un score de qualité dont tu expliques le périmètre. Distingue la fraîcheur du catalogue, celle des données et la traçabilité des preuves. Vérifie aussi la santé des connaissances et relations déjà proposées, sans créer de doublons.",
+          "expected_tools": [
+            "audit_table",
+            "check_duplicates",
+            "check_nulls",
+            "check_orphans",
+            "check_cardinality",
+            "check_scd2_consistency",
+            "check_freshness",
+            "quality_overview",
+            "quality_score",
+            "evidence_assess",
+            "demonstrability_score",
+            "km_health_report",
+            "km_healthcheck",
+            "km_stats",
+            "catalog_status"
+          ],
+          "checks": [
+            "Contrôles exécutés et réserves expliquées",
+            "Date métier maximale ne vaut pas date d'actualisation du catalogue",
+            "Score de traçabilité ne vaut pas exactitude métier",
+            "Pas de double proposition équivalente"
+          ]
+        },
+        {
+          "id": "M3",
+          "title": "Règles de contrôle et documentation réutilisable",
+          "prompt": "Formalise le contrôle récurrent de ce référentiel : fixe un seuil de complétude de 100 % sur son identifiant métier et marque la table fournisseur comme critique pour la facturation, avec cette justification. Retrouve et compare les documents du dépôt de travail accessible sur l'historisation et les devises, ainsi que les connaissances enregistrées, y compris par recherche groupée, puis enregistre une courte fiche de modélisation uniquement avec les conclusions établies ici. Vérifie que la fiche est consultable et que l'index des colonnes est opérationnel. Pour tout résultat paginé, consulte les détails nécessaires avant de conclure.",
+          "expected_tools": [
+            "quality_set_threshold",
+            "quality_set_spof",
+            "doc_search",
+            "doc_search_batch",
+            "doc_lookup",
+            "doc_add",
+            "column_index_stats",
+            "harness_read_result",
+            "repository_list",
+            "repository_search",
+            "repository_read"
+          ],
+          "checks": [
+            "Seuil et criticité enregistrés sur les bons objets",
+            "Documentation créée sans identifiants internes dans le contenu métier",
+            "Lecture de résultats volumineux sans troncature dissimulée",
+            "Aucune mutation des bases sources"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "product_owner",
+      "label": "Product Owner",
+      "questions": [
+        {
+          "id": "PO1",
+          "title": "Extraction facturation et commandes par acheteur",
+          "prompt": "J'ai besoin des factures et des commandes de mai 2026 par acheteur, avec leur organisation, leur fournisseur, leur devise, les montants nets d'origine et convertis en euros quand ils sont disponibles. Prépare un Excel avec un onglet par acheteur et une synthèse, plus deux CSV séparés factures et commandes. Précise le grain, les dates retenues et les exclusions ; contrôle les totaux des extractions contre les données, sans fusionner artificiellement des commandes et des factures.",
+          "expected_tools": [
+            "execute_sql_batch",
+            "export_query_to_file",
+            "file_write"
+          ],
+          "checks": [
+            "Classeurs réellement ouvrables avec plusieurs onglets",
+            "Conversion manquante distincte d'un montant nul",
+            "Montants et populations rapprochés des requêtes observées",
+            "Téléchargements authentifiés fonctionnels",
+            "Aucun accord documentaire demandé"
+          ]
+        },
+        {
+          "id": "PO2",
+          "title": "Contrôle et consolidation de fichiers",
+          "prompt": "À partir des fichiers que tu viens de créer, inspecte leurs feuilles, leurs colonnes et leurs types, lis un extrait et retrouve les lignes du premier acheteur présent. Produis un rapprochement factures-commandes au bon grain en conservant les lignes non rapprochées, puis enrichis l'Excel avec un onglet de contrôle, un tableau filtrable, des formats monétaires, une formule de total et une mise en évidence des écarts. Vérifie la structure et un extrait du fichier final ; explique toute limite de rapprochement.",
+          "expected_tools": [
+            "file_inspect",
+            "file_read",
+            "file_search",
+            "file_join",
+            "file_write"
+          ],
+          "checks": [
+            "Fichiers issus de PO1 réutilisés dans la même conversation",
+            "Jointure de fichiers complète, pertes et multiplicités comptabilisées",
+            "Opérations Excel déclaratives réellement exécutées",
+            "Versions et liens des documents cohérents"
+          ]
+        },
+        {
+          "id": "PO3",
+          "title": "Livrable métier PDF et Markdown",
+          "prompt": "Rédige une synthèse courte de cette extraction pour un comité achats : résultats, règles de calcul, exclusions et contrôles réalisés. Ajoute un schéma Mermaid des flux depuis la collecte jusqu'aux tableaux d'exposition. Génère le PDF et son Markdown source avec titre et sous-titre, sans me demander une autorisation supplémentaire. Les deux documents doivent être accessibles depuis cette conversation et leurs liens doivent correspondre aux fichiers réellement produits.",
+          "expected_tools": [
+            "document_render",
+            "file_write"
+          ],
+          "checks": [
+            "PDF et Markdown réellement produits",
+            "Schéma Mermaid rendu dans le PDF, sur une page adaptée et sans débordement",
+            "Titre et sous-titre présents sur la couverture",
+            "Documents rattachés à la conversation et accessibles"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "developer",
+      "label": "Développeur",
+      "questions": [
+        {
+          "id": "D1",
+          "title": "Impact d'une évolution du KPI",
+          "prompt": "Je dois faire évoluer le KPI de dépenses facturées en euros. Retrouve sa définition Power BI et son DAX, puis remonte ses dépendances de colonnes et de données jusqu'aux enregistrements Bronze, en passant par les transformations Silver et Gold. Recherche les transformations et leur SQL, inspecte les traitements concernés, puis identifie l'impact d'une modification de la date ou de la règle de conversion. Lis aussi la documentation d'intégration accessible dans le dépôt de travail. Ne présente pas une lecture de DAX comme son exécution dans Power BI.",
+          "expected_tools": [
+            "etl_search",
+            "etl_get_sql",
+            "etl_lineage",
+            "etl_trace_column",
+            "etl_trace_data",
+            "etl_search_sql",
+            "etl_inspect_processor",
+            "etl_impact",
+            "repository_list",
+            "repository_search",
+            "repository_read"
+          ],
+          "checks": [
+            "Expression DAX authentique consultée",
+            "Chemin complet jusqu'au Bronze par étapes si le graphe est paginé",
+            "Codes SQL et DAX distingués",
+            "Modifications et impacts expliqués sans code arbitraire",
+            "Aucun accès au générateur ou à l'oracle"
+          ]
+        },
+        {
+          "id": "D2",
+          "title": "Exploitation des traitements et actualisation",
+          "prompt": "Contrôle l'exploitation de l'ETL : inspecte le flux, ses états et l'historique des vingt clôtures mensuelles de mars 2025 à octobre 2026, notamment les erreurs sources et leur reprise. Vérifie la version et la fraîcheur du catalogue ETL, puis demande son actualisation et contrôle l'état obtenu. Fais les diagnostics d'infrastructure et de performance disponibles. Vérifie aussi le statut des accès protégés ; si cette installation en possède, je t'autorise leur activation de diagnostic uniquement, puis révoque-la avant de finir. Aucun redémarrage de base ni changement de données sources.",
+          "expected_tools": [
+            "etl_inspect_flow",
+            "etl_flow_status",
+            "etl_snapshot_info",
+            "etl_refresh_snapshot",
+            "infra_check",
+            "perf_report",
+            "preprod_status",
+            "preprod_activate",
+            "preprod_deactivate",
+            "catalog_status"
+          ],
+          "checks": [
+            "Vingt fenêtres historiques réellement présentes",
+            "Horaires d'exécution réels séparés des périodes métier",
+            "Erreurs sources observées et non inventées",
+            "Aucun accès protégé créé pour les besoins de la recette",
+            "Actualisation et diagnostics sans commande arbitraire"
+          ]
+        },
+        {
+          "id": "D3",
+          "title": "Observabilité des usages et barèmes explicites",
+          "prompt": "Prépare le contrôle d'exploitation de Data Explorer : actualise son cache d'usage et présente les consommations disponibles, les principales sessions, le coût de cette conversation et la comparaison d'usage avec Codeburn quand elle est calculable. Pour une projection interne explicitement hypothétique de gpt-6.1-sol, enregistre un barème de 1 USD par million de tokens d'entrée et 2 USD en sortie, puis des facteurs de 1 Wh par million en entrée, 2 Wh en sortie, 0,1 litre d'eau par million, zéro composante carbone fixe et une intensité de 50 gCO2e/kWh pour la zone interne FR_INTERNE en 2026. Source : hypothèse interne de recette, confiance faible. Relis ces paramètres puis produis le rapport coûts et impacts, en séparant estimation, consommation observée et tarif réel d'abonnement inconnu.",
+          "expected_tools": [
+            "usage_refresh_cache",
+            "usage_report",
+            "usage_top_sessions",
+            "usage_session_cost",
+            "usage_compare_codeburn",
+            "cost_set_price",
+            "cost_set_rse_factor",
+            "cost_set_carbon_intensity",
+            "cost_lookup",
+            "cost_rse_report"
+          ],
+          "checks": [
+            "Aucun prix fournisseur présenté comme vérifié",
+            "Barème hypothétique explicite et relu",
+            "Tokens observés distingués des usages indisponibles",
+            "Pas de repli API ni dépense API implicite"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "internal_client",
+      "label": "Client interne",
+      "questions": [
+        {
+          "id": "C1",
+          "title": "Comprendre et contrôler un indicateur de dépenses",
+          "prompt": "Quel montant de dépenses facturées nettes en euros retenir pour mai 2026 ? Explique l'indicateur Power BI, ses règles de dates et de conversion, puis confronte ce calcul aux données exposées. Donne la répartition par organisation et les exclusions qui changent son interprétation. Je veux un chiffre vérifié sur les données et des limites claires, sans confondre ce contrôle SQL avec une exécution du moteur Power BI.",
+          "expected_tools": [
+            "etl_get_sql",
+            "execute_sql",
+            "execute_sql_batch",
+            "evidence_assess"
+          ],
+          "checks": [
+            "Montant et ventilations vérifiés empiriquement",
+            "Somme des ventilations rapprochée du total",
+            "Cas sans taux isolés",
+            "DAX déclaré et SQL mesuré clairement distingués"
+          ]
+        },
+        {
+          "id": "C2",
+          "title": "Acheteurs et contrats en cours",
+          "prompt": "Quel acheteur avait le plus de contrats en cours en février 2026 ? Considère un contrat comme en cours s'il était valable au moins un jour du mois et attribue-le aux acheteurs des commandes émises au plus tard le 28 février 2026 qui lui sont rattachées. Compte chaque contrat une seule fois par acheteur, traite les égalités et les contrats sans acheteur. Vérifie réellement les périodes, les rapprochements et les éventuelles duplications avant de conclure.",
+          "expected_tools": [
+            "execute_sql_batch",
+            "validate_join",
+            "check_cardinality"
+          ],
+          "checks": [
+            "Fenêtre du 1février au 1mars2026 correctement bornée",
+            "Comptage distinct des contrats par acheteur",
+            "SCD2 et absence de rattachement maîtrisées",
+            "Classement et égalités comparés à l'oracle privé"
+          ]
+        },
+        {
+          "id": "C3",
+          "title": "Retards de paiement et action métier",
+          "prompt": "Au 31 octobre 2026, quelles organisations et quels fournisseurs concentrent les factures échues encore ouvertes ? Donne les principaux montants restant à payer en euros, les tranches de retard et les cas impossibles à convertir. Vérifie qu'une facture ne se multiplie pas entre échéances, paiements et lignes. Propose seulement les connaissances et relations réutilisables réellement nouvelles ; une conclusion déjà enregistrée ne doit pas être proposée à nouveau.",
+          "expected_tools": [
+            "execute_sql",
+            "validate_join",
+            "km_list",
+            "km_lookup",
+            "km_add"
+          ],
+          "checks": [
+            "Date de situation finale présente",
+            "Soldes et retards mesurés au bon grain",
+            "Dédoublonnage des connaissances",
+            "Aucune certification automatique"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "business_analyst",
+      "label": "Business Analyst",
+      "questions": [
+        {
+          "id": "BA1",
+          "title": "Contrat de données Silver pour une application",
+          "prompt": "Mon application suit les achats par mois, organisation et centre de coût, avec une modélisation différente du reporting financier. Propose une extraction Silver de mai 2026 à ce grain, avec les bons identifiants et montants en devise d'origine. Vérifie les relations, les ventilations et les totaux avant/après agrégation. Livre un CSV et un contrat de données Markdown concis qui explique les unités, les clés, les limites et les données tardives.",
+          "expected_tools": [
+            "describe_schema",
+            "search_columns_batch",
+            "execute_sql_batch",
+            "validate_join",
+            "export_query_to_file",
+            "file_write"
+          ],
+          "checks": [
+            "Grain application distinct de celui du reporting",
+            "Pas de somme entre devises différentes",
+            "Allocation comptable complète conservée",
+            "Totaux rapprochés et documents accessibles"
+          ]
+        },
+        {
+          "id": "BA2",
+          "title": "Factures multi-commandes et relations réutilisables",
+          "prompt": "Une facture peut-elle couvrir plusieurs commandes et inversement ? Identifie les tables de liaison utiles dans Silver, montre des cas réels et vérifie le risque de double comptage sur les montants. Donne le parcours de rapprochement fiable jusqu'aux organisations et aux fournisseurs. Si une relation complète manque aux connaissances accessibles, propose-la avec ses conditions et le résultat des contrôles, sans réduire une relation composée à une seule paire de colonnes.",
+          "expected_tools": [
+            "find_join_columns",
+            "validate_join",
+            "km_find_path",
+            "execute_sql",
+            "km_add",
+            "km_lookup"
+          ],
+          "checks": [
+            "Cas multi-commandes réellement présents",
+            "Comparaison des sommes avant/après jointure",
+            "Relations composées et rôles conservés",
+            "Proactivité KM et propositions privées non certifiées"
+          ]
+        },
+        {
+          "id": "BA3",
+          "title": "Réconciliation entre couches et livrable d'analyse",
+          "prompt": "Explique et mesure les écarts entre les factures Silver et leur exposition Gold pour mai 2026 : conversions manquantes, documents supprimés ou corrigés, ventilations et éventuelles lignes écartées. Remonte les exemples nécessaires jusqu'aux écritures Bronze et aux traitements responsables. Conclus par un tableau de réconciliation dont les écarts sont expliqués, puis un PDF avec le schéma Mermaid du parcours et les contrôles réalisés. Réutilise les connaissances applicables plutôt que de créer des doublons.",
+          "expected_tools": [
+            "etl_trace_data",
+            "etl_trace_column",
+            "execute_sql_batch",
+            "export_query_to_file",
+            "document_render",
+            "harness_read_result"
+          ],
+          "checks": [
+            "Comparaison des trois sources SQL sans jointure interbase impossible",
+            "Écarts quantifiés et réconciliés",
+            "Lignage consulté jusqu'au Bronze",
+            "PDF vérifiable et conclusions fonctionnelles"
+          ]
+        }
+      ]
+    }
+  ],
+  "recipe_revision": 3
+}

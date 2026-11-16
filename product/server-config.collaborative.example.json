@@ -1,0 +1,52 @@
+{
+  "state": "/srv/data-harness/state/product",
+  "tenant_id": "replace-enterprise-id",
+  "host": "127.0.0.1",
+  "port": 8787,
+  "allowed_hosts": ["harness.example.invalid", "127.0.0.1", "localhost"],
+  "allowed_origins": ["https://harness.example.invalid"],
+  "issuer": "https://identity.example.invalid/tenant",
+  "audience": "data-harness-product",
+  "jwks_url": "https://identity.example.invalid/tenant/jwks",
+  "authorization_endpoint": "https://identity.example.invalid/tenant/authorize",
+  "token_endpoint": "https://identity.example.invalid/tenant/token",
+  "client_id": "replace-idp-client-id",
+  "redirect_uri": "https://harness.example.invalid/auth/callback",
+  "operator_groups": ["harness-operators"],
+  "persistence": {
+    "mode": "postgres",
+    "dsn_env": "HARNESS_STATE_DSN",
+    "migration_dsn_env": "HARNESS_STATE_MIGRATION_DSN",
+    "application_role": "harness_app",
+    "namespace": "replace-deployment-id",
+    "auto_migrate": false
+  },
+  "auth_state_key_env": "HARNESS_AUTH_STATE_KEY",
+  "execution_role": "combined",
+  "native_host_id": "backend-01",
+  "worker_lease_seconds": 30,
+  "max_concurrent_per_user": 2,
+  "max_concurrent_total": 16,
+  "max_task_seconds": 1800,
+  "provider_config": "/srv/data-harness/config/providers.json",
+  "static_root": "/srv/data-harness/release/web",
+  "object_storage": {
+    "driver": "filesystem",
+    "root": "/srv/data-harness/private/objects",
+    "max_bytes": 67108864
+  },
+  "workspaces": [
+    {
+      "id": "business",
+      "managed": true,
+      "owner_users": ["replace-explicit-idp-subject"],
+      "config_path": "/srv/data-harness/config/workspaces/business/harness.toml",
+      "conversation_files_root": "/srv/data-harness/private/conversations",
+      "documents_root": "/srv/client-documents/read-only",
+      "capabilities": ["read", "legacy", "legacy.write", "legacy.approve"],
+      "sources": [],
+      "profile": "business-remote",
+      "policy_version": "1"
+    }
+  ]
+}

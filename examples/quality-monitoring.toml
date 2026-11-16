@@ -1,0 +1,29 @@
+[harness]
+compatibility = true
+grants = ["read", "legacy"]
+
+[sources.business]
+driver = "postgres"
+location = "BUSINESS_READER_DSN"
+
+[sources.observability]
+driver = "postgres"
+location = "MONITORING_READER_DSN"
+
+[harness.quality_monitoring.business]
+source = "observability"
+schema = "ops"
+table = "table_loads"
+
+[harness.quality_monitoring.business.columns]
+schema_name = "target_schema"
+table_name = "target_table"
+updated_at = "finished_at"
+frequency = "expected_cadence"
+row_count = "records_loaded"
+# Facultatif : volume d'une observation de référence comparable.
+# previous_row_count = "previous_records_loaded"
+
+[harness.quality_monitoring.business.filters]
+source_alias = "business"
+is_current = true

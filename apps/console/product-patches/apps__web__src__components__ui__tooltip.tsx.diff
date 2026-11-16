@@ -1,0 +1,71 @@
+--- upstream/apps/web/src/components/ui/tooltip.tsx
++++ product/apps/web/src/components/ui/tooltip.tsx
+@@ -10,7 +10,7 @@
+ } from "react";
+ 
+ import { cn } from "~/lib/utils";
+-import { useNativeTitlebarHeight } from "~/lib/windowControlsOverlay";
++const useNativeTitlebarHeight = () => 0;
+ 
+ // Base UI's default, restated because a padding object zeroes the sides it omits.
+ const COLLISION_PADDING = 5;
+@@ -21,7 +21,8 @@
+ 
+ // The compiler freezes context values; update hovered tooltips through calls instead of shared ref writes.
+ function createTooltipHoverTracker() {
+-  let hovered: { trigger: HTMLElement; actionsRef: TooltipActionsRef } | null = null;
++  let hovered: { trigger: HTMLElement; actionsRef: TooltipActionsRef } | null =
++    null;
+   return {
+     hover(trigger: HTMLElement, actionsRef: TooltipActionsRef) {
+       hovered = { trigger, actionsRef };
+@@ -31,7 +32,10 @@
+     },
+     dismissUnfocused() {
+       const tooltip = hovered;
+-      if (!tooltip || tooltip.trigger.contains(tooltip.trigger.ownerDocument.activeElement)) {
++      if (
++        !tooltip ||
++        tooltip.trigger.contains(tooltip.trigger.ownerDocument.activeElement)
++      ) {
+         return;
+       }
+       hovered = null;
+@@ -45,7 +49,10 @@
+ const TooltipHoverContext = createContext<TooltipActionsRef | null>(null);
+ const TooltipScrollContext = createContext<TooltipHoverTracker | null>(null);
+ 
+-function TooltipScrollDismissArea({ onScrollCapture, ...props }: ComponentProps<"div">) {
++function TooltipScrollDismissArea({
++  onScrollCapture,
++  ...props
++}: ComponentProps<"div">) {
+   const [tracker] = useState(createTooltipHoverTracker);
+   return (
+     <TooltipScrollContext value={tracker}>
+@@ -135,7 +142,12 @@
+ }) {
+   return (
+     <TooltipPrimitive.Portal>
+-      <TooltipPositioner align={align} anchor={anchor} side={side} sideOffset={sideOffset}>
++      <TooltipPositioner
++        align={align}
++        anchor={anchor}
++        side={side}
++        sideOffset={sideOffset}
++      >
+         <TooltipPrimitive.Popup
+           className={cn(
+             "relative flex origin-(--transform-origin) text-balance rounded-md text-popover-foreground text-xs transition-[scale,opacity] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-md)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 data-instant:duration-0 dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+@@ -159,4 +171,10 @@
+   );
+ }
+ 
+-export { TooltipProvider, Tooltip, TooltipTrigger, TooltipPopup, TooltipScrollDismissArea };
++export {
++  TooltipProvider,
++  Tooltip,
++  TooltipTrigger,
++  TooltipPopup,
++  TooltipScrollDismissArea,
++};

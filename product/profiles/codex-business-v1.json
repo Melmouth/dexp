@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "provider": "codex",
+  "profile_version": "business-v1",
+  "default_state": "disabled",
+  "deployment": "dedicated_remote_backend_per_enterprise",
+  "native_auth_protocol": "codex-app-server-device-code-v1",
+  "native_workspace_id_required": true,
+  "execution_path": "remote",
+  "mcp_server": "harness",
+  "native_operational_tools": false,
+  "model_catalog_transform": {
+    "apply_patch_tool_type": null,
+    "experimental_supported_tools": [],
+    "node_repl_disabled": true,
+    "tool_mode": "direct",
+    "supports_search_tool": false,
+    "multi_agent_version": null
+  },
+  "native_transport_helpers": [
+    "list_mcp_resources",
+    "list_mcp_resource_templates",
+    "read_mcp_resource"
+  ],
+  "unsupported_native_helpers": ["request_user_input"],
+  "delegation": "server_owned_child_worker_with_distinct_read_only_mcp_identity",
+  "credentials": "official_native_home_per_user_workspace_provider_account",
+  "activation_requires": [
+    "exact_binary_and_catalog_hashes",
+    "native_dispatch_denies",
+    "mcp_catalog",
+    "hooks_executed",
+    "native_consent_roundtrip",
+    "native_account_mode",
+    "host_isolation",
+    "commercial_authorization_for_exact_protocol_and_deployment"
+  ]
+}

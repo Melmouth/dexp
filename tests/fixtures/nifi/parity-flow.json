@@ -1,0 +1,194 @@
+{
+  "flowContents": {
+    "identifier": "00000000-0000-4000-8000-000000000200",
+    "name": "Client data integration",
+    "processors": [],
+    "connections": [],
+    "controllerServices": [],
+    "processGroups": [
+      {
+        "identifier": "00000000-0000-4000-8000-000000000100",
+        "name": "Supplier normalization",
+        "processors": [
+          {
+            "identifier": "00000000-0000-4000-8000-000000000001",
+            "name": "Read supplier",
+            "type": "org.apache.nifi.processors.standard.ExecuteSQLRecord",
+            "properties": {
+              "SQL select query": "SELECT s.supplier_id, s.organisation_id, UPPER(s.name) AS display_name FROM bronze.supplier s JOIN bronze.organisation o ON s.organisation_id = o.organisation_id WHERE s.active = TRUE",
+              "Database Connection Pooling Service": "00000000-0000-4000-8000-000000000900"
+            },
+            "scheduledState": "RUNNING",
+            "propertyDescriptors": {
+              "Password": {
+                "name": "Password",
+                "sensitive": true
+              }
+            }
+          },
+          {
+            "identifier": "00000000-0000-4000-8000-000000000002",
+            "name": "Read overrides",
+            "type": "org.apache.nifi.processors.standard.ExecuteSQLRecord",
+            "properties": {
+              "SQL select query": "SELECT a.supplier_id, a.organisation_id, a.display_name FROM bronze.supplier_override a WHERE a.enabled = TRUE",
+              "Database Connection Pooling Service": "00000000-0000-4000-8000-000000000900"
+            },
+            "scheduledState": "RUNNING",
+            "propertyDescriptors": {
+              "Password": {
+                "name": "Password",
+                "sensitive": true
+              }
+            }
+          },
+          {
+            "identifier": "00000000-0000-4000-8000-000000000003",
+            "name": "Preserve attributes",
+            "type": "org.apache.nifi.processors.standard.UpdateAttribute",
+            "properties": {
+              "routing.label": "approved",
+              "Password": "DO_NOT_EXPORT"
+            },
+            "scheduledState": "RUNNING",
+            "propertyDescriptors": {
+              "Password": {
+                "name": "Password",
+                "sensitive": true
+              }
+            }
+          },
+          {
+            "identifier": "00000000-0000-4000-8000-000000000004",
+            "name": "Persist supplier",
+            "type": "org.apache.nifi.processors.standard.PutDatabaseRecord",
+            "properties": {
+              "Table Name": "supplier_version",
+              "Schema Name": "silver",
+              "Statement Type": "UPSERT",
+              "Database Connection Pooling Service": "00000000-0000-4000-8000-000000000900"
+            },
+            "scheduledState": "RUNNING",
+            "propertyDescriptors": {
+              "Password": {
+                "name": "Password",
+                "sensitive": true
+              }
+            }
+          },
+          {
+            "identifier": "00000000-0000-4000-8000-000000000005",
+            "name": "Publish supplier",
+            "type": "org.apache.nifi.processors.standard.PutSQL",
+            "properties": {
+              "SQL Statement": "INSERT INTO gold.supplier_summary (supplier_id, organisation_id, display_name) SELECT supplier_id, organisation_id, display_name FROM silver.supplier_version",
+              "Database Connection Pooling Service": "00000000-0000-4000-8000-000000000900"
+            },
+            "scheduledState": "STOPPED",
+            "propertyDescriptors": {
+              "Password": {
+                "name": "Password",
+                "sensitive": true
+              }
+            }
+          },
+          {
+            "identifier": "00000000-0000-4000-8000-000000000006",
+            "name": "Dynamic writer",
+            "type": "org.apache.nifi.processors.standard.PutDatabaseRecord",
+            "properties": {
+              "Table Name": "${target.table}",
+              "Schema Name": "silver",
+              "Database Connection Pooling Service": "00000000-0000-4000-8000-000000000900"
+            },
+            "scheduledState": "DISABLED",
+            "propertyDescriptors": {
+              "Password": {
+                "name": "Password",
+                "sensitive": true
+              }
+            }
+          }
+        ],
+        "connections": [
+          {
+            "identifier": "00000000-0000-4000-8000-000000000101",
+            "name": "approved records",
+            "source": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "type": "PROCESSOR"
+            },
+            "destination": {
+              "id": "00000000-0000-4000-8000-000000000003",
+              "type": "PROCESSOR"
+            },
+            "selectedRelationships": [
+              "success"
+            ],
+            "backPressureObjectThreshold": 10000,
+            "backPressureDataSizeThreshold": "1 GB"
+          },
+          {
+            "identifier": "00000000-0000-4000-8000-000000000102",
+            "name": "approved records",
+            "source": {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "type": "PROCESSOR"
+            },
+            "destination": {
+              "id": "00000000-0000-4000-8000-000000000003",
+              "type": "PROCESSOR"
+            },
+            "selectedRelationships": [
+              "success"
+            ],
+            "backPressureObjectThreshold": 10000,
+            "backPressureDataSizeThreshold": "1 GB"
+          },
+          {
+            "identifier": "00000000-0000-4000-8000-000000000103",
+            "name": "approved records",
+            "source": {
+              "id": "00000000-0000-4000-8000-000000000003",
+              "type": "PROCESSOR"
+            },
+            "destination": {
+              "id": "00000000-0000-4000-8000-000000000004",
+              "type": "PROCESSOR"
+            },
+            "selectedRelationships": [
+              "success"
+            ],
+            "backPressureObjectThreshold": 10000,
+            "backPressureDataSizeThreshold": "1 GB"
+          }
+        ],
+        "processGroups": [],
+        "controllerServices": [
+          {
+            "identifier": "00000000-0000-4000-8000-000000000900",
+            "name": "Warehouse reader",
+            "type": "org.apache.nifi.dbcp.DBCPConnectionPool",
+            "properties": {
+              "Database Connection URL": "jdbc:postgresql://database.invalid:5432/warehouse",
+              "Password": "DO_NOT_EXPORT"
+            },
+            "propertyDescriptors": {
+              "Password": {
+                "sensitive": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "flow": {
+    "name": "Client data integration"
+  },
+  "snapshotMetadata": {
+    "version": 1,
+    "timestamp": 1760000000000,
+    "comments": "Representative local parity fixture; no credentials or source access"
+  }
+}

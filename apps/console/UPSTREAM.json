@@ -1,0 +1,380 @@
+{
+  "repository": "https://github.com/pingdotgg/t3code",
+  "tag": "v0.1.7",
+  "commit": "322f6544dfad0a3c8a0c8cbecf2c7f7874b14268",
+  "license": "MIT",
+  "source_files": [
+    {
+      "path": "LICENSE",
+      "upstream_path": "LICENSE",
+      "sha256": "935d8f2af0c703f9c39517ee57cc4930b19d02d533be930b63f0e82f93614b43"
+    },
+    {
+      "path": "apps/desktop/package.json",
+      "upstream_path": "apps/desktop/package.json",
+      "sha256": "8e8fa5c03addf7c81ca90f0cfab16281a3b9d33e8fef5237c0e202e94050e94c"
+    },
+    {
+      "path": "apps/desktop/resources/dmg/dmg-background-latest.svg",
+      "upstream_path": "apps/desktop/resources/dmg/dmg-background-latest.svg",
+      "sha256": "cf3097f138c2b57d8479754dbc7869045e89abc07cde8545420e38c64cdb5505"
+    },
+    {
+      "path": "apps/desktop/resources/dmg/dmg-background-nightly.svg",
+      "upstream_path": "apps/desktop/resources/dmg/dmg-background-nightly.svg",
+      "sha256": "dd052246259462f772b797d2de984f27fba8b783be5885ac2ea4241a1808943b"
+    },
+    {
+      "path": "apps/desktop/resources/installer.nsh",
+      "upstream_path": "apps/desktop/resources/installer.nsh",
+      "sha256": "90985c77fe14f7b4100fe2ed26bcd695452ea3ce986f9ed1167815fe1ac840ce"
+    },
+    {
+      "path": "apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml",
+      "upstream_path": "apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml",
+      "sha256": "d9c73f2b6a0732f55413a9800c6c4cbdfc56441d8604c26acafe96485cf059df"
+    },
+    {
+      "path": "apps/desktop/tsconfig.json",
+      "upstream_path": "apps/desktop/tsconfig.json",
+      "sha256": "f38c80a9aec87dbd809ad62abe41fef93402642df7f1d3aa950c59493685c6e0"
+    },
+    {
+      "path": "apps/web/package.json",
+      "upstream_path": "apps/web/package.json",
+      "sha256": "aecb60ec16e39a15ac989148f4753d46c496e69d9c1fa004b2cda836c05a527f"
+    },
+    {
+      "path": "apps/web/src/components/ChatMarkdown.tsx",
+      "upstream_path": "apps/web/src/components/ChatMarkdown.tsx",
+      "sha256": "7da292ba1426c03e7e971fa6a01a689b548c7ada45147fefdf557ff65506d21c"
+    },
+    {
+      "path": "apps/web/src/components/ChatView.tsx",
+      "upstream_path": "apps/web/src/components/ChatView.tsx",
+      "sha256": "6b43a82047da6e92331fb7d3871c0f05f7fae677db444d6e3083e40aa6416219"
+    },
+    {
+      "path": "apps/web/src/components/CommandPalette.tsx",
+      "upstream_path": "apps/web/src/components/CommandPalette.tsx",
+      "sha256": "626aa9359cd94ee9d5c313524c0c63e3d85cbc578182317a33c092904ebe2c20"
+    },
+    {
+      "path": "apps/web/src/components/CommandPaletteContent.tsx",
+      "upstream_path": "apps/web/src/components/CommandPaletteContent.tsx",
+      "sha256": "8bbea48d4e15329ee8f5251b54f55017fdfe47c84dbc4fcefe2512915bc3a0b8"
+    },
+    {
+      "path": "apps/web/src/components/ComposerPromptEditorTiptap.tsx",
+      "upstream_path": "apps/web/src/components/ComposerPromptEditorTiptap.tsx",
+      "sha256": "89c4046cc6ce57645a18365e94d0663b018e60e9f91eebc43974143be53193f7"
+    },
+    {
+      "path": "apps/web/src/components/MorphIcon.tsx",
+      "upstream_path": "apps/web/src/components/MorphIcon.tsx",
+      "sha256": "064e9a6fc68000087dceb683f19843d6deba834b3dbe67eba9fde8c2de5493eb"
+    },
+    {
+      "path": "apps/web/src/components/RenderErrorBoundary.tsx",
+      "upstream_path": "apps/web/src/components/RenderErrorBoundary.tsx",
+      "sha256": "c77a5677c3e8526f0979a0e37ec8b10138a9f18b1a50b3d0dde16beb94486bb4"
+    },
+    {
+      "path": "apps/web/src/components/chat/ChatComposer.tsx",
+      "upstream_path": "apps/web/src/components/chat/ChatComposer.tsx",
+      "sha256": "835ce63dd78816ea4a70393ee67072e241063d238680b4ab51af396cb2ebaf00"
+    },
+    {
+      "path": "apps/web/src/components/chat/ComposerModelEffort.tsx",
+      "upstream_path": "apps/web/src/components/chat/ComposerModelEffort.tsx",
+      "sha256": "99d91d42f9860cc644543b58da6bbe15ac0da159602f1ca5d5664b67f5d1c55b"
+    },
+    {
+      "path": "apps/web/src/components/chat/ComposerSurface.tsx",
+      "upstream_path": "apps/web/src/components/chat/ComposerSurface.tsx",
+      "sha256": "b755fdd199464310b49313c59837d546e1af3af281afe0dd0636fc25db15a0be"
+    },
+    {
+      "path": "apps/web/src/components/chat/MarkdownCodeBlock.logic.ts",
+      "upstream_path": "apps/web/src/components/chat/MarkdownCodeBlock.logic.ts",
+      "sha256": "39c20c050923665b81009f94b3af70c52d8f0977b107a57b44c8764ebc4ee6c6"
+    },
+    {
+      "path": "apps/web/src/components/chat/MarkdownCodeBlock.tsx",
+      "upstream_path": "apps/web/src/components/chat/MarkdownCodeBlock.tsx",
+      "sha256": "f0acd0d745a36124e06b5f2eda6e2decbd5d38db1edf854076ad6eff4822a827"
+    },
+    {
+      "path": "apps/web/src/components/chat/MarkdownMermaidCodeBlock.tsx",
+      "upstream_path": "apps/web/src/components/chat/MarkdownMermaidCodeBlock.tsx",
+      "sha256": "3b4b43cbce33c49ad70b5e6d3324ddc218a5ba8caa3f3265fb291704da46b8e9"
+    },
+    {
+      "path": "apps/web/src/components/chat/MarkdownTable.tsx",
+      "upstream_path": "apps/web/src/components/chat/MarkdownTable.tsx",
+      "sha256": "758c5fd29ccdaf58837cd7aea2ac3053b1a0cb9d76a87cbd6aefb2a6d4fec65f"
+    },
+    {
+      "path": "apps/web/src/components/chat/MermaidDiagram.tsx",
+      "upstream_path": "apps/web/src/components/chat/MermaidDiagram.tsx",
+      "sha256": "c0ca72e985f2cfb0f2020c9fe804f3f8154e12b7b8520c8f3bbae61a9e70c3d1"
+    },
+    {
+      "path": "apps/web/src/components/chat/MessagesTimeline.tsx",
+      "upstream_path": "apps/web/src/components/chat/MessagesTimeline.tsx",
+      "sha256": "0bad5a6ab8c42eba1732d67cc5272a694ef25dca635048bbf03ef925e8451fad"
+    },
+    {
+      "path": "apps/web/src/components/chat/ProviderModelPicker.tsx",
+      "upstream_path": "apps/web/src/components/chat/ProviderModelPicker.tsx",
+      "sha256": "3230e5f135370713715c664d2c9b4f9a4ccb19104b9e079dd004d309909b9024"
+    },
+    {
+      "path": "apps/web/src/components/chat/WorkLog.tsx",
+      "upstream_path": "apps/web/src/components/chat/WorkLog.tsx",
+      "sha256": "3e88c0968a662b113269f9a96c8ff38f5e56b03071ead6fb10ead18144a14083"
+    },
+    {
+      "path": "apps/web/src/components/chat/ZoomableImage.tsx",
+      "upstream_path": "apps/web/src/components/chat/ZoomableImage.tsx",
+      "sha256": "7cd0f350d73c6c61c73615c890a1ed9d32dd9e1d2627ab9f5c0110f8dd91070d"
+    },
+    {
+      "path": "apps/web/src/components/chat/markdownFindContext.ts",
+      "upstream_path": "apps/web/src/components/chat/markdownFindContext.ts",
+      "sha256": "df0e5f83e140af66b640565b77beac444a2d853996eff06763a6419b3106beb8"
+    },
+    {
+      "path": "apps/web/src/components/chat/markdownRenderer.ts",
+      "upstream_path": "apps/web/src/components/chat/markdownRenderer.ts",
+      "sha256": "e9e6e9295a77b08b980820cf7f71ce0418b9ff50624de828603b8405872c1055"
+    },
+    {
+      "path": "apps/web/src/components/chat/markdownStreamBlocks.ts",
+      "upstream_path": "apps/web/src/components/chat/markdownStreamBlocks.ts",
+      "sha256": "c549a11e2330560d10657f529e7ad1f7e8d7eb926157775d5edc27112d07dbe4"
+    },
+    {
+      "path": "apps/web/src/components/chat/markdownSyntaxGates.ts",
+      "upstream_path": "apps/web/src/components/chat/markdownSyntaxGates.ts",
+      "sha256": "2af97f43333143cb2fc0f7e310372a539e58621a622a85ee380a015b083b88d7"
+    },
+    {
+      "path": "apps/web/src/components/files/office/LICENSE.opencode",
+      "upstream_path": "apps/web/src/components/files/office/LICENSE.opencode",
+      "sha256": "625f0f619133f89bbbb2abe37369613dfa1885eba1e50d02170deb62bb42cb6b"
+    },
+    {
+      "path": "apps/web/src/components/ui/autocomplete.tsx",
+      "upstream_path": "apps/web/src/components/ui/autocomplete.tsx",
+      "sha256": "71c9e2a414469f2f628f072ddbaa727b39d19c43833c234978022a89aae880c5"
+    },
+    {
+      "path": "apps/web/src/components/ui/badge.tsx",
+      "upstream_path": "apps/web/src/components/ui/badge.tsx",
+      "sha256": "c73b0e5d1a54885d702ff193248e943a3424abd6285166d63d942c19d5dba03e"
+    },
+    {
+      "path": "apps/web/src/components/ui/button.tsx",
+      "upstream_path": "apps/web/src/components/ui/button.tsx",
+      "sha256": "c3c48c2aed5e91cfb8a69bccdc7b95e2cf4e984e4383a1182ac8dcda3abc83e8"
+    },
+    {
+      "path": "apps/web/src/components/ui/closing-positioner.tsx",
+      "upstream_path": "apps/web/src/components/ui/closing-positioner.tsx",
+      "sha256": "dd15747bb5e8d5abd33fac0ee8aa8267a98e8bba259563c78e210f1452aa7917"
+    },
+    {
+      "path": "apps/web/src/components/ui/command.tsx",
+      "upstream_path": "apps/web/src/components/ui/command.tsx",
+      "sha256": "29e5917b8b4b0b75dee6bb20b768d0801bc58d1eb05deab1191d70cc3d578288"
+    },
+    {
+      "path": "apps/web/src/components/ui/dialog-styles.ts",
+      "upstream_path": "apps/web/src/components/ui/dialog-styles.ts",
+      "sha256": "e0e987bd3bcf354286d0323db8a448d1953fce676c2503ee3d6c02dfd0a82fbb"
+    },
+    {
+      "path": "apps/web/src/components/ui/dialog.tsx",
+      "upstream_path": "apps/web/src/components/ui/dialog.tsx",
+      "sha256": "2a2a9983d413aa27d3f78795b3521b825682fa244e6935c7bf0dc56c669b7336"
+    },
+    {
+      "path": "apps/web/src/components/ui/input.tsx",
+      "upstream_path": "apps/web/src/components/ui/input.tsx",
+      "sha256": "6dc3d407a0b2d1c027a64e47eb9d9ed92f44aeb0a3aaff88d1fc1747054256a7"
+    },
+    {
+      "path": "apps/web/src/components/ui/kbd.tsx",
+      "upstream_path": "apps/web/src/components/ui/kbd.tsx",
+      "sha256": "dfa45cc3e57686fd0e650fd59c9d1c7cb3d59daf3da3152792981fe9a353cec3"
+    },
+    {
+      "path": "apps/web/src/components/ui/menu.tsx",
+      "upstream_path": "apps/web/src/components/ui/menu.tsx",
+      "sha256": "8ce67cda60850b4789d35b904d0be55dac5a2186841f53f3601ad0f4225db0c1"
+    },
+    {
+      "path": "apps/web/src/components/ui/popover.tsx",
+      "upstream_path": "apps/web/src/components/ui/popover.tsx",
+      "sha256": "9fa15e2a6a4c7d2fe776cfa4d15285fa74fe793472903d13c417a61820f31cdc"
+    },
+    {
+      "path": "apps/web/src/components/ui/scroll-area.tsx",
+      "upstream_path": "apps/web/src/components/ui/scroll-area.tsx",
+      "sha256": "f063524e4ecb9846fe2d968ded53c1e04cfa87349d87e31f8591653a43e9db45"
+    },
+    {
+      "path": "apps/web/src/components/ui/spinner.tsx",
+      "upstream_path": "apps/web/src/components/ui/spinner.tsx",
+      "sha256": "3998104c2839197c5246bc3a54adeec985fb827eb02a5e6fd1504dcacbe0087c"
+    },
+    {
+      "path": "apps/web/src/components/ui/tooltip.tsx",
+      "upstream_path": "apps/web/src/components/ui/tooltip.tsx",
+      "sha256": "62f488af5d4cd70746e0ff3508602607b9646ae057152b3dd413a0d442f3cf07"
+    },
+    {
+      "path": "apps/web/src/hooks/useCopyToClipboard.ts",
+      "upstream_path": "apps/web/src/hooks/useCopyToClipboard.ts",
+      "sha256": "bace6a3c5adefd5c680f8ae3e88cef7f33ec1240eb1c551b22205ef1be693e99"
+    },
+    {
+      "path": "apps/web/src/index.css",
+      "upstream_path": "apps/web/src/index.css",
+      "sha256": "f237e04f887f59b2d63ddd0d653bf60b3b6762634880a7de22b57bdc1597f99d"
+    },
+    {
+      "path": "apps/web/src/lib/utils.ts",
+      "upstream_path": "apps/web/src/lib/utils.ts",
+      "sha256": "14b0a843378a1f8f166358828b0e1d8c1bb408b031b836144968815ef5d24305"
+    },
+    {
+      "path": "apps/web/src/lib/visibleAnimation.ts",
+      "upstream_path": "apps/web/src/lib/visibleAnimation.ts",
+      "sha256": "6d48ffad8cee4c4d43310c2fa719b413860d99c9f79c9151e56e562a303d42ae"
+    },
+    {
+      "path": "apps/web/src/markdown-clipboard.ts",
+      "upstream_path": "apps/web/src/markdown-clipboard.ts",
+      "sha256": "9e547ddc0dfa18c49448528099bb0916d966c936fa3a6db84c739fab97bb2f7c"
+    },
+    {
+      "path": "apps/web/src/terminal/ghostty/fonts/LICENSE",
+      "upstream_path": "apps/web/src/terminal/ghostty/fonts/LICENSE",
+      "sha256": "84a7a98c82140fb12c37fe42b93805baa16024cb3e5acc599b7ffe612c55d847"
+    },
+    {
+      "path": "apps/web/tsconfig.json",
+      "upstream_path": "apps/web/tsconfig.json",
+      "sha256": "c3c0f8d47676bb1eeda5bfaa5ebd501007224b63f65bd7ca224091b6c8de3c48"
+    },
+    {
+      "path": "native/libghostty-vt/LICENSE",
+      "upstream_path": "native/libghostty-vt/LICENSE",
+      "sha256": "386211873e5b7a02f663ae4d7adf96285999f91608f8f9f31fecfd0f4095e6f1"
+    },
+    {
+      "path": "packages/shared/package.json",
+      "upstream_path": "packages/shared/package.json",
+      "sha256": "82ae1f1f6d84cc9515c1fdab6df3b159c333d8a5c1dcfb59f750d58a303c6fa8"
+    },
+    {
+      "path": "packages/shared/src/fileLinks.ts",
+      "upstream_path": "packages/shared/src/fileLinks.ts",
+      "sha256": "a3fc61051a12bc886a2ce61387f505a79a42d94ad1b30486bc03d3b5b5cd265d"
+    },
+    {
+      "path": "packages/shared/src/markdownGithubAlerts.ts",
+      "upstream_path": "packages/shared/src/markdownGithubAlerts.ts",
+      "sha256": "3cc32aa5fa31bb80be23969754b166a9212fd93a6a755b77eb87314750abc638"
+    },
+    {
+      "path": "packages/shared/src/markdownLinks.ts",
+      "upstream_path": "packages/shared/src/markdownLinks.ts",
+      "sha256": "29c3b8480c5c78c7d71beb461a7a032e57640e9d149037ea8e3db9afb538e66c"
+    },
+    {
+      "path": "packages/shared/src/markdownListIndentation.ts",
+      "upstream_path": "packages/shared/src/markdownListIndentation.ts",
+      "sha256": "1523de8ba8cca872cbc27bd500663689dd7880bef353fd04838d2b535f077d11"
+    },
+    {
+      "path": "packages/shared/src/markdownPipeline.ts",
+      "upstream_path": "packages/shared/src/markdownPipeline.ts",
+      "sha256": "57dbfd58ab5fa90880171625cd4782d403fad6380327bda00ac0900045f8016f"
+    },
+    {
+      "path": "packages/shared/src/markdownWindowsPaths.ts",
+      "upstream_path": "packages/shared/src/markdownWindowsPaths.ts",
+      "sha256": "d355175a5f41b754952f6c75fb97d3e6231361a99fe282a97b77e8aab02cc3cc"
+    },
+    {
+      "path": "packages/shared/src/path.ts",
+      "upstream_path": "packages/shared/src/path.ts",
+      "sha256": "5d8e50477165341bff87df2c12208b87f6f4d1363b3497d141de1ed0cdb3261c"
+    },
+    {
+      "path": "packages/shared/tsconfig.json",
+      "upstream_path": "packages/shared/tsconfig.json",
+      "sha256": "6f57755bb4b70ddfc76a4d3e8d87e17e4730e9d1aa68efeaca01b33faf5be71c"
+    },
+    {
+      "path": "scripts/licenses/libatomic.LICENSE",
+      "upstream_path": "scripts/licenses/libatomic.LICENSE",
+      "sha256": "2b1c74a67b7b86161f5e26fb74b7419b7ea01a947934b066377b75f1d43f5317"
+    },
+    {
+      "path": "third-party-licenses/spdx/v3.28.0/Apache-2.0.json",
+      "upstream_path": "third-party-licenses/spdx/v3.28.0/Apache-2.0.json",
+      "sha256": "32a1fb8e6446197874aaaa69adc77065670dc6a84db8eb9edb9908a091e1a62d"
+    },
+    {
+      "path": "third-party-licenses/spdx/v3.28.0/BSD-2-Clause.json",
+      "upstream_path": "third-party-licenses/spdx/v3.28.0/BSD-2-Clause.json",
+      "sha256": "58e55a5c3eccb0c7c84b5562190b039febc39eed5ceb0ad5f0fa976824b9a9e8"
+    },
+    {
+      "path": "third-party-licenses/spdx/v3.28.0/BSD-3-Clause.json",
+      "upstream_path": "third-party-licenses/spdx/v3.28.0/BSD-3-Clause.json",
+      "sha256": "f75e48aa7fc56148fe342e2c5bc3255324c77f0f74aed8ccd947f0c8300089d2"
+    },
+    {
+      "path": "third-party-licenses/spdx/v3.28.0/CC0-1.0.json",
+      "upstream_path": "third-party-licenses/spdx/v3.28.0/CC0-1.0.json",
+      "sha256": "ba96324d6e94745f8b7b6a8a15532b3cfc7b0b0ea21b10f0c5737a3fbd8b0033"
+    },
+    {
+      "path": "third-party-licenses/spdx/v3.28.0/ISC.json",
+      "upstream_path": "third-party-licenses/spdx/v3.28.0/ISC.json",
+      "sha256": "f63493c2cddc3c4777f7b2568e60b437f774190b4a6602024af4ba985e632aa3"
+    },
+    {
+      "path": "third-party-licenses/spdx/v3.28.0/MIT.json",
+      "upstream_path": "third-party-licenses/spdx/v3.28.0/MIT.json",
+      "sha256": "5e199f0608470ce607d954758663ccbba1e66877920c9d879c877bb4058cc0d0"
+    },
+    {
+      "path": "third-party-licenses/spdx/v3.28.0/OFL-1.1.json",
+      "upstream_path": "third-party-licenses/spdx/v3.28.0/OFL-1.1.json",
+      "sha256": "0c33a732b9344598d803c1fbed7214a3cd17c60b20a331a6f96627eee6572c5c"
+    },
+    {
+      "path": "third-party-licenses/spdx/v3.28.0/Unlicense.json",
+      "upstream_path": "third-party-licenses/spdx/v3.28.0/Unlicense.json",
+      "sha256": "e94eb0ef837cedd567d989a1b8a083dcbbafdfae5e14fcf88c59dc63b3a2f435"
+    },
+    {
+      "path": "tsconfig.base.json",
+      "upstream_path": "tsconfig.base.json",
+      "sha256": "fe63978960437d6b93ab0580f80939d974fb727e75454397211307cfdaaadd0c"
+    }
+  ],
+  "source_selection": {
+    "upstream_commit": "322f6544dfad0a3c8a0c8cbecf2c7f7874b14268",
+    "original_inventory_sha256": "064e1b69ca24aabd506372b88df5eda1f7e9646ad62f54b4b2d289ab15b2d692",
+    "original_source_count": 5250,
+    "retained_count": 73,
+    "scope": "Retained product build, compiler configuration and TypeScript dependency closure, current qualification fixtures, desktop resources and license notices. Original paths and upstream content hashes are unchanged."
+  }
+}

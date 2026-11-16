@@ -1,0 +1,1 @@
+select entity_type,entity_id,event_id,effective_at,payload,raw_record_id from {{ ref('stg_events') }} where entity_type in ('purchase_order','purchase_order_item','invoice','invoice_item','contract','contract_item')

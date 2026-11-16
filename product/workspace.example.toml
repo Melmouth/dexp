@@ -1,0 +1,12 @@
+[harness]
+name = "Espace métier"
+state = "/srv/data-harness/state/business"
+compatibility = true
+bootstrap_catalog = false
+grants = ["read", "legacy", "data.write"]
+
+[harness.authorization]
+mode = "required"
+
+# Déclarer ici uniquement les sources autorisées à cet espace.
+# La liste sources du serveur produit doit correspondre exactement.

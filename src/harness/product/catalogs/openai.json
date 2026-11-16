@@ -1,0 +1,4549 @@
+{
+  "schema_version": 1,
+  "provider": "openai",
+  "default_model": "gpt-6-luna",
+  "provenance": {
+    "revision": "openai-2026-11-08",
+    "checked_at": "2026-11-08",
+    "sources": [
+      "https://developers.openai.com/api/docs/models/all",
+      "https://developers.openai.com/api/docs/guides/reasoning",
+      "https://developers.openai.com/api/reference/resources/responses/methods/create"
+    ],
+    "official_index_sha256": "61bb37688a85a5832de198f3638feafce7eeb6b3e9ba4015aee48c83c8fe0b81",
+    "official_index_model_count": 106,
+    "account_access_verified": false,
+    "scope": "Public documented models, aliases and listed snapshots; tool compatibility is distinct from account access, deployment and runtime qualification."
+  },
+  "models": [
+    {
+      "id": "gpt-6-astra",
+      "label": "GPT-6 Astra",
+      "catalog_model": "gpt-6-astra",
+      "group": "GPT-6",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            },
+            {
+              "value": "max",
+              "label": "Maximum"
+            }
+          ]
+        },
+        {
+          "id": "reasoning_mode",
+          "label": "Mode de raisonnement",
+          "type": "select",
+          "role": "reasoning_mode",
+          "default": "standard",
+          "options": [
+            {
+              "value": "standard",
+              "label": "Standard"
+            },
+            {
+              "value": "pro",
+              "label": "Pro"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-6-astra",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 922000,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-6.1-sol",
+      "label": "GPT-6.1 Sol",
+      "catalog_model": "gpt-6.1-sol",
+      "group": "GPT-6",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            },
+            {
+              "value": "max",
+              "label": "Maximum"
+            }
+          ]
+        },
+        {
+          "id": "reasoning_mode",
+          "label": "Mode de raisonnement",
+          "type": "select",
+          "role": "reasoning_mode",
+          "default": "standard",
+          "options": [
+            {
+              "value": "standard",
+              "label": "Standard"
+            },
+            {
+              "value": "pro",
+              "label": "Pro"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 922000,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "label": "GPT-6.1 Terra",
+      "catalog_model": "gpt-6.1-terra",
+      "group": "GPT-6",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            },
+            {
+              "value": "max",
+              "label": "Maximum"
+            }
+          ]
+        },
+        {
+          "id": "reasoning_mode",
+          "label": "Mode de raisonnement",
+          "type": "select",
+          "role": "reasoning_mode",
+          "default": "standard",
+          "options": [
+            {
+              "value": "standard",
+              "label": "Standard"
+            },
+            {
+              "value": "pro",
+              "label": "Pro"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 922000,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-6-luna",
+      "label": "GPT-6 Luna",
+      "catalog_model": "gpt-6-luna",
+      "group": "GPT-6",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            },
+            {
+              "value": "max",
+              "label": "Maximum"
+            }
+          ]
+        },
+        {
+          "id": "reasoning_mode",
+          "label": "Mode de raisonnement",
+          "type": "select",
+          "role": "reasoning_mode",
+          "default": "standard",
+          "options": [
+            {
+              "value": "standard",
+              "label": "Standard"
+            },
+            {
+              "value": "pro",
+              "label": "Pro"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-6-luna",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 922000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ],
+      "chat_reasoning_efforts": [
+        "none"
+      ]
+    },
+    {
+      "id": "gpt-image-2.6-sunburst",
+      "label": "GPT-Image-2.6 Sunburst",
+      "catalog_model": "gpt-image-2.6-sunburst",
+      "group": "Images",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-image-2.6-flare",
+      "label": "GPT-Image-2.6 Flare",
+      "catalog_model": "gpt-image-2.6-flare",
+      "group": "Images",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-image-2.6-flare"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-image-2.5-sunburst",
+      "label": "GPT-Image-2.5 Sunburst",
+      "catalog_model": "gpt-image-2.5-sunburst",
+      "group": "Images",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-image-2.5-sunburst-2026-09-08",
+      "label": "GPT-Image-2.5 Sunburst · gpt-image-2.5-sunburst-2026-09-08",
+      "catalog_model": "gpt-image-2.5-sunburst",
+      "group": "Images",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "snapshot_of": "gpt-image-2.5-sunburst",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-image-2.5-flare",
+      "label": "GPT-Image-2.5 Flare",
+      "catalog_model": "gpt-image-2.5-flare",
+      "group": "Images",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-image-2.5-flare"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-image-2.5-flare-2026-09-08",
+      "label": "GPT-Image-2.5 Flare · gpt-image-2.5-flare-2026-09-08",
+      "catalog_model": "gpt-image-2.5-flare",
+      "group": "Images",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-image-2.5-flare"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "snapshot_of": "gpt-image-2.5-flare",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-image-2",
+      "label": "GPT-Image-2",
+      "catalog_model": "gpt-image-2",
+      "group": "Images",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-image-2"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-image-2-2026-04-21",
+      "label": "GPT-Image-2 · gpt-image-2-2026-04-21",
+      "catalog_model": "gpt-image-2",
+      "group": "Images",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-image-2"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "snapshot_of": "gpt-image-2",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-live-1",
+      "label": "GPT-Live 1",
+      "catalog_model": "gpt-live-1",
+      "group": "Audio et temps réel",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-live-1"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-realtime-2.1",
+      "label": "GPT-Realtime-2.1",
+      "catalog_model": "gpt-realtime-2.1",
+      "group": "Audio et temps réel",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-realtime-2.1"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 128000,
+      "max_output_tokens": 32000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-realtime-2.1-mini",
+      "label": "GPT-Realtime-2.1 Mini",
+      "catalog_model": "gpt-realtime-2.1-mini",
+      "group": "Audio et temps réel",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 128000,
+      "max_output_tokens": 32000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-realtime-2",
+      "label": "GPT-Realtime-2",
+      "catalog_model": "gpt-realtime-2",
+      "group": "Audio et temps réel",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-realtime-2"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 128000,
+      "max_output_tokens": 32000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-realtime-translate",
+      "label": "GPT-Realtime-Translate",
+      "catalog_model": "gpt-realtime-translate",
+      "group": "Audio et temps réel",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-realtime-translate"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 16000,
+      "max_output_tokens": 2000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-live-transcribe",
+      "label": "GPT-Live-Transcribe",
+      "catalog_model": "gpt-live-transcribe",
+      "group": "Audio et temps réel",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-live-transcribe"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-realtime-whisper",
+      "label": "GPT-Realtime-Whisper",
+      "catalog_model": "gpt-realtime-whisper",
+      "group": "Audio et temps réel",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-realtime-whisper"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "context_tokens": 16000,
+      "max_output_tokens": 2000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-realtime-1.5",
+      "label": "GPT-Realtime-1.5",
+      "catalog_model": "gpt-realtime-1.5",
+      "group": "Audio et temps réel",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-realtime-1.5"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 32000,
+      "max_output_tokens": 4096,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-audio-1.5",
+      "label": "GPT-Audio-1.5",
+      "catalog_model": "gpt-audio-1.5",
+      "group": "Audio et temps réel",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-audio-1.5"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-transcribe",
+      "label": "GPT-Transcribe",
+      "catalog_model": "gpt-transcribe",
+      "group": "Audio et temps réel",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-transcribe"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-6-cyber",
+      "label": "GPT-6-Cyber",
+      "catalog_model": "gpt-6-cyber",
+      "group": "Modèles spécialisés",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-6-cyber"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 922000,
+      "restricted_access": true,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-5.6-cyber",
+      "label": "GPT-5.6 Cyber",
+      "catalog_model": "gpt-5.6-cyber",
+      "group": "Modèles spécialisés",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.6-cyber"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "restricted_access": true,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-rosalind-research",
+      "label": "GPT-Rosalind",
+      "catalog_model": "gpt-rosalind-research",
+      "group": "Sciences de la vie",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/pricing#specialized-models"
+      ],
+      "disabled_reason": "specialized_model_qualification_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-oss-120b",
+      "label": "gpt-oss-120b",
+      "catalog_model": "gpt-oss-120b",
+      "group": "Modèles à héberger",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-oss-120b",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "disabled_reason": "external_model_host_required",
+      "context_tokens": 131072,
+      "max_output_tokens": 131072,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-oss-20b",
+      "label": "gpt-oss-20b",
+      "catalog_model": "gpt-oss-20b",
+      "group": "Modèles à héberger",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-oss-20b",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "disabled_reason": "external_model_host_required",
+      "context_tokens": 131072,
+      "max_output_tokens": 131072,
+      "supported_protocols": []
+    },
+    {
+      "id": "text-embedding-3-large",
+      "label": "text-embedding-3-large",
+      "catalog_model": "text-embedding-3-large",
+      "group": "Embeddings",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/text-embedding-3-large"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "supported_protocols": []
+    },
+    {
+      "id": "text-embedding-3-small",
+      "label": "text-embedding-3-small",
+      "catalog_model": "text-embedding-3-small",
+      "group": "Embeddings",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/text-embedding-3-small"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "supported_protocols": []
+    },
+    {
+      "id": "text-embedding-ada-002",
+      "label": "text-embedding-ada-002",
+      "catalog_model": "text-embedding-ada-002",
+      "group": "Embeddings",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/text-embedding-ada-002"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-6-sol",
+      "label": "GPT-6 Sol",
+      "catalog_model": "gpt-6-sol",
+      "group": "GPT-6",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            },
+            {
+              "value": "max",
+              "label": "Maximum"
+            }
+          ]
+        },
+        {
+          "id": "reasoning_mode",
+          "label": "Mode de raisonnement",
+          "type": "select",
+          "role": "reasoning_mode",
+          "default": "standard",
+          "options": [
+            {
+              "value": "standard",
+              "label": "Standard"
+            },
+            {
+              "value": "pro",
+              "label": "Pro"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-6-sol",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 922000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ],
+      "chat_reasoning_efforts": [
+        "none"
+      ]
+    },
+    {
+      "id": "gpt-5.6-sol",
+      "label": "GPT-5.6 Sol",
+      "catalog_model": "gpt-5.6-sol",
+      "group": "GPT-5.6",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            },
+            {
+              "value": "max",
+              "label": "Maximum"
+            }
+          ]
+        },
+        {
+          "id": "reasoning_mode",
+          "label": "Mode de raisonnement",
+          "type": "select",
+          "role": "reasoning_mode",
+          "default": "standard",
+          "options": [
+            {
+              "value": "standard",
+              "label": "Standard"
+            },
+            {
+              "value": "pro",
+              "label": "Pro"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 922000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.6-terra",
+      "label": "GPT-5.6 Terra",
+      "catalog_model": "gpt-5.6-terra",
+      "group": "GPT-5.6",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            },
+            {
+              "value": "max",
+              "label": "Maximum"
+            }
+          ]
+        },
+        {
+          "id": "reasoning_mode",
+          "label": "Mode de raisonnement",
+          "type": "select",
+          "role": "reasoning_mode",
+          "default": "standard",
+          "options": [
+            {
+              "value": "standard",
+              "label": "Standard"
+            },
+            {
+              "value": "pro",
+              "label": "Pro"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 922000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.6-luna",
+      "label": "GPT-5.6 Luna",
+      "catalog_model": "gpt-5.6-luna",
+      "group": "GPT-5.6",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            },
+            {
+              "value": "max",
+              "label": "Maximum"
+            }
+          ]
+        },
+        {
+          "id": "reasoning_mode",
+          "label": "Mode de raisonnement",
+          "type": "select",
+          "role": "reasoning_mode",
+          "default": "standard",
+          "options": [
+            {
+              "value": "standard",
+              "label": "Standard"
+            },
+            {
+              "value": "pro",
+              "label": "Pro"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 922000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.5",
+      "label": "GPT-5.5",
+      "catalog_model": "gpt-5.5",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.5",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.5-2026-04-23",
+      "label": "GPT-5.5 · gpt-5.5-2026-04-23",
+      "catalog_model": "gpt-5.5",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.5",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "snapshot_of": "gpt-5.5",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.5-pro",
+      "label": "GPT-5.5 Pro",
+      "catalog_model": "gpt-5.5-pro",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "high",
+          "options": [
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.5-pro",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-5.5-pro-2026-04-23",
+      "label": "GPT-5.5 Pro · gpt-5.5-pro-2026-04-23",
+      "catalog_model": "gpt-5.5-pro",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "high",
+          "options": [
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.5-pro",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "snapshot_of": "gpt-5.5-pro",
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-5.4",
+      "label": "GPT-5.4",
+      "catalog_model": "gpt-5.4",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.4",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.4-2026-03-05",
+      "label": "GPT-5.4 · gpt-5.4-2026-03-05",
+      "catalog_model": "gpt-5.4",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.4",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "snapshot_of": "gpt-5.4",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.4-pro",
+      "label": "GPT-5.4 Pro",
+      "catalog_model": "gpt-5.4-pro",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.4-pro",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-5.4-pro-2026-03-05",
+      "label": "GPT-5.4 Pro · gpt-5.4-pro-2026-03-05",
+      "catalog_model": "gpt-5.4-pro",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.4-pro",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "snapshot_of": "gpt-5.4-pro",
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-5.4-mini",
+      "label": "GPT-5.4 Mini",
+      "catalog_model": "gpt-5.4-mini",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.4-mini-2026-03-17",
+      "label": "GPT-5.4 Mini · gpt-5.4-mini-2026-03-17",
+      "catalog_model": "gpt-5.4-mini",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "snapshot_of": "gpt-5.4-mini",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.2",
+      "label": "GPT-5.2",
+      "catalog_model": "gpt-5.2",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.2",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.2-2025-12-11",
+      "label": "GPT-5.2 · gpt-5.2-2025-12-11",
+      "catalog_model": "gpt-5.2",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.2",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "snapshot_of": "gpt-5.2",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.2-pro",
+      "label": "GPT-5.2 Pro",
+      "catalog_model": "gpt-5.2-pro",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.2-pro",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-5.2-pro-2025-12-11",
+      "label": "GPT-5.2 Pro · gpt-5.2-pro-2025-12-11",
+      "catalog_model": "gpt-5.2-pro",
+      "group": "GPT-5",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.2-pro",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "snapshot_of": "gpt-5.2-pro",
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "omni-moderation-latest",
+      "label": "omni-moderation",
+      "catalog_model": "omni-moderation-latest",
+      "group": "Modération",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/omni-moderation-latest"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "supported_protocols": []
+    },
+    {
+      "id": "omni-moderation-2024-09-26",
+      "label": "omni-moderation · omni-moderation-2024-09-26",
+      "catalog_model": "omni-moderation-latest",
+      "group": "Modération",
+      "lifecycle": "current",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/omni-moderation-latest"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "snapshot_of": "omni-moderation-latest",
+      "supported_protocols": []
+    },
+    {
+      "id": "chat-latest",
+      "label": "Chat Latest",
+      "catalog_model": "chat-latest",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/chat-latest"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-image-1.5",
+      "label": "GPT-Image-1.5",
+      "catalog_model": "gpt-image-1.5",
+      "group": "Images",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-image-1.5"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-image-1.5-2025-12-16",
+      "label": "GPT-Image-1.5 · gpt-image-1.5-2025-12-16",
+      "catalog_model": "gpt-image-1.5",
+      "group": "Images",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-image-1.5"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "snapshot_of": "gpt-image-1.5",
+      "supported_protocols": []
+    },
+    {
+      "id": "chatgpt-image-latest",
+      "label": "chatgpt-image-latest",
+      "catalog_model": "chatgpt-image-latest",
+      "group": "Images",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/chatgpt-image-latest"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-image-1",
+      "label": "GPT-Image-1",
+      "catalog_model": "gpt-image-1",
+      "group": "Images",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-image-1"
+      ],
+      "disabled_reason": "model_retired",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-image-1-mini",
+      "label": "GPT-Image-1 Mini",
+      "catalog_model": "gpt-image-1-mini",
+      "group": "Images",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-image-1-mini"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-realtime",
+      "label": "GPT-Realtime",
+      "catalog_model": "gpt-realtime",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-realtime"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 32000,
+      "max_output_tokens": 4096,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-realtime-2025-08-28",
+      "label": "GPT-Realtime · gpt-realtime-2025-08-28",
+      "catalog_model": "gpt-realtime",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-realtime"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 32000,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-realtime",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-audio",
+      "label": "GPT-Audio",
+      "catalog_model": "gpt-audio",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-audio"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-audio-2025-08-28",
+      "label": "GPT-Audio · gpt-audio-2025-08-28",
+      "catalog_model": "gpt-audio",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-audio"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-audio",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-transcribe",
+      "label": "GPT-4o Transcribe",
+      "catalog_model": "gpt-4o-transcribe",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-transcribe"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "context_tokens": 16000,
+      "max_output_tokens": 2000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-mini-transcribe",
+      "label": "GPT-4o Mini Transcribe",
+      "catalog_model": "gpt-4o-mini-transcribe",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "context_tokens": 16000,
+      "max_output_tokens": 2000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-mini-transcribe-2025-03-20",
+      "label": "GPT-4o Mini Transcribe · gpt-4o-mini-transcribe-2025-03-20",
+      "catalog_model": "gpt-4o-mini-transcribe",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "context_tokens": 16000,
+      "max_output_tokens": 2000,
+      "snapshot_of": "gpt-4o-mini-transcribe",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-mini-transcribe-2025-12-15",
+      "label": "GPT-4o Mini Transcribe · gpt-4o-mini-transcribe-2025-12-15",
+      "catalog_model": "gpt-4o-mini-transcribe",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "context_tokens": 16000,
+      "max_output_tokens": 2000,
+      "snapshot_of": "gpt-4o-mini-transcribe",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-transcribe-diarize",
+      "label": "GPT-4o Transcribe Diarize",
+      "catalog_model": "gpt-4o-transcribe-diarize",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-transcribe-diarize"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "context_tokens": 16000,
+      "max_output_tokens": 2000,
+      "supported_protocols": []
+    },
+    {
+      "id": "tts-1",
+      "label": "TTS-1",
+      "catalog_model": "tts-1",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/tts-1"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "tts-1-hd",
+      "label": "TTS-1 HD",
+      "catalog_model": "tts-1-hd",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/tts-1-hd"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "whisper-1",
+      "label": "Whisper",
+      "catalog_model": "whisper-1",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/whisper-1"
+      ],
+      "disabled_reason": "responses_protocol_not_supported",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-realtime-mini",
+      "label": "GPT-Realtime Mini",
+      "catalog_model": "gpt-realtime-mini",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-realtime-mini"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 32000,
+      "max_output_tokens": 4096,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-realtime-mini-2025-10-06",
+      "label": "GPT-Realtime Mini · gpt-realtime-mini-2025-10-06",
+      "catalog_model": "gpt-realtime-mini",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-realtime-mini"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 32000,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-realtime-mini",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-realtime-mini-2025-12-15",
+      "label": "GPT-Realtime Mini · gpt-realtime-mini-2025-12-15",
+      "catalog_model": "gpt-realtime-mini",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-realtime-mini"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 32000,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-realtime-mini",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-audio-mini",
+      "label": "GPT-Audio Mini",
+      "catalog_model": "gpt-audio-mini",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-audio-mini"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-audio-mini-2025-10-06",
+      "label": "GPT-Audio Mini · gpt-audio-mini-2025-10-06",
+      "catalog_model": "gpt-audio-mini",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-audio-mini"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-audio-mini",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-audio-mini-2025-12-15",
+      "label": "GPT-Audio Mini · gpt-audio-mini-2025-12-15",
+      "catalog_model": "gpt-audio-mini",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-audio-mini"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-audio-mini",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-audio-preview",
+      "label": "GPT-4o Audio",
+      "catalog_model": "gpt-4o-audio-preview",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-audio-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-audio-preview-2025-06-03",
+      "label": "GPT-4o Audio · gpt-4o-audio-preview-2025-06-03",
+      "catalog_model": "gpt-4o-audio-preview",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-audio-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-4o-audio-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-audio-preview-2024-12-17",
+      "label": "GPT-4o Audio · gpt-4o-audio-preview-2024-12-17",
+      "catalog_model": "gpt-4o-audio-preview",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-audio-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-4o-audio-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-audio-preview-2024-10-01",
+      "label": "GPT-4o Audio · gpt-4o-audio-preview-2024-10-01",
+      "catalog_model": "gpt-4o-audio-preview",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-audio-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-4o-audio-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-mini-audio-preview",
+      "label": "GPT-4o Mini Audio",
+      "catalog_model": "gpt-4o-mini-audio-preview",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini-audio-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-mini-audio-preview-2024-12-17",
+      "label": "GPT-4o Mini Audio · gpt-4o-mini-audio-preview-2024-12-17",
+      "catalog_model": "gpt-4o-mini-audio-preview",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini-audio-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-4o-mini-audio-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-realtime-preview",
+      "label": "GPT-4o Realtime",
+      "catalog_model": "gpt-4o-realtime-preview",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-realtime-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 32000,
+      "max_output_tokens": 4096,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-realtime-preview-2025-06-03",
+      "label": "GPT-4o Realtime · gpt-4o-realtime-preview-2025-06-03",
+      "catalog_model": "gpt-4o-realtime-preview",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-realtime-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 32000,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-4o-realtime-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-realtime-preview-2024-12-17",
+      "label": "GPT-4o Realtime · gpt-4o-realtime-preview-2024-12-17",
+      "catalog_model": "gpt-4o-realtime-preview",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-realtime-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 32000,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-4o-realtime-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-realtime-preview-2024-10-01",
+      "label": "GPT-4o Realtime · gpt-4o-realtime-preview-2024-10-01",
+      "catalog_model": "gpt-4o-realtime-preview",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-realtime-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 32000,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-4o-realtime-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-mini-realtime-preview",
+      "label": "GPT-4o Mini Realtime",
+      "catalog_model": "gpt-4o-mini-realtime-preview",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini-realtime-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 16000,
+      "max_output_tokens": 4096,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-mini-realtime-preview-2024-12-17",
+      "label": "GPT-4o Mini Realtime · gpt-4o-mini-realtime-preview-2024-12-17",
+      "catalog_model": "gpt-4o-mini-realtime-preview",
+      "group": "Audio et temps réel",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini-realtime-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 16000,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-4o-mini-realtime-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-mini-tts",
+      "label": "GPT-4o Mini TTS",
+      "catalog_model": "gpt-4o-mini-tts",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini-tts"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-mini-tts-2025-03-20",
+      "label": "GPT-4o Mini TTS · gpt-4o-mini-tts-2025-03-20",
+      "catalog_model": "gpt-4o-mini-tts",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini-tts"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "snapshot_of": "gpt-4o-mini-tts",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-mini-tts-2025-12-15",
+      "label": "GPT-4o Mini TTS · gpt-4o-mini-tts-2025-12-15",
+      "catalog_model": "gpt-4o-mini-tts",
+      "group": "Audio et temps réel",
+      "lifecycle": "deprecated",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini-tts"
+      ],
+      "disabled_reason": "conversation_text_output_required",
+      "snapshot_of": "gpt-4o-mini-tts",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-daybreak-red-latest",
+      "label": "Daybreak Red",
+      "catalog_model": "gpt-daybreak-red-latest",
+      "group": "Modèles spécialisés",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-daybreak-red-latest"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "restricted_access": true,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-daybreak-blue-latest",
+      "label": "Daybreak Blue",
+      "catalog_model": "gpt-daybreak-blue-latest",
+      "group": "Modèles spécialisés",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-daybreak-blue-latest"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 922000,
+      "restricted_access": true,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-5.4-nano",
+      "label": "GPT-5.4 nano",
+      "catalog_model": "gpt-5.4-nano",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.4-nano",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.4-nano-2026-03-17",
+      "label": "GPT-5.4 nano · gpt-5.4-nano-2026-03-17",
+      "catalog_model": "gpt-5.4-nano",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.4-nano",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "snapshot_of": "gpt-5.4-nano",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.3-codex",
+      "label": "GPT-5.3-Codex",
+      "catalog_model": "gpt-5.3-codex",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.3-codex",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-5.1",
+      "label": "GPT-5.1",
+      "catalog_model": "gpt-5.1",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.1",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.1-2025-11-13",
+      "label": "GPT-5.1 · gpt-5.1-2025-11-13",
+      "catalog_model": "gpt-5.1",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.1",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "snapshot_of": "gpt-5.1",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5",
+      "label": "GPT-5",
+      "catalog_model": "gpt-5",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "minimal",
+              "label": "Minimal"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5-2025-08-07",
+      "label": "GPT-5 · gpt-5-2025-08-07",
+      "catalog_model": "gpt-5",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "minimal",
+              "label": "Minimal"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "snapshot_of": "gpt-5",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5-mini",
+      "label": "GPT-5 Mini",
+      "catalog_model": "gpt-5-mini",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "minimal",
+              "label": "Minimal"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5-mini",
+        "https://developers.openai.com/api/docs/guides/reasoning",
+        "https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_new_params_and_tools"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5-mini-2025-08-07",
+      "label": "GPT-5 Mini · gpt-5-mini-2025-08-07",
+      "catalog_model": "gpt-5-mini",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "minimal",
+              "label": "Minimal"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5-mini",
+        "https://developers.openai.com/api/docs/guides/reasoning",
+        "https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_new_params_and_tools"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "snapshot_of": "gpt-5-mini",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5-nano",
+      "label": "GPT-5 nano",
+      "catalog_model": "gpt-5-nano",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "minimal",
+              "label": "Minimal"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5-nano",
+        "https://developers.openai.com/api/docs/guides/reasoning",
+        "https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_new_params_and_tools"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5-nano-2025-08-07",
+      "label": "GPT-5 nano · gpt-5-nano-2025-08-07",
+      "catalog_model": "gpt-5-nano",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "minimal",
+              "label": "Minimal"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5-nano",
+        "https://developers.openai.com/api/docs/guides/reasoning",
+        "https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_new_params_and_tools"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "snapshot_of": "gpt-5-nano",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5-pro",
+      "label": "GPT-5 Pro",
+      "catalog_model": "gpt-5-pro",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "high",
+          "options": [
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5-pro",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 272000,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "gpt-5-pro-2025-10-06",
+      "label": "GPT-5 Pro · gpt-5-pro-2025-10-06",
+      "catalog_model": "gpt-5-pro",
+      "group": "GPT-5",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "high",
+          "options": [
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5-pro",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 400000,
+      "max_output_tokens": 272000,
+      "snapshot_of": "gpt-5-pro",
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "o3-pro",
+      "label": "o3-pro",
+      "catalog_model": "o3-pro",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o3-pro"
+      ],
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "o3-pro-2025-06-10",
+      "label": "o3-pro · o3-pro-2025-06-10",
+      "catalog_model": "o3-pro",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o3-pro"
+      ],
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "snapshot_of": "o3-pro",
+      "supported_protocols": [
+        "responses"
+      ]
+    },
+    {
+      "id": "o3",
+      "label": "o3",
+      "catalog_model": "o3",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o3",
+        "https://developers.openai.com/api/docs/guides/reasoning",
+        "https://developers.openai.com/cookbook/examples/partners/model_selection_guide/model_selection_guide"
+      ],
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "o3-2025-04-16",
+      "label": "o3 · o3-2025-04-16",
+      "catalog_model": "o3",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o3",
+        "https://developers.openai.com/api/docs/guides/reasoning",
+        "https://developers.openai.com/cookbook/examples/partners/model_selection_guide/model_selection_guide"
+      ],
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "snapshot_of": "o3",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-4.1",
+      "label": "GPT-4.1",
+      "catalog_model": "gpt-4.1",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4.1"
+      ],
+      "context_tokens": 1047576,
+      "max_output_tokens": 32768,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-4.1-2025-04-14",
+      "label": "GPT-4.1 · gpt-4.1-2025-04-14",
+      "catalog_model": "gpt-4.1",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4.1"
+      ],
+      "context_tokens": 1047576,
+      "max_output_tokens": 32768,
+      "snapshot_of": "gpt-4.1",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-4.1-mini",
+      "label": "GPT-4.1 Mini",
+      "catalog_model": "gpt-4.1-mini",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4.1-mini"
+      ],
+      "context_tokens": 1047576,
+      "max_output_tokens": 32768,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-4.1-mini-2025-04-14",
+      "label": "GPT-4.1 Mini · gpt-4.1-mini-2025-04-14",
+      "catalog_model": "gpt-4.1-mini",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4.1-mini"
+      ],
+      "context_tokens": 1047576,
+      "max_output_tokens": 32768,
+      "snapshot_of": "gpt-4.1-mini",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-4o-mini",
+      "label": "GPT-4o Mini",
+      "catalog_model": "gpt-4o-mini",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini"
+      ],
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-4o-mini-2024-07-18",
+      "label": "GPT-4o Mini · gpt-4o-mini-2024-07-18",
+      "catalog_model": "gpt-4o-mini",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini"
+      ],
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-4o-mini",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-5.3-chat-latest",
+      "label": "GPT-5.3 Chat",
+      "catalog_model": "gpt-5.3-chat-latest",
+      "group": "GPT-5",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.3-chat-latest"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-5.2-chat-latest",
+      "label": "GPT-5.2 Chat",
+      "catalog_model": "gpt-5.2-chat-latest",
+      "group": "GPT-5",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.2-chat-latest"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-5.2-codex",
+      "label": "GPT-5.2-Codex",
+      "catalog_model": "gpt-5.2-codex",
+      "group": "GPT-5",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.2-codex"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": []
+    },
+    {
+      "id": "o3-deep-research",
+      "label": "o3-deep-research",
+      "catalog_model": "o3-deep-research",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o3-deep-research"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "supported_protocols": []
+    },
+    {
+      "id": "o3-deep-research-2025-06-26",
+      "label": "o3-deep-research · o3-deep-research-2025-06-26",
+      "catalog_model": "o3-deep-research",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o3-deep-research"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "snapshot_of": "o3-deep-research",
+      "supported_protocols": []
+    },
+    {
+      "id": "o4-mini-deep-research",
+      "label": "o4-mini-deep-research",
+      "catalog_model": "o4-mini-deep-research",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o4-mini-deep-research"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "supported_protocols": []
+    },
+    {
+      "id": "o4-mini-deep-research-2025-06-26",
+      "label": "o4-mini-deep-research · o4-mini-deep-research-2025-06-26",
+      "catalog_model": "o4-mini-deep-research",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o4-mini-deep-research"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "snapshot_of": "o4-mini-deep-research",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4.1-nano",
+      "label": "GPT-4.1 nano",
+      "catalog_model": "gpt-4.1-nano",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4.1-nano"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 1047576,
+      "max_output_tokens": 32768,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4.1-nano-2025-04-14",
+      "label": "GPT-4.1 nano · gpt-4.1-nano-2025-04-14",
+      "catalog_model": "gpt-4.1-nano",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4.1-nano"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 1047576,
+      "max_output_tokens": 32768,
+      "snapshot_of": "gpt-4.1-nano",
+      "supported_protocols": []
+    },
+    {
+      "id": "o4-mini",
+      "label": "o4-mini",
+      "catalog_model": "o4-mini",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o4-mini"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "supported_protocols": []
+    },
+    {
+      "id": "o4-mini-2025-04-16",
+      "label": "o4-mini · o4-mini-2025-04-16",
+      "catalog_model": "o4-mini",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o4-mini"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "snapshot_of": "o4-mini",
+      "supported_protocols": []
+    },
+    {
+      "id": "o1-pro",
+      "label": "o1-pro",
+      "catalog_model": "o1-pro",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o1-pro"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "supported_protocols": []
+    },
+    {
+      "id": "o1-pro-2025-03-19",
+      "label": "o1-pro · o1-pro-2025-03-19",
+      "catalog_model": "o1-pro",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o1-pro"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "snapshot_of": "o1-pro",
+      "supported_protocols": []
+    },
+    {
+      "id": "computer-use-preview",
+      "label": "computer-use-preview",
+      "catalog_model": "computer-use-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/computer-use-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 8192,
+      "max_output_tokens": 1024,
+      "supported_protocols": []
+    },
+    {
+      "id": "computer-use-preview-2025-03-11",
+      "label": "computer-use-preview · computer-use-preview-2025-03-11",
+      "catalog_model": "computer-use-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/computer-use-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 8192,
+      "max_output_tokens": 1024,
+      "snapshot_of": "computer-use-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-mini-search-preview",
+      "label": "GPT-4o Mini Search Preview",
+      "catalog_model": "gpt-4o-mini-search-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini-search-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-mini-search-preview-2025-03-11",
+      "label": "GPT-4o Mini Search Preview · gpt-4o-mini-search-preview-2025-03-11",
+      "catalog_model": "gpt-4o-mini-search-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-mini-search-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-4o-mini-search-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-search-preview",
+      "label": "GPT-4o Search Preview",
+      "catalog_model": "gpt-4o-search-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-search-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o-search-preview-2025-03-11",
+      "label": "GPT-4o Search Preview · gpt-4o-search-preview-2025-03-11",
+      "catalog_model": "gpt-4o-search-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o-search-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-4o-search-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4.5-preview",
+      "label": "GPT-4.5 Preview",
+      "catalog_model": "gpt-4.5-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4.5-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4.5-preview-2025-02-27",
+      "label": "GPT-4.5 Preview · gpt-4.5-preview-2025-02-27",
+      "catalog_model": "gpt-4.5-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4.5-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-4.5-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "o3-mini",
+      "label": "o3-mini",
+      "catalog_model": "o3-mini",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o3-mini"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "supported_protocols": []
+    },
+    {
+      "id": "o3-mini-2025-01-31",
+      "label": "o3-mini · o3-mini-2025-01-31",
+      "catalog_model": "o3-mini",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o3-mini"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "snapshot_of": "o3-mini",
+      "supported_protocols": []
+    },
+    {
+      "id": "o1",
+      "label": "o1",
+      "catalog_model": "o1",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o1"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "supported_protocols": []
+    },
+    {
+      "id": "o1-2024-12-17",
+      "label": "o1 · o1-2024-12-17",
+      "catalog_model": "o1",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o1"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "snapshot_of": "o1",
+      "supported_protocols": []
+    },
+    {
+      "id": "o1-mini",
+      "label": "o1-mini",
+      "catalog_model": "o1-mini",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o1-mini"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 65536,
+      "supported_protocols": []
+    },
+    {
+      "id": "o1-mini-2024-09-12",
+      "label": "o1-mini · o1-mini-2024-09-12",
+      "catalog_model": "o1-mini",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o1-mini"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 65536,
+      "snapshot_of": "o1-mini",
+      "supported_protocols": []
+    },
+    {
+      "id": "o1-preview",
+      "label": "o1 Preview",
+      "catalog_model": "o1-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o1-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 32768,
+      "supported_protocols": []
+    },
+    {
+      "id": "o1-preview-2024-09-12",
+      "label": "o1 Preview · o1-preview-2024-09-12",
+      "catalog_model": "o1-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/o1-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 32768,
+      "snapshot_of": "o1-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4o",
+      "label": "GPT-4o",
+      "catalog_model": "gpt-4o",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o"
+      ],
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-4o-2024-11-20",
+      "label": "GPT-4o · gpt-4o-2024-11-20",
+      "catalog_model": "gpt-4o",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o"
+      ],
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-4o",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-4o-2024-08-06",
+      "label": "GPT-4o · gpt-4o-2024-08-06",
+      "catalog_model": "gpt-4o",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "deprecated",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o"
+      ],
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-4o",
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    },
+    {
+      "id": "gpt-4o-2024-05-13",
+      "label": "GPT-4o · gpt-4o-2024-05-13",
+      "catalog_model": "gpt-4o",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4o"
+      ],
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "snapshot_of": "gpt-4o",
+      "disabled_reason": "model_retired",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4-turbo",
+      "label": "GPT-4 Turbo",
+      "catalog_model": "gpt-4-turbo",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4-turbo"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 4096,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4-turbo-2024-04-09",
+      "label": "GPT-4 Turbo · gpt-4-turbo-2024-04-09",
+      "catalog_model": "gpt-4-turbo",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4-turbo"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-4-turbo",
+      "supported_protocols": []
+    },
+    {
+      "id": "babbage-002",
+      "label": "babbage-002",
+      "catalog_model": "babbage-002",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/babbage-002"
+      ],
+      "disabled_reason": "model_retired",
+      "max_output_tokens": 16384,
+      "supported_protocols": []
+    },
+    {
+      "id": "chatgpt-4o-latest",
+      "label": "ChatGPT-4o",
+      "catalog_model": "chatgpt-4o-latest",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/chatgpt-4o-latest"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-5.1-codex",
+      "label": "GPT-5.1-Codex",
+      "catalog_model": "gpt-5.1-codex",
+      "group": "GPT-5",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.1-codex"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-5.1-codex-max",
+      "label": "GPT-5.1-Codex-Max",
+      "catalog_model": "gpt-5.1-codex-max",
+      "group": "GPT-5",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.1-codex-max"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-5.1-codex-mini",
+      "label": "GPT-5.1-Codex Mini",
+      "catalog_model": "gpt-5.1-codex-mini",
+      "group": "GPT-5",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.1-codex-mini"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-5-codex",
+      "label": "GPT-5-Codex",
+      "catalog_model": "gpt-5-codex",
+      "group": "GPT-5",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5-codex"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 400000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": []
+    },
+    {
+      "id": "codex-mini-latest",
+      "label": "codex-mini-latest",
+      "catalog_model": "codex-mini-latest",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/codex-mini-latest"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 200000,
+      "max_output_tokens": 100000,
+      "supported_protocols": []
+    },
+    {
+      "id": "davinci-002",
+      "label": "davinci-002",
+      "catalog_model": "davinci-002",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/davinci-002"
+      ],
+      "disabled_reason": "model_retired",
+      "max_output_tokens": 16384,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-3.5-turbo",
+      "label": "GPT-3.5 Turbo",
+      "catalog_model": "gpt-3.5-turbo",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-3.5-turbo"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 16385,
+      "max_output_tokens": 4096,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-3.5-turbo-0125",
+      "label": "GPT-3.5 Turbo · gpt-3.5-turbo-0125",
+      "catalog_model": "gpt-3.5-turbo",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-3.5-turbo"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 16385,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-3.5-turbo",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-3.5-turbo-1106",
+      "label": "GPT-3.5 Turbo · gpt-3.5-turbo-1106",
+      "catalog_model": "gpt-3.5-turbo",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-3.5-turbo"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 16385,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-3.5-turbo",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-3.5-turbo-instruct",
+      "label": "GPT-3.5 Turbo · gpt-3.5-turbo-instruct",
+      "catalog_model": "gpt-3.5-turbo",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-3.5-turbo"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 16385,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-3.5-turbo",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4",
+      "label": "GPT-4",
+      "catalog_model": "gpt-4",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 8192,
+      "max_output_tokens": 8192,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4-0613",
+      "label": "GPT-4 · gpt-4-0613",
+      "catalog_model": "gpt-4",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 8192,
+      "max_output_tokens": 8192,
+      "snapshot_of": "gpt-4",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4-0314",
+      "label": "GPT-4 · gpt-4-0314",
+      "catalog_model": "gpt-4",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 8192,
+      "max_output_tokens": 8192,
+      "snapshot_of": "gpt-4",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4-turbo-preview",
+      "label": "GPT-4 Turbo Preview",
+      "catalog_model": "gpt-4-turbo-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4-turbo-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 4096,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4-0125-preview",
+      "label": "GPT-4 Turbo Preview · gpt-4-0125-preview",
+      "catalog_model": "gpt-4-turbo-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4-turbo-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-4-turbo-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-4-1106-vision-preview",
+      "label": "GPT-4 Turbo Preview · gpt-4-1106-vision-preview",
+      "catalog_model": "gpt-4-turbo-preview",
+      "group": "Autres modèles de conversation",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-4-turbo-preview"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 4096,
+      "snapshot_of": "gpt-4-turbo-preview",
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-5.1-chat-latest",
+      "label": "GPT-5.1 Chat",
+      "catalog_model": "gpt-5.1-chat-latest",
+      "group": "GPT-5",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.1-chat-latest"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-5-chat-latest",
+      "label": "GPT-5 Chat",
+      "catalog_model": "gpt-5-chat-latest",
+      "group": "GPT-5",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5-chat-latest"
+      ],
+      "disabled_reason": "model_retired",
+      "context_tokens": 128000,
+      "max_output_tokens": 16384,
+      "maximum_input_tokens": 272000,
+      "supported_protocols": []
+    },
+    {
+      "id": "text-moderation-latest",
+      "label": "text-moderation",
+      "catalog_model": "text-moderation-latest",
+      "group": "Modération",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/text-moderation-latest"
+      ],
+      "disabled_reason": "model_retired",
+      "max_output_tokens": 32768,
+      "supported_protocols": []
+    },
+    {
+      "id": "text-moderation-007",
+      "label": "text-moderation · text-moderation-007",
+      "catalog_model": "text-moderation-latest",
+      "group": "Modération",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/text-moderation-latest"
+      ],
+      "disabled_reason": "model_retired",
+      "max_output_tokens": 32768,
+      "snapshot_of": "text-moderation-latest",
+      "supported_protocols": []
+    },
+    {
+      "id": "text-moderation-stable",
+      "label": "text-moderation-stable",
+      "catalog_model": "text-moderation-stable",
+      "group": "Modération",
+      "lifecycle": "retired",
+      "harness_compatible": false,
+      "supports_streaming": false,
+      "protocol": "responses",
+      "options": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/text-moderation-stable"
+      ],
+      "disabled_reason": "model_retired",
+      "max_output_tokens": 32768,
+      "supported_protocols": []
+    },
+    {
+      "id": "gpt-5.6",
+      "label": "GPT-5.6 (alias Sol)",
+      "catalog_model": "gpt-5.6-sol",
+      "group": "GPT-5.6",
+      "lifecycle": "current",
+      "harness_compatible": true,
+      "supports_streaming": true,
+      "protocol": "responses",
+      "options": [
+        {
+          "id": "reasoning_effort",
+          "label": "Effort de raisonnement",
+          "type": "select",
+          "role": "reasoning",
+          "default": "medium",
+          "options": [
+            {
+              "value": "none",
+              "label": "Sans raisonnement"
+            },
+            {
+              "value": "low",
+              "label": "Faible"
+            },
+            {
+              "value": "medium",
+              "label": "Moyen"
+            },
+            {
+              "value": "high",
+              "label": "Élevé"
+            },
+            {
+              "value": "xhigh",
+              "label": "Très élevé"
+            },
+            {
+              "value": "max",
+              "label": "Maximum"
+            }
+          ]
+        },
+        {
+          "id": "reasoning_mode",
+          "label": "Mode de raisonnement",
+          "type": "select",
+          "role": "reasoning_mode",
+          "default": "standard",
+          "options": [
+            {
+              "value": "standard",
+              "label": "Standard"
+            },
+            {
+              "value": "pro",
+              "label": "Pro"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+        "https://developers.openai.com/api/docs/guides/reasoning"
+      ],
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "maximum_input_tokens": 922000,
+      "supported_protocols": [
+        "responses",
+        "chat_completions"
+      ]
+    }
+  ]
+}

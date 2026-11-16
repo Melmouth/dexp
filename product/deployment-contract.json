@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "topology": "dedicated_backend_per_enterprise",
+  "execution_roles": [
+    "combined",
+    "api",
+    "worker"
+  ],
+  "required": {
+    "postgresql": "existing_operator_managed_product_database",
+    "state_application_identity": "non_owner_non_superuser_non_bypassrls",
+    "state_migration_identity": "separate_operator_secret_reference",
+    "enterprise_identity": "configured_oidc_issuer_audience_jwks",
+    "ingress": "https_explicit_origins_no_public_internal_routes",
+    "objects": "private_filesystem_or_s3",
+    "conversation_files": "shared_private_volume_between_eligible_workers",
+    "native_accounts": "private_host_affine_volumes_with_fenced_account_ownership",
+    "source_database_identity": "least-privilege read account scoped by database grants/RLS; distinct from product state application and migration identities",
+    "state_postgresql_connection": "direct PostgreSQL or session-persistent connection with per-process SQLAlchemy pools; external transaction pooling requires separate qualification"
+  },
+  "native_layout": {
+    "nonsecret_profile_assets": {
+      "required_on": [
+        "api",
+        "worker"
+      ],
+      "contents": [
+        "pinned_native_binary",
+        "reviewed_qualification_receipt",
+        "model_catalog_when_required",
+        "profile_manifests"
+      ],
+      "consistency": "identical_qualified_versions_and_hashes_in_immutable_read_only_images_or_mounts",
+      "api_checks": "read_only_asset_and_receipt_validation_without_starting_the_sdk",
+      "missing_api_assets": "native_selection_unavailable_without_any_fallback"
+    },
+    "native_sdk_credentials": {
+      "required_on": [
+        "designated_native_host_only"
+      ],
+      "not_required_on": [
+        "api"
+      ],
+      "storage": "private_host_affine_account_homes_never_copied_to_api_replicas",
+      "execution": "login_logout_and_inference_dispatched_to_the_recorded_native_host"
+    },
+    "api_only_provider_deployment": "no_native_assets_required_when_no_native_provider_is_configured"
+  },
+  "operator_steps": [
+    "install_verified_bundle",
+    "configure_identity_storage_sources_and_provider_connections",
+    "run_doctor_without_source_or_model_calls",
+    "run_explicit_migrate_state_with_operator_identity",
+    "preview_and_verify_historical_import_if_needed",
+    "bootstrap_catalog_only_with_explicit_source_access",
+    "start_api_and_worker_services",
+    "verify_readiness_and_functional_recipe",
+    "exercise_backup_and_restore"
+  ],
+  "automatic_model_fallback": false,
+  "automatic_source_startup": false,
+  "automatic_schema_migrations_on_startup": false,
+  "gateway": {
+    "driver": "litellm",
+    "execution": "separate_operator_managed_gateway",
+    "harness_mcp_replacement": false,
+    "provider_credentials": "gateway_or_direct_adapter_secret_store_only",
+    "release_policy": "explicit_pinned_qualified_version_no_floating_latest",
+    "underlying_model_provenance": "Gateway-reported alias only; an accepted alias does not confirm the underlying provider model."
+  },
+  "product_version": "0.9.0",
+  "commands": {
+    "configuration_check": "harness-product doctor --config /srv/data-harness/config/server.json",
+    "state_schema_migration": "harness-product migrate-state --config /srv/data-harness/config/server.json",
+    "state_import_preview": "harness-product import-state --config /srv/data-harness/config/server.json --source /srv/migration/product.sqlite3 --logical-database product.sqlite3 --identity-map /srv/migration/identity-map.json --quiescent --dry-run",
+    "state_import": "harness-product import-state --config /srv/data-harness/config/server.json --source /srv/migration/product.sqlite3 --logical-database product.sqlite3 --identity-map /srv/migration/identity-map.json --quiescent",
+    "backup": "harness-product backup --config /srv/data-harness/config/server.json --output /srv/backups/harness-new --quiescent",
+    "restore": "harness-product restore-state --config /srv/data-harness/config/restore-target.json --backup /srv/backups/harness-new",
+    "serve": "harness-product serve --config /srv/data-harness/config/server.json"
+  },
+  "secret_references": {
+    "HARNESS_STATE_DSN": "application identity only; non-owner, non-superuser, no BYPASSRLS",
+    "HARNESS_STATE_MIGRATION_DSN": "operator migration identity; never pass to a model or gateway",
+    "HARNESS_AUTH_STATE_KEY": "operator-generated Fernet key shared only between trusted product replicas; excluded from backups",
+    "provider_api_key_env": "explicit per-connection reference on the executing workers, gateway credential where applicable"
+  },
+  "scope_guarantees": {
+    "database_rls": "namespace plus product actor/workspace/conversation row policies; source database rights remain separately enforced",
+    "source_scope": "frozen per conversation and checked before and after source calls",
+    "partial_metadata_scope": "global catalogue, knowledge and lineage calls are refused where filtering cannot be proved; use an isolated workspace and authority for a narrower catalogue",
+    "sql_scope": "database grants are the source read boundary; schema names and connector aliases are discovery configuration, not SQL access control",
+    "api_recovery": "only checkpoint boundaries declared safe; uncertain inference is interrupted, not billed again implicitly",
+    "native_recovery": "lost execution owner interrupts and quarantines the host-affine account until explicit cleanup",
+    "native_collaboration": "own connection required; visible exchanges replayed in a fresh native thread without borrowing SDK state",
+    "restore": "absent relational schemas and private destinations only; native and ephemeral login state invalidated",
+    "historical_run_privacy": "Imported historical evidence without a trustworthy conversation/run affiliation remains available only to the operator audit; knowing a run identifier never grants model access. No affiliation is inferred from model text.",
+    "search_scores": "PostgreSQL native full-text ranking and SQLite FTS5 BM25 retain engine-specific numeric scores; result matching and source boundaries are qualified independently.",
+    "inflight_mutations": "A mutation already attempted when ownership or connectivity is lost has an uncertain receipt and is never silently repeated; reconciliation is distinct from successful task completion."
+  },
+  "qualification_limits": [
+    "no customer VM or identity provider supplied",
+    "no paid API inference implicitly performed",
+    "real S3 service and customer PostgreSQL network require target-specific acceptance",
+    "Windows desktop packaging does not imply a signed publisher release"
+  ],
+  "container_deployment": {
+    "context_preparation": "product/deployment/prepare_context.py --bundle BUNDLE --public-key PUBLISHER_PUB --base-image BASE@sha256:DIGEST --output NEW_CONTEXT",
+    "runtime_manifest": "product/deployment/prepare_context.py --runtime-image REGISTRY/IMAGE@sha256:DIGEST --output NEW_COMPOSE",
+    "image_admission": "publisher signature required; explicit qualification flag only for engineering artifacts",
+    "runtime": "non-root immutable image, read-only root filesystem, explicit writable private volumes",
+    "services": [
+      "api",
+      "worker"
+    ],
+    "manual_profile": [
+      "operator"
+    ],
+    "external_services": [
+      "product_postgresql",
+      "identity_provider",
+      "source_systems",
+      "model_gateway"
+    ],
+    "migration": "manual operator command migrate-state; never a startup dependency",
+    "credential_layout": "separate API/worker/operator environment files; upstream model credential on gateway only; native homes on designated worker only",
+    "health": {
+      "live": "GET /health/live; no source, IdP or model call",
+      "ready": "GET /health/ready; product storage SELECT 1 and current dispatcher health; no source/model calls"
+    },
+    "acceptance": "tools/qualify_product_installation.py --with-disposable-postgres and tools/qualify_product_container.py; target VM/IdP/network validation remains distinct"
+  }
+}

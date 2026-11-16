@@ -1,0 +1,19 @@
+# À adapter dans le harness.toml de l'espace ; aucune collecte au démarrage.
+# Déclarer les sources SQL correspondantes séparément pour les mesures.
+[sources.transformations]
+driver = "nifi"
+location = "https://etl.example.invalid/nifi-api"
+root_group = "root"
+token_env = "ETL_READER_TOKEN"
+include_sql = false
+sql_dialect = "postgres"
+mappings = [
+  { database = "warehouse", schema = "raw", source = "landing" },
+  { database = "warehouse", schema = "mart", source = "warehouse" },
+]
+
+# Alternative : remplacer location par un chemin d'export, retirer token_env.
+# Pour un service non résolu, utiliser son identité native exacte :
+# controller_service_mappings = { "service-id" = "warehouse" }
+# TLS privé : ca_file = "certificates/client-ca.pem"
+# Serveur produit : déclarer une source_namespaces stable pour transformations.

@@ -1,0 +1,27 @@
+[Unit]
+Description=Data Explorer enterprise backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=data-harness
+Group=data-harness
+WorkingDirectory=/srv/data-harness/workspace
+EnvironmentFile=/srv/data-harness/config/service.env
+ExecStart=/srv/data-harness/install/runtime/bin/harness-product serve --config /srv/data-harness/config/server.json
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/data-harness/state /srv/data-harness/workspace /srv/data-harness/private
+# service.env contains runtime references only. Keep migration credentials in a
+# separate operator file; the model gateway owns its upstream provider key.
+# Le profil OS effectif des moteurs doit être recetté avec leur sandbox native.
+# Aucun secret source ne doit être dans l'environnement des workers modèle.
+
+[Install]
+WantedBy=multi-user.target

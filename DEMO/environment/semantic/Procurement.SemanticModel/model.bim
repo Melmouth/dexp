@@ -1,0 +1,776 @@
+{
+  "name": "Procurement",
+  "id": "Procurement",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "fr-FR",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "fr-FR",
+    "tables": [
+      {
+        "name": "Invoice Items",
+        "description": "Une ligne par article de facture ou avoir ; montants EUR non consolidés restent absents.",
+        "columns": [
+          {
+            "name": "invoice_item_id",
+            "dataType": "string",
+            "sourceColumn": "invoice_item_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "invoice_id",
+            "dataType": "string",
+            "sourceColumn": "invoice_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "supplier_sk",
+            "dataType": "string",
+            "sourceColumn": "supplier_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "organisation_sk",
+            "dataType": "string",
+            "sourceColumn": "organisation_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "posting_date",
+            "dataType": "dateTime",
+            "sourceColumn": "posting_date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "net_amount_eur",
+            "dataType": "decimal",
+            "sourceColumn": "net_amount_eur",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "gross_amount_eur",
+            "dataType": "decimal",
+            "sourceColumn": "gross_amount_eur",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "consolidated",
+            "dataType": "boolean",
+            "sourceColumn": "consolidated",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Invoice Items",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"gold\", \"gold\"),",
+                "    Navigation = Source{[Schema=\"pbi_schema\",Item=\"f_invoice_item\"]}[Data]",
+                "in",
+                "    Navigation"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Invoiced Net EUR",
+            "expression": "IF(COUNTROWS(FILTER('Invoice Items', ISBLANK('Invoice Items'[net_amount_eur]))) > 0, BLANK(), SUM('Invoice Items'[net_amount_eur]))",
+            "description": "Dépense nette HT EUR, avoirs inclus. Absente si une ligne du contexte manque de conversion.",
+            "formatString": "#,0.00;(#,0.00);#,0.00"
+          },
+          {
+            "name": "Invoice Item Count",
+            "expression": "COUNTROWS('Invoice Items')",
+            "description": "Nombre de lignes de facture dans le contexte de filtre.",
+            "formatString": "#,0.00;(#,0.00);#,0.00"
+          },
+          {
+            "name": "Unconverted Invoice Items",
+            "expression": "COUNTROWS(FILTER('Invoice Items', ISBLANK('Invoice Items'[net_amount_eur])))",
+            "description": "Nombre de lignes sans montant EUR ; aucune substitution par zéro.",
+            "formatString": "#,0.00;(#,0.00);#,0.00"
+          },
+          {
+            "name": "Average Net per Invoice Item EUR",
+            "expression": "DIVIDE([Invoiced Net EUR], [Invoice Item Count])",
+            "description": "Dépense moyenne par article ; dépend des deux mesures explicites.",
+            "formatString": "#,0.00;(#,0.00);#,0.00"
+          },
+          {
+            "name": "EUR Consolidation Rate",
+            "expression": "DIVIDE([Invoice Item Count] - [Unconverted Invoice Items], [Invoice Item Count])",
+            "description": "Part des lignes convertibles EUR ; cible 100%.",
+            "formatString": "#,0.00;(#,0.00);#,0.00",
+            "kpi": {
+              "targetExpression": "1",
+              "statusExpression": "IF([EUR Consolidation Rate] = 1, 1, -1)",
+              "statusGraphic": "Traffic Light - Single"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Spend Allocations",
+        "description": "Dépenses ventilées selon le grain allocation, distinct des lignes de facture.",
+        "columns": [
+          {
+            "name": "spend_allocation_id",
+            "dataType": "string",
+            "sourceColumn": "spend_allocation_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "invoice_item_id",
+            "dataType": "string",
+            "sourceColumn": "invoice_item_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "supplier_sk",
+            "dataType": "string",
+            "sourceColumn": "supplier_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "organisation_sk",
+            "dataType": "string",
+            "sourceColumn": "organisation_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "net_amount_eur",
+            "dataType": "decimal",
+            "sourceColumn": "net_amount_eur",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "consolidated",
+            "dataType": "boolean",
+            "sourceColumn": "consolidated",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Spend Allocations",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"gold\", \"gold\"),",
+                "    Navigation = Source{[Schema=\"pbi_schema\",Item=\"f_spend_allocation\"]}[Data]",
+                "in",
+                "    Navigation"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Allocated Spend EUR",
+            "expression": "IF(COUNTROWS(FILTER('Spend Allocations', ISBLANK('Spend Allocations'[net_amount_eur]))) > 0, BLANK(), SUM('Spend Allocations'[net_amount_eur]))",
+            "description": "Dépense nette HT au grain allocation. Ne pas additionner avec Invoiced Net EUR.",
+            "formatString": "#,0.00;(#,0.00);#,0.00"
+          }
+        ]
+      },
+      {
+        "name": "Purchase Order Items",
+        "description": "Une ligne par article de commande.",
+        "columns": [
+          {
+            "name": "purchase_order_item_id",
+            "dataType": "string",
+            "sourceColumn": "purchase_order_item_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_order_id",
+            "dataType": "string",
+            "sourceColumn": "purchase_order_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "supplier_sk",
+            "dataType": "string",
+            "sourceColumn": "supplier_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "organisation_sk",
+            "dataType": "string",
+            "sourceColumn": "organisation_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "net_amount_eur",
+            "dataType": "decimal",
+            "sourceColumn": "net_amount_eur",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Purchase Order Items",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"gold\", \"gold\"),",
+                "    Navigation = Source{[Schema=\"pbi_schema\",Item=\"f_purchase_order_item\"]}[Data]",
+                "in",
+                "    Navigation"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Goods Receipt Items",
+        "description": "Une ligne par article de réception.",
+        "columns": [
+          {
+            "name": "goods_receipt_item_id",
+            "dataType": "string",
+            "sourceColumn": "goods_receipt_item_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_order_item_id",
+            "dataType": "string",
+            "sourceColumn": "purchase_order_item_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "supplier_sk",
+            "dataType": "string",
+            "sourceColumn": "supplier_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "accepted_quantity",
+            "dataType": "decimal",
+            "sourceColumn": "accepted_quantity",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Goods Receipt Items",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"gold\", \"gold\"),",
+                "    Navigation = Source{[Schema=\"pbi_schema\",Item=\"f_goods_receipt_item\"]}[Data]",
+                "in",
+                "    Navigation"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Payment Allocations",
+        "description": "Une ligne par allocation de règlement à une facture.",
+        "columns": [
+          {
+            "name": "payment_allocation_id",
+            "dataType": "string",
+            "sourceColumn": "payment_allocation_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "invoice_id",
+            "dataType": "string",
+            "sourceColumn": "invoice_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "invoice_amount",
+            "dataType": "decimal",
+            "sourceColumn": "invoice_amount",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Payment Allocations",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"gold\", \"gold\"),",
+                "    Navigation = Source{[Schema=\"pbi_schema\",Item=\"f_payment_allocation\"]}[Data]",
+                "in",
+                "    Navigation"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Open Orders",
+        "description": "Photographie mensuelle article de commande × clôture. Ne pas sommer plusieurs clôtures.",
+        "columns": [
+          {
+            "name": "open_purchase_order_daily_id",
+            "dataType": "string",
+            "sourceColumn": "open_purchase_order_daily_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_order_item_id",
+            "dataType": "string",
+            "sourceColumn": "purchase_order_item_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "supplier_sk",
+            "dataType": "string",
+            "sourceColumn": "supplier_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "organisation_sk",
+            "dataType": "string",
+            "sourceColumn": "organisation_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "snapshot_date",
+            "dataType": "dateTime",
+            "sourceColumn": "snapshot_date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "snapshot_grain",
+            "dataType": "string",
+            "sourceColumn": "snapshot_grain",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "remaining_net_amount_eur",
+            "dataType": "decimal",
+            "sourceColumn": "remaining_net_amount_eur",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "consolidated",
+            "dataType": "boolean",
+            "sourceColumn": "consolidated",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Open Orders",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"gold\", \"gold\"),",
+                "    Navigation = Source{[Schema=\"pbi_schema\",Item=\"f_open_purchase_order_daily\"]}[Data]",
+                "in",
+                "    Navigation"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Open Commitments EUR",
+            "expression": "VAR ClosingDate = MAX('Open Orders'[snapshot_date])\nRETURN CALCULATE(IF(COUNTROWS(FILTER('Open Orders', ISBLANK('Open Orders'[remaining_net_amount_eur]))) > 0, BLANK(), SUM('Open Orders'[remaining_net_amount_eur])), 'Open Orders'[snapshot_date] = ClosingDate)",
+            "description": "Reste à recevoir net EUR à la dernière clôture sélectionnée ; somme de clôtures interdite.",
+            "formatString": "#,0.00;(#,0.00);#,0.00"
+          }
+        ]
+      },
+      {
+        "name": "Invoice Balances",
+        "description": "Photographie mensuelle facture × clôture. Encours TTC à une clôture donnée.",
+        "columns": [
+          {
+            "name": "invoice_balance_daily_id",
+            "dataType": "string",
+            "sourceColumn": "invoice_balance_daily_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "invoice_id",
+            "dataType": "string",
+            "sourceColumn": "invoice_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "supplier_sk",
+            "dataType": "string",
+            "sourceColumn": "supplier_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "organisation_sk",
+            "dataType": "string",
+            "sourceColumn": "organisation_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "snapshot_date",
+            "dataType": "dateTime",
+            "sourceColumn": "snapshot_date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "snapshot_grain",
+            "dataType": "string",
+            "sourceColumn": "snapshot_grain",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "balance_amount_eur",
+            "dataType": "decimal",
+            "sourceColumn": "balance_amount_eur",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "consolidated",
+            "dataType": "boolean",
+            "sourceColumn": "consolidated",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "aging_bucket",
+            "dataType": "string",
+            "sourceColumn": "aging_bucket",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Invoice Balances",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"gold\", \"gold\"),",
+                "    Navigation = Source{[Schema=\"pbi_schema\",Item=\"f_invoice_balance_daily\"]}[Data]",
+                "in",
+                "    Navigation"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Outstanding Balance EUR",
+            "expression": "VAR ClosingDate = MAX('Invoice Balances'[snapshot_date])\nRETURN CALCULATE(IF(COUNTROWS(FILTER('Invoice Balances', ISBLANK('Invoice Balances'[balance_amount_eur]))) > 0, BLANK(), SUM('Invoice Balances'[balance_amount_eur])), 'Invoice Balances'[snapshot_date] = ClosingDate)",
+            "description": "Encours TTC EUR à la dernière clôture sélectionnée, solde des crédits conservé.",
+            "formatString": "#,0.00;(#,0.00);#,0.00"
+          }
+        ]
+      },
+      {
+        "name": "Contract Coverage",
+        "description": "Couverture contractuelle au grain allocation, pas au grain facture.",
+        "columns": [
+          {
+            "name": "coverage_allocation_id",
+            "dataType": "string",
+            "sourceColumn": "coverage_allocation_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "invoice_item_id",
+            "dataType": "string",
+            "sourceColumn": "invoice_item_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "coverage_status",
+            "dataType": "string",
+            "sourceColumn": "coverage_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "net_amount_eur",
+            "dataType": "decimal",
+            "sourceColumn": "net_amount_eur",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Contract Coverage",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"gold\", \"gold\"),",
+                "    Navigation = Source{[Schema=\"pbi_schema\",Item=\"f_contract_coverage_allocation\"]}[Data]",
+                "in",
+                "    Navigation"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Suppliers",
+        "description": "Versions SCD2 des fournisseurs ; relation sur la clé de version.",
+        "columns": [
+          {
+            "name": "supplier_sk",
+            "dataType": "string",
+            "sourceColumn": "supplier_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "supplier_id",
+            "dataType": "string",
+            "sourceColumn": "supplier_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "name",
+            "dataType": "string",
+            "sourceColumn": "name",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_deleted",
+            "dataType": "boolean",
+            "sourceColumn": "is_deleted",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Suppliers",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"gold\", \"gold\"),",
+                "    Navigation = Source{[Schema=\"pbi_schema\",Item=\"d_supplier\"]}[Data]",
+                "in",
+                "    Navigation"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Organisations",
+        "description": "Versions SCD2 des organisations.",
+        "columns": [
+          {
+            "name": "organisation_sk",
+            "dataType": "string",
+            "sourceColumn": "organisation_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "organisation_id",
+            "dataType": "string",
+            "sourceColumn": "organisation_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "name",
+            "dataType": "string",
+            "sourceColumn": "name",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Organisations",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"gold\", \"gold\"),",
+                "    Navigation = Source{[Schema=\"pbi_schema\",Item=\"d_organisation\"]}[Data]",
+                "in",
+                "    Navigation"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Calendar",
+        "description": "Calendrier journalier ; snapshots publiés au grain mois.",
+        "columns": [
+          {
+            "name": "date_id",
+            "dataType": "dateTime",
+            "sourceColumn": "date_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "year",
+            "dataType": "int64",
+            "sourceColumn": "year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month",
+            "dataType": "int64",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month_label",
+            "dataType": "string",
+            "sourceColumn": "month_label",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_month_end",
+            "dataType": "boolean",
+            "sourceColumn": "is_month_end",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Calendar",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"gold\", \"gold\"),",
+                "    Navigation = Source{[Schema=\"pbi_schema\",Item=\"d_date\"]}[Data]",
+                "in",
+                "    Navigation"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Invoice Items to Suppliers",
+        "fromTable": "Invoice Items",
+        "fromColumn": "supplier_sk",
+        "fromCardinality": "many",
+        "toTable": "Suppliers",
+        "toColumn": "supplier_sk",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Spend Allocations to Suppliers",
+        "fromTable": "Spend Allocations",
+        "fromColumn": "supplier_sk",
+        "fromCardinality": "many",
+        "toTable": "Suppliers",
+        "toColumn": "supplier_sk",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Purchase Order Items to Suppliers",
+        "fromTable": "Purchase Order Items",
+        "fromColumn": "supplier_sk",
+        "fromCardinality": "many",
+        "toTable": "Suppliers",
+        "toColumn": "supplier_sk",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Goods Receipt Items to Suppliers",
+        "fromTable": "Goods Receipt Items",
+        "fromColumn": "supplier_sk",
+        "fromCardinality": "many",
+        "toTable": "Suppliers",
+        "toColumn": "supplier_sk",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Open Orders to Suppliers",
+        "fromTable": "Open Orders",
+        "fromColumn": "supplier_sk",
+        "fromCardinality": "many",
+        "toTable": "Suppliers",
+        "toColumn": "supplier_sk",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Invoice Balances to Suppliers",
+        "fromTable": "Invoice Balances",
+        "fromColumn": "supplier_sk",
+        "fromCardinality": "many",
+        "toTable": "Suppliers",
+        "toColumn": "supplier_sk",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Invoice Items to Calendar",
+        "fromTable": "Invoice Items",
+        "fromColumn": "posting_date",
+        "fromCardinality": "many",
+        "toTable": "Calendar",
+        "toColumn": "date_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Open Orders to Calendar",
+        "fromTable": "Open Orders",
+        "fromColumn": "snapshot_date",
+        "fromCardinality": "many",
+        "toTable": "Calendar",
+        "toColumn": "date_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Invoice Balances to Calendar",
+        "fromTable": "Invoice Balances",
+        "fromColumn": "snapshot_date",
+        "fromCardinality": "many",
+        "toTable": "Calendar",
+        "toColumn": "date_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"Invoice Items\", \"Spend Allocations\", \"Purchase Order Items\", \"Goods Receipt Items\", \"Payment Allocations\", \"Open Orders\", \"Invoice Balances\", \"Contract Coverage\", \"Suppliers\", \"Organisations\", \"Calendar\"]"
+      }
+    ]
+  }
+}

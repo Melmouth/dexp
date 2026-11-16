@@ -1,0 +1,6 @@
+# Admin-enforced boundary for the dedicated business execution host.
+# Install root-owned/read-only at /etc/codex/requirements.toml inside its image.
+# Do not install on a developer host shared with an engineering profile.
+allowed_sandbox_modes = ["read-only"]
+allowed_approval_policies = [{ granular = { sandbox_approval = false, rules = false, mcp_elicitations = true, request_permissions = false, skill_approval = false } }]
+allowed_approvals_reviewers = ["user"]

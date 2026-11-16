@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "engine": "litellm",
+  "version": "1.108.3",
+  "wheel_sha256": "4ac55c4a80be5b131659b1f42487de96fed69c6717745953c74fede1d6a5113c",
+  "requirements_sha256": "7c69c8afb1ce0713d065dd4367d37ff3ec2c629c64d31dc09ca970b52f0e74fb",
+  "qualified_platform": {
+    "python": "3.11.15",
+    "os": "Linux",
+    "architecture": "x86_64"
+  },
+  "gateway_is_optional": true,
+  "gateway_is_product_core_dependency": false,
+  "credentials_in_product_distribution": false,
+  "upstream_packages_bundled": false,
+  "licensing": {
+    "core": "MIT",
+    "optional_enterprise_distribution": "Vendor proprietary terms; enterprise features are not enabled by this helper",
+    "sources": [
+      "https://docs.litellm.ai/docs/enterprise",
+      "https://docs.litellm.ai/docs/enterprise/activate"
+    ]
+  }
+}

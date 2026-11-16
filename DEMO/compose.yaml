@@ -1,0 +1,81 @@
+# Instance names, paths and credentials are generated into a private install directory.
+services:
+  bronze-db:
+    image: ${DX_POSTGRES_IMAGE:?installer image reference required}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bronze
+      POSTGRES_USER: dx_owner
+      POSTGRES_PASSWORD: ${DX_BRONZE_PASSWORD:?private generated credential required}
+    ports: ["127.0.0.1:${DX_BRONZE_PORT:?installer port required}:5432"]
+    volumes: ["bronze-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dx_owner -d bronze"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  silver-db:
+    image: ${DX_POSTGRES_IMAGE:?installer image reference required}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: silver
+      POSTGRES_USER: dx_owner
+      POSTGRES_PASSWORD: ${DX_SILVER_PASSWORD:?private generated credential required}
+    ports: ["127.0.0.1:${DX_SILVER_PORT:?installer port required}:5432"]
+    volumes: ["silver-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dx_owner -d silver"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  gold-db:
+    image: ${DX_POSTGRES_IMAGE:?installer image reference required}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gold
+      POSTGRES_USER: dx_owner
+      POSTGRES_PASSWORD: ${DX_GOLD_PASSWORD:?private generated credential required}
+    ports: ["127.0.0.1:${DX_GOLD_PORT:?installer port required}:5432"]
+    volumes: ["gold-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dx_owner -d gold"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  etl:
+    image: ${DX_ETL_IMAGE:?installer image reference required}
+    build:
+      context: ${DX_ENVIRONMENT_DIR:?private environment source directory required}
+    user: "${DX_UID:?installer uid required}:${DX_GID:?installer gid required}"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:rw,nosuid,size=128m,mode=1777"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      USER: dx_operator
+      LOGNAME: dx_operator
+      HOME: /state/etl
+      DEMO_API_URL: http://etl:8787
+      DEMO_BRONZE_DSN: ${DX_BRONZE_OWNER_DSN:?private credential reference required}
+      DEMO_SILVER_DSN: ${DX_SILVER_OWNER_DSN:?private credential reference required}
+      DEMO_GOLD_DSN: ${DX_GOLD_OWNER_DSN:?private credential reference required}
+      DEMO_BRONZE_READER_DSN: ${DX_BRONZE_INTERNAL_READER_DSN:?private credential reference required}
+      DEMO_SILVER_READER_DSN: ${DX_SILVER_INTERNAL_READER_DSN:?private credential reference required}
+      DEMO_GOLD_READER_DSN: ${DX_GOLD_INTERNAL_READER_DSN:?private credential reference required}
+      DEMO_SOURCE_TOKEN: ${DX_SOURCE_TOKEN:?private generated token required}
+      DEMO_OPERATOR_TOKEN: ${DX_OPERATOR_TOKEN:?private generated token required}
+      DEMO_BRONZE_READER_PASSWORD: ${DX_BRONZE_READER_PASSWORD:?private generated credential required}
+      DEMO_SILVER_READER_PASSWORD: ${DX_SILVER_READER_PASSWORD:?private generated credential required}
+      DEMO_GOLD_READER_PASSWORD: ${DX_GOLD_READER_PASSWORD:?private generated credential required}
+    command: ["serve"]
+    ports: ["127.0.0.1:${DX_ETL_PORT:?installer port required}:8787"]
+    volumes:
+      - ${DX_PIPELINE_STATE_DIR:?private ETL state directory required}:/state/etl
+      - ${DX_EXPORTS_DIR:?private export staging directory required}:/exports
+volumes:
+  bronze-data:
+  silver-data:
+  gold-data:

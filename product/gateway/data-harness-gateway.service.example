@@ -1,0 +1,21 @@
+[Unit]
+Description=Data Explorer optional LiteLLM gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/data-harness/gateway
+ExecStart=/srv/data-harness/install/runtime/bin/harness-product serve-gateway --config /srv/data-harness/config/gateway.json
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+# Gateway is a separate service. It owns the provider key; the product backend
+# receives only the distinct gateway credential. Adapt read/write paths to IT.
+ReadWritePaths=/srv/data-harness/gateway
+
+[Install]
+WantedBy=multi-user.target

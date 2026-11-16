@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "upstream_commit": "322f6544dfad0a3c8a0c8cbecf2c7f7874b14268",
+  "patches": [
+    {
+      "path": "apps/web/src/lib/utils.ts",
+      "upstream_sha256": "14b0a843378a1f8f166358828b0e1d8c1bb408b031b836144968815ef5d24305",
+      "product_sha256": "2418a849ee3bebeb39863d7151511b7a7d2c4b9f495c10e44ee5f36c2ec5c4f7",
+      "reason": "Retain upstream Tailwind merge and platform utilities; remove contracts, project IDs and runtime dependencies from the presentation graph.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__lib__utils.ts.diff",
+      "reviewed_by": "root; source review, independent backend audit, CSP/render/rename tests",
+      "review_date": "2026-11-06"
+    },
+    {
+      "path": "apps/web/src/hooks/useCopyToClipboard.ts",
+      "upstream_sha256": "bace6a3c5adefd5c680f8ae3e88cef7f33ec1240eb1c551b22205ef1be693e99",
+      "product_sha256": "1a42683d8b2e6df689f881b9135cc6677659217eb3d3ea7a9fc90a098ceb9e92",
+      "reason": "Extract upstream explicit clipboard fallback and hook; omit workspace-token MIME, Effect and runtime actions.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__hooks__useCopyToClipboard.ts.diff",
+      "reviewed_by": "root; source review, independent backend audit, CSP/render/rename tests",
+      "review_date": "2026-11-06"
+    },
+    {
+      "path": "packages/shared/src/markdownPipeline.ts",
+      "upstream_sha256": "57dbfd58ab5fa90880171625cd4782d403fad6380327bda00ac0900045f8016f",
+      "product_sha256": "7e6ae7dd66c7a738c3a8a3107a99f67375208b1ce16359a1f5319084ce86af3f",
+      "reason": "Keep upstream Markdown parsing/sanitization/list/table behavior while excluding actionable Codex artifacts and the T3 thread service.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts"
+      ],
+      "patch_file": "product-patches/packages__shared__src__markdownPipeline.ts.diff",
+      "reviewed_by": "root; source review, independent backend audit, CSP/render/rename tests",
+      "review_date": "2026-11-06"
+    },
+    {
+      "path": "apps/web/src/components/chat/MarkdownTable.tsx",
+      "upstream_sha256": "758c5fd29ccdaf58837cd7aea2ac3053b1a0cb9d76a87cbd6aefb2a6d4fec65f",
+      "product_sha256": "7e506514bdc45d7eb119bb75a7331106e26751b3aa79d81dafcac2c88263e2cf",
+      "reason": "Preserve upstream table copy/layout with French labels and clipboard-only presentation; remove the runtime failure notifier.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__chat__MarkdownTable.tsx.diff",
+      "reviewed_by": "root; source review, independent backend audit, CSP/render/rename tests",
+      "review_date": "2026-11-06"
+    },
+    {
+      "path": "apps/web/src/components/chat/MarkdownCodeBlock.tsx",
+      "upstream_sha256": "f0acd0d745a36124e06b5f2eda6e2decbd5d38db1edf854076ad6eff4822a827",
+      "product_sha256": "af2a4a73aee10e07df67278682c1ff943004941415f8305c676bc8292c6a3474",
+      "reason": "Extract the original code-block frame and copy controls; retain inert code/highlighting with no terminal or filesystem action.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__chat__MarkdownCodeBlock.tsx.diff",
+      "reviewed_by": "root; source review, independent backend audit, CSP/render/rename tests",
+      "review_date": "2026-11-06"
+    },
+    {
+      "path": "apps/web/src/components/ComposerPromptEditorTiptap.tsx",
+      "upstream_sha256": "89c4046cc6ce57645a18365e94d0663b018e60e9f91eebc43974143be53193f7",
+      "product_sha256": "239423611735024143dcd9d2aec2733c3da751dfcb466bef4a5ff85ac5100baf",
+      "reason": "Product UX pass: maintain T3 conversation and editor mechanisms, compact functional presentation, compatible model options, keyboard/clipboard lifecycle safeguards, and mc2i visual layer. Backend authority and original tool names retained. Add conversation-scoped document references and upload interaction through the existing prompt port.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__ComposerPromptEditorTiptap.tsx.diff",
+      "reviewed_by": "root; source review, targeted browser interaction and accessibility verification",
+      "review_date": "2026-11-11"
+    },
+    {
+      "path": "apps/web/src/components/chat/ProviderModelPicker.tsx",
+      "upstream_sha256": "3230e5f135370713715c664d2c9b4f9a4ccb19104b9e079dd004d309909b9024",
+      "product_sha256": "bc61a5fe01230297cf5c0e0ea7c0015c8e616347a9a9bec3f43ee213b0d7700f",
+      "reason": "Config-driven product model selector: searchable grouped declared models with functional eligibility reasons, independent server-defined reasoning mode and effort, conditional options, and explicit new-conversation transition for a different connection. Native selections and draft ownership retained.",
+      "tests": [
+        "apps/console/packages/harness-mode/model-catalog.test.ts",
+        "apps/console/packages/harness-mode/model-choice.test.ts",
+        "tests/e2e/collaboration-api.spec.ts",
+        "tests/e2e/renderer.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__chat__ProviderModelPicker.tsx.diff",
+      "reviewed_by": "selector_frontend; exact upstream hash and complete diff review, typed option projection tests and actual renderer interaction recipe",
+      "review_date": "2026-11-08"
+    },
+    {
+      "path": "apps/web/src/components/chat/ComposerModelEffort.tsx",
+      "upstream_sha256": "99d91d42f9860cc644543b58da6bbe15ac0da159602f1ca5d5664b67f5d1c55b",
+      "product_sha256": "e6c50ce47917cf9b1479f6e47e0f275b494d1e0ecdce4cd6dbc33e78df2e8800",
+      "reason": "Config-driven product model selector: searchable grouped declared models with functional eligibility reasons, independent server-defined reasoning mode and effort, conditional options, and explicit new-conversation transition for a different connection. Native selections and draft ownership retained.",
+      "tests": [
+        "apps/console/packages/harness-mode/model-catalog.test.ts",
+        "apps/console/packages/harness-mode/model-choice.test.ts",
+        "tests/e2e/collaboration-api.spec.ts",
+        "tests/e2e/renderer.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__chat__ComposerModelEffort.tsx.diff",
+      "reviewed_by": "selector_frontend; exact upstream hash and complete diff review, typed option projection tests and actual renderer interaction recipe",
+      "review_date": "2026-11-08"
+    },
+    {
+      "path": "apps/web/src/components/chat/ChatComposer.tsx",
+      "upstream_sha256": "835ce63dd78816ea4a70393ee67072e241063d238680b4ab51af396cb2ebaf00",
+      "product_sha256": "c149d984e11808318ae2eadf75aca92cb0a04ec2a1495981110f99c50414b6de",
+      "reason": "Config-driven product model selector: searchable grouped declared models with functional eligibility reasons, independent server-defined reasoning mode and effort, conditional options, and explicit new-conversation transition for a different connection. Native selections and draft ownership retained. Expose conversation documents and pending attachment selection at the point of composing. Add conversation-scoped document references and upload interaction through the existing prompt port.",
+      "tests": [
+        "apps/console/packages/harness-mode/model-catalog.test.ts",
+        "apps/console/packages/harness-mode/model-choice.test.ts",
+        "tests/e2e/collaboration-api.spec.ts",
+        "tests/e2e/renderer.spec.ts",
+        "tests/e2e/product-ux.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__chat__ChatComposer.tsx.diff",
+      "reviewed_by": "conversation_ui; exact upstream hash reconstruction, typed contract review and deterministic Chromium conversation fixture",
+      "review_date": "2026-11-11"
+    },
+    {
+      "path": "apps/web/src/components/chat/MessagesTimeline.tsx",
+      "upstream_sha256": "0bad5a6ab8c42eba1732d67cc5272a694ef25dca635048bbf03ef925e8451fad",
+      "product_sha256": "cf55cafc91dabc260d737caa0496a3dcaeffc6985a840097c2ce399119c39fd4",
+      "reason": "Retain chronological virtualized messages and tool groups, document links and source references. Display only the server-admitted final composition under a stable answer identity through streaming and publication; keep genuine commentary visible and mark interrupted fragments without claiming completion. Unreviewed provider candidates remain private.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts",
+        "tests/e2e/product-ux.spec.ts",
+        "apps/console/packages/harness-mode/timeline.test.ts",
+        "apps/console/packages/harness-mode/product-workflows.test.ts",
+        "apps/console/scripts/knowledge-ux.test.ts",
+        "apps/console/scripts/installed-runtime.test.ts",
+        "apps/console/packages/harness-mode/document-links.test.ts",
+        "tests/product/test_candidate_provider_protocol.py",
+        "apps/console/packages/harness-mode/candidate-streaming.test.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__chat__MessagesTimeline.tsx.diff",
+      "reviewed_by": "/root/stable_answer_ux; reconstructed frozen upstream, typed protocol tests, Chromium streaming and reload fixture",
+      "review_date": "2026-11-13"
+    },
+    {
+      "path": "apps/web/src/components/ChatView.tsx",
+      "upstream_sha256": "6b43a82047da6e92331fb7d3871c0f05f7fae677db444d6e3083e40aa6416219",
+      "product_sha256": "9dc8054066c95a9f44b5790ffe86dcacd80fab1a194d18a951e575a93e8377ca",
+      "reason": "Retain T3 conversation composition: virtualized MessagesTimeline plus full ChatComposer/editor/model/options subcomposition; all server concerns enter via explicit business presentation ports. Passes the conversation document presentation into the existing timeline and composer. Pass the authorized conversation document inventory to inline download resolution.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts",
+        "tests/e2e/product-ux.spec.ts",
+        "apps/console/packages/harness-mode/document-links.test.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__ChatView.tsx.diff",
+      "reviewed_by": "/root/download_links; exact reviewed upstream hash, conversation-scoped document resolution and browser download verification",
+      "review_date": "2026-11-11"
+    },
+    {
+      "path": "apps/web/src/components/CommandPalette.tsx",
+      "upstream_sha256": "626aa9359cd94ee9d5c313524c0c63e3d85cbc578182317a33c092904ebe2c20",
+      "product_sha256": "2a46cad16f285bb0d5e323bc866b19192dc173d8ba88f61f81d3a04e18341780",
+      "reason": "Extend the existing closed business command list with hub, knowledge, authorized administration and conversation documents; hide creation when current IAM execution or connection access is absent, retaining T3 command primitives and contextual usage commands. Apply the Data Explorer product name to the accessible command palette label; preserve all command contracts.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts",
+        "apps/console/packages/harness-mode/product-workflows.test.ts",
+        "apps/console/scripts/knowledge-ux.test.ts",
+        "apps/console/scripts/installed-runtime.test.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__CommandPalette.tsx.diff",
+      "reviewed_by": "documents_ux; exact upstream hash reconstruction, display-only product identity update, typecheck and renderer qualification",
+      "review_date": "2026-11-11"
+    },
+    {
+      "path": "apps/web/src/components/ui/tooltip.tsx",
+      "upstream_sha256": "62f488af5d4cd70746e0ff3508602607b9646ae057152b3dd413a0d442f3cf07",
+      "product_sha256": "5befe131439d8b532a1da56b319e426d1c066ba59a4e2308a1ae7e24611c80e1",
+      "reason": "Retain upstream accessible tooltip presentation; native titlebar inset is owned by the product host, with no T3 environment service import.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__ui__tooltip.tsx.diff",
+      "reviewed_by": "root; source review, independent backend audit, CSP/render/rename tests",
+      "review_date": "2026-11-06"
+    },
+    {
+      "path": "apps/web/src/components/chat/MarkdownCodeBlock.logic.ts",
+      "upstream_sha256": "39c20c050923665b81009f94b3af70c52d8f0977b107a57b44c8764ebc4ee6c6",
+      "product_sha256": "cb4a2e5dcb9dfd4b4c8fdc64665313014298e79274f17f0828c2383e6457eaec",
+      "reason": "Retain actual upstream code fence/language/meta/closed-fence helpers; remove IDE diff cache coupling and admit only a plain business fence title, never paths, credentials or raw metadata.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts",
+        "apps/console/packages/harness-mode/markdown-fences.test.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__chat__MarkdownCodeBlock.logic.ts.diff",
+      "reviewed_by": "root; source review, independent backend audit, CSP/render/rename tests",
+      "review_date": "2026-11-06"
+    },
+    {
+      "path": "apps/web/src/components/ChatMarkdown.tsx",
+      "upstream_sha256": "7da292ba1426c03e7e971fa6a01a689b548c7ada45147fefdf557ff65506d21c",
+      "product_sha256": "c94d8085dca189df91464809b86e4fe1010f50a77cda2af7e1cdfa86bb3d4e65",
+      "reason": "Compose sanitized Mermaid snapshots with the existing T3 image viewer through a presentation dialog, with responsive fit, focus return and safe SVG/PNG exports. Resolve authorized conversation document references as same-origin downloads, with task-bound versions and ordinary external-link behavior preserved.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts",
+        "apps/console/packages/harness-mode/document-links.test.ts",
+        "tests/e2e/product-ux.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__ChatMarkdown.tsx.diff",
+      "reviewed_by": "/root/download_links; exact reviewed upstream hash, path/identity/version unit cases, native callback and authenticated browser download verification",
+      "review_date": "2026-11-11"
+    },
+    {
+      "path": "apps/web/src/components/chat/ZoomableImage.tsx",
+      "upstream_sha256": "7cd0f350d73c6c61c73615c890a1ed9d32dd9e1d2627ab9f5c0110f8dd91070d",
+      "product_sha256": "b1d37c5bd5af7aa9b344577e98deec8948ca29e05ff229776229f484e6cae87a",
+      "reason": "Port the T3 scroll-based viewer to presentation container dimensions; remove developer attachment/window imports, retain pointer-anchored wheel zoom, add touch pinch, keyboard pan and explicit fit in the same scroll coordinate system.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__chat__ZoomableImage.tsx.diff",
+      "reviewed_by": "root; presentation-only source review, sanitized Blob lifecycle, keyboard/pointer/pinch controls and browser regression verification",
+      "review_date": "2026-11-09"
+    },
+    {
+      "path": "apps/web/src/components/chat/MermaidDiagram.tsx",
+      "upstream_sha256": "c0ca72e985f2cfb0f2020c9fe804f3f8154e12b7b8520c8f3bbae61a9e70c3d1",
+      "product_sha256": "079d2066cba0c446a84a998e50d570678dab4c7982b0ffd0d4d23351166318ca",
+      "reason": "Preserve the existing strict SVG sanitizer and Pele renderer; pass the sanitized snapshot Blob alongside its image URL for local PNG export without a fetch outside the backend CSP.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__chat__MermaidDiagram.tsx.diff",
+      "reviewed_by": "root; presentation-only source review, sanitized Blob lifecycle, keyboard/pointer/pinch controls and browser regression verification",
+      "review_date": "2026-11-09"
+    },
+    {
+      "path": "apps/web/src/components/chat/MarkdownMermaidCodeBlock.tsx",
+      "upstream_sha256": "3b4b43cbce33c49ad70b5e6d3324ddc218a5ba8caa3f3265fb291704da46b8e9",
+      "product_sha256": "cb6842c296f66b251424e802191338cf722555510f6faa049bfaa0941530d161",
+      "reason": "Forward the sanitized SVG Blob through the existing expansion presentation callback; preserve the T3 code/diagram toggle and renderer.",
+      "tests": [
+        "tests/e2e/renderer.spec.ts"
+      ],
+      "patch_file": "product-patches/apps__web__src__components__chat__MarkdownMermaidCodeBlock.tsx.diff",
+      "reviewed_by": "root; presentation-only source review, sanitized Blob lifecycle, keyboard/pointer/pinch controls and browser regression verification",
+      "review_date": "2026-11-09"
+    }
+  ]
+}

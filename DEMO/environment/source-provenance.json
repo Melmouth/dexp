@@ -1,0 +1,454 @@
+{
+  "adaptations": "Physical database separation, explicit ETL copies, private execution controls, fixed past business calendar and actual observation timestamps",
+  "files": [
+    {
+      "retained": "demo_environment/calendar.py",
+      "source": "db_sandbox_demo/time_calendar.py",
+      "source_sha256": "147e745458278f67557ecfc9cf73c6cd7431badc4f8093c87d5c33afe589c0ee"
+    },
+    {
+      "retained": "demo_environment/private/producer.py",
+      "source": "db_sandbox_demo/generators.py",
+      "source_sha256": "2fdb4e9c30c5c7ef62af5fe5d93fb07784e8adcd263a4d6aabcff57446002e23"
+    },
+    {
+      "retained": "demo_environment/exposure.sql",
+      "source": "db_sandbox_demo/sql/exposure.sql",
+      "source_sha256": "ee3cbd46168446d180e50e6bd7d40a7602a246bd6dea67b959be7ed4de98a8a8"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/macros/facts.sql",
+      "source": "db_sandbox_demo/dbt/macros/facts.sql",
+      "source_sha256": "2d6a13f4fc040d174b6f46e066770e404f954159087869b284e9bfde8e13cbf8"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/macros/generate_schema_name.sql",
+      "source": "db_sandbox_demo/dbt/macros/generate_schema_name.sql",
+      "source_sha256": "218ac52537e278ba3d337f81cf9e94b886521087dc8ea10ee6750bd5d1d18764"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/macros/snapshot_dates.sql",
+      "source": "db_sandbox_demo/dbt/macros/snapshot_dates.sql",
+      "source_sha256": "07e4b69d6aae69c2050b3f60405255252261bcef3bbc0940d26cacf0359c5a34"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/d_date.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/d_date.sql",
+      "source_sha256": "a7f000f5fdc4b3c00c87a6cbdd07aea95f8fdefebb709cfb8b2e743701e659ef"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/d_exchange_rate.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/d_exchange_rate.sql",
+      "source_sha256": "06b912b12dca00b73abb00bf91531ef57890969e986ed05b1891d648b4489641"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/f_contract_coverage_allocation.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/f_contract_coverage_allocation.sql",
+      "source_sha256": "97efd76ab8805c5e20a32da47974525f1c610e55d7a791a7c3529ea3345584f0"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/f_goods_receipt_item.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/f_goods_receipt_item.sql",
+      "source_sha256": "50c9d6d5b108f03fef86e0b602d9aff1f794b970fc14856f4cb35a5816a91991"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/f_invoice_balance_daily.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/f_invoice_balance_daily.sql",
+      "source_sha256": "a6ca99b1eb4ca97edeabb836906440d4883b976af6968d31eaa68a9cbe8f1ae4"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/f_invoice_item.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/f_invoice_item.sql",
+      "source_sha256": "57e4607c22b096274a00ac405e7ec5445a9b92c9d22410a2d90c0d26b41286f0"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/f_open_purchase_order_daily.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/f_open_purchase_order_daily.sql",
+      "source_sha256": "0d8d799f7aa14920e4693653649ddb697242473e278d1ae79b1e7358fcf90359"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/f_payment_allocation.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/f_payment_allocation.sql",
+      "source_sha256": "8196113704228ae3cd9b1a0fd95e6c76fe318274571e84bbbed27d64184c6ccd"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/f_purchase_order_item.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/f_purchase_order_item.sql",
+      "source_sha256": "32895d8732b77a883d7b59c6271999a138b586e136a24813e3ff08f9b02bef62"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/f_spend_allocation.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/f_spend_allocation.sql",
+      "source_sha256": "0da10c14bd8ca503d776b3d227aff79aa0610ebdfc07a6c9d08c7cdf4b2c6bc1"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_company.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_company.sql",
+      "source_sha256": "06ed2393023269ac27490cdadf9e0f3eed8e7cde2e0ed094886ddfc405e22488"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_contract.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_contract.sql",
+      "source_sha256": "91675b7e4074f24a6a1f8e764367cd5652cb165ee5c12eda328b52d4729bd37d"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_cost_center.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_cost_center.sql",
+      "source_sha256": "a17c25d5268a5c63561343d56b278736b6402dd7fba62162ebfe76b4ae728edd"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_country.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_country.sql",
+      "source_sha256": "c27ce85033afa299241f5b1e76350fb1fe68931e3d50839b09cedccca9578d57"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_currency.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_currency.sql",
+      "source_sha256": "cb3e9f33d10d7e1b61aeb1033eea2af312a8f69bc9035f22adbd2c25dae3dd96"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_establishment.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_establishment.sql",
+      "source_sha256": "c4c0d07a7e9df500008df1d463db414d6427996de80d697dcb56c68cd36b3afa"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_organisation.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_organisation.sql",
+      "source_sha256": "a04c101f1494d25523bc2b9ed54bb5751f9b55d62d214637bb4b07c0fe597bf2"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_product.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_product.sql",
+      "source_sha256": "f1f97be4fc048d4a8f15a377ba438a88b3fd7d206f0264df32168ac6bef12e57"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_product_category.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_product_category.sql",
+      "source_sha256": "fb3fd82511d4d09e6e3af77d2e9ff8398e7405fb196f344283a271baebd3a36c"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_region.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_region.sql",
+      "source_sha256": "02f72cc5255b6954932c793fc50fc6ee9854f84760795d9b0c09d7e9e6ada54b"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_supplier.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_supplier.sql",
+      "source_sha256": "0476cce0591d91c010ab3aa53d922918641df8ab6c9770a958b418231d9994ad"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_supplier_group.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_supplier_group.sql",
+      "source_sha256": "945547dff79a8d9e33db95e133390e3a3df87d2c41e733708a912225f26cfeaf"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_unit.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_unit.sql",
+      "source_sha256": "4dfe30cf896bb9f9cd710f6d1c65d15612ef6e975ac0df7dec6dda9e94add420"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_d_user.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_d_user.sql",
+      "source_sha256": "d68a193d2bc54f618f73786666a71d41e9b7b9f475ee4c946b84ce3944c944c9"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_invoice_order_allocation.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_invoice_order_allocation.sql",
+      "source_sha256": "f1f311acc9730a0e7cb9076dd4a66ec12b45fdc960a088ed6f05511edbedb03d"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/g_security_organisation_access.sql",
+      "source": "db_sandbox_demo/dbt/models/gold/g_security_organisation_access.sql",
+      "source_sha256": "87ed7b8199229af4d95e85acd2640d63406bc9e5af0b1b1106d6f76d41f602a6"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/quality_findings.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/quality_findings.sql",
+      "source_sha256": "d5434d512bd967967e2068b6dc6450b5de2ecf083761e0d6fdbb066f69aac43a"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/gold/schema.yml",
+      "source": "db_sandbox_demo/dbt/models/gold/schema.yml",
+      "source_sha256": "a8f0b1be4fc4fc9414bc81cd7879e101ee92124a8c5cff8d91b5794503200df2"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/models/sources.yml",
+      "source": "db_sandbox_demo/dbt/models/staging/sources.yml",
+      "source_sha256": "171962be8fe01cf896867e673c21672be3af5bbc616d6c82f103244b97389bc5"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/tests/dq11_converted_allocation_reconciliation.sql",
+      "source": "db_sandbox_demo/dbt/tests/dq11_converted_allocation_reconciliation.sql",
+      "source_sha256": "dfb0ec43dd59bd1d9c27cf197088ec704fb25b61da122249b4b84062cbfa439c"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/tests/dq11_coverage_reconciliation.sql",
+      "source": "db_sandbox_demo/dbt/tests/dq11_coverage_reconciliation.sql",
+      "source_sha256": "ceffd0e3c7904dd4c255cf39e60bfa364aa1f8cc07e59a87159319af33b18082"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/tests/dq11_invoice_reconciliation.sql",
+      "source": "db_sandbox_demo/dbt/tests/dq11_invoice_reconciliation.sql",
+      "source_sha256": "9905536d342cf4773a37299f7b1618be8d224f9a736e31f21f9a61ec59e27acc"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/tests/dq11_snapshot_calendar.sql",
+      "source": "db_sandbox_demo/dbt/tests/dq11_snapshot_calendar.sql",
+      "source_sha256": "dbfa3c59ac3bb5ebc4f192213750bdc009c2431f2d968ad686c499389bbdc16a"
+    },
+    {
+      "retained": "demo_environment/dbt/gold/tests/dq11_spend_reconciliation.sql",
+      "source": "db_sandbox_demo/dbt/tests/dq11_spend_reconciliation.sql",
+      "source_sha256": "dc4fd754ca09c282c170715cd0b9d1887b163579c685aa3241322afb73bd56bd"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/macros/facts.sql",
+      "source": "db_sandbox_demo/dbt/macros/facts.sql",
+      "source_sha256": "2d6a13f4fc040d174b6f46e066770e404f954159087869b284e9bfde8e13cbf8"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/macros/generate_schema_name.sql",
+      "source": "db_sandbox_demo/dbt/macros/generate_schema_name.sql",
+      "source_sha256": "218ac52537e278ba3d337f81cf9e94b886521087dc8ea10ee6750bd5d1d18764"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/macros/snapshot_dates.sql",
+      "source": "db_sandbox_demo/dbt/macros/snapshot_dates.sql",
+      "source_sha256": "07e4b69d6aae69c2050b3f60405255252261bcef3bbc0940d26cacf0359c5a34"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/contract.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/contract.sql",
+      "source_sha256": "0e439ecefd201be080688ef6da55166e83e462c1d693fb0a492687ba2ab02394"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/contract_item.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/contract_item.sql",
+      "source_sha256": "ce345d3fa7f834f9bf91b5f512614d5ec0b11c3d47afaad634a0609688b8d0d9"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/contract_organisation.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/contract_organisation.sql",
+      "source_sha256": "9555d2f903c5cd82b480b154a70cf28b6405aa7a33c5ccd03e97ed02d1fd3305"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/contract_supplier.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/contract_supplier.sql",
+      "source_sha256": "296961909a337d599ea5a1d6848a9620683cde5a5270828322620a10a983c29f"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/contract_version.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/contract_version.sql",
+      "source_sha256": "92288d473dfd4043256e3869e6694ab7cc37a55ba837ca9c061b4280b3ce0449"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/credit_note_allocation.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/credit_note_allocation.sql",
+      "source_sha256": "84e6597691576d50c91e3357527003203b0a90f35a9d3273b60abadd104f9112"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_company.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_company.sql",
+      "source_sha256": "c3777f8a8a1c5f7b61ca4bc7635663d2a42777161baae7766e1f607b110f877f"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_cost_center.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_cost_center.sql",
+      "source_sha256": "20831ed25a9e49639f98a581279decc4dfa2126d8aaec6e70449ef6fa27ad6b4"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_country.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_country.sql",
+      "source_sha256": "62127366a385abbe7e56d39fb65feaaed629e8b2dc011b89c15f9415d76f3fd1"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_currency.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_currency.sql",
+      "source_sha256": "784429f694a553a7227974c271e19473dc75cef41f14e18a62d5143978d2ece9"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_establishment.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_establishment.sql",
+      "source_sha256": "45436425d3597b21f67f9b519f0a390d7518252aaa97a6a89619a3914bf7aca4"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_organisation.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_organisation.sql",
+      "source_sha256": "b987d2ad6a4d39e4113a86d9adb00b7cb7ed71b30e3cd9187329621964e12151"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_product.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_product.sql",
+      "source_sha256": "5c847a607a07d7e2c501bd97d218e3f5647b8ad92db48a43703a6e8d74d06105"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_product_category.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_product_category.sql",
+      "source_sha256": "3d626a856d346f77d13c5820197c5163ef5ab4f2440125f7254a91ae5a22c081"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_region.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_region.sql",
+      "source_sha256": "7795ecd508392a7d4506c449766109c34e1293dc7ca52116e68dce8f26eed7c0"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_supplier.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_supplier.sql",
+      "source_sha256": "a6f893984371563c31dbb4045cd365db4b2f425fd3507ee3780f01e7247dbd9c"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_supplier_group.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_supplier_group.sql",
+      "source_sha256": "d2119d0d84aaebd6993ec7628671fc5bb358400562f1bca8e34af638898bc169"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_unit.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_unit.sql",
+      "source_sha256": "7483eca16f084b40d4bc5edb227a6b59c55275bcadbe3b2c61e87bcb2b8212ec"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/d_user.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/d_user.sql",
+      "source_sha256": "c6dd6bb33d8929303fa8a7e20a3e92bafa8fdd480160248e78603aa3724e3047"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/document_revision.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/document_revision.sql",
+      "source_sha256": "cc9697e3caeee50e99af62e7917456bb08ab6f2c938e8c6a6e093316a11edb22"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/entity_identity.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/entity_identity.sql",
+      "source_sha256": "4363481c61230f9380937c2f4e1a8a5efeb361891d30233e03c1566b8eec7a09"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/entity_lineage.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/entity_lineage.sql",
+      "source_sha256": "b90cb171948796e1402f889d98e00eff5dc04a25e6b62677bd0f24acb5fca4ed"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/exchange_rate.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/exchange_rate.sql",
+      "source_sha256": "66f3379fd104c06bda807e0b4def3841b3461288846e5b02f9366a45ef0b869e"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/goods_receipt.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/goods_receipt.sql",
+      "source_sha256": "6121fdc0ff79f9f5105f78e50ea186f3b540435fd29952ca6c121adcf275f765"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/goods_receipt_item.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/goods_receipt_item.sql",
+      "source_sha256": "a3165f8a09dfb1295c5446066e002a2d6f65ce84febb39e1266fbfcd6a97cb87"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/invoice.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/invoice.sql",
+      "source_sha256": "d31c21c8a952300b0d524f265201325b33a5c8c427b8be6310b55ba685a4d995"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/invoice_accounting_allocation.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/invoice_accounting_allocation.sql",
+      "source_sha256": "9d0da1f03e684eb0b7877ec47519b84e97083bdb248f1f1192f12d700e84ba70"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/invoice_item.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/invoice_item.sql",
+      "source_sha256": "68b1751e0edcaa943baf0cfe0d307ebc2f2910e12797c8f8f1e3f8c7447daf56"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/invoice_order_allocation.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/invoice_order_allocation.sql",
+      "source_sha256": "f1815b4fcf7ac71495f49c077e2d3ec1273f92888f710a5084038499b4398bb5"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/invoice_receipt_allocation.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/invoice_receipt_allocation.sql",
+      "source_sha256": "50b2927dbf03d0a7f8a808cf2dfc43a2491f66fd8db7e67e27b79bbbb81e7719"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/payment.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/payment.sql",
+      "source_sha256": "db1d8a833bba574e437cb7175e3bf98927fcfe1601b035ddc46503b1dc1e840d"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/payment_invoice_allocation.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/payment_invoice_allocation.sql",
+      "source_sha256": "086478437c92e89f8cbdd35f274517d5a24b52ece9582c5237bdbf1fe870f113"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/purchase_order.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/purchase_order.sql",
+      "source_sha256": "e320904fd1d4c178db0b179a06e74bcd3b465556192639fa63a11bd4634e190d"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/purchase_order_accounting_allocation.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/purchase_order_accounting_allocation.sql",
+      "source_sha256": "a9b6a54e137260de946a810ad77de4cb4044b41b80266c5da57dc4ec23de7b82"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/purchase_order_item.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/purchase_order_item.sql",
+      "source_sha256": "801c6c602e4746f7d3be7b29c683d97a28135cbaaf0befe03fce8b3e6c33f190"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/security_organisation_access.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/security_organisation_access.sql",
+      "source_sha256": "2f7d800c482836b979a048c978e34019659e0a52ecd0bf06a87cb654dd79bf63"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/silver/source_identity_map.sql",
+      "source": "db_sandbox_demo/dbt/models/silver/source_identity_map.sql",
+      "source_sha256": "e402b1dcd15ba18cacde1b4f2a23d4db963bdce6859c0cbe575a2ffb4daf4f3d"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/staging/scd_records.sql",
+      "source": "db_sandbox_demo/dbt/models/staging/scd_records.sql",
+      "source_sha256": "eb97c4fa384e23007d3e44a347ddea71f9dc7d39b0c067f20eebccfe1f31656d"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/staging/sources.yml",
+      "source": "db_sandbox_demo/dbt/models/staging/sources.yml",
+      "source_sha256": "171962be8fe01cf896867e673c21672be3af5bbc616d6c82f103244b97389bc5"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/staging/stg_events.sql",
+      "source": "db_sandbox_demo/dbt/models/staging/stg_events.sql",
+      "source_sha256": "51dd91786f60c2a9b45bfcfd7b5d8134814352ff9a1fb7453c29321b0c9f5a77"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/models/staging/stg_latest.sql",
+      "source": "db_sandbox_demo/dbt/models/staging/stg_latest.sql",
+      "source_sha256": "cd81193a803c58c8051ccf278e16ea887adce9d6fff1eeb8355077f15709a13d"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/tests/dq01_dimension_versions.sql",
+      "source": "db_sandbox_demo/dbt/tests/dq01_dimension_versions.sql",
+      "source_sha256": "04fb92416e48096addc412171bcdbf4b1a84ad7e8d86b876b387cd86797a1a8e"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/tests/dq02_scd_intervals.sql",
+      "source": "db_sandbox_demo/dbt/tests/dq02_scd_intervals.sql",
+      "source_sha256": "d594fc6eee14cb117a36b3f7712107a06d878020a4c2cd39c275b750df316509"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/tests/dq03_hierarchy_cycles.sql",
+      "source": "db_sandbox_demo/dbt/tests/dq03_hierarchy_cycles.sql",
+      "source_sha256": "33566dc5f2b96b0d0fb7be98e461e41864b55e4d01ba2a56bcf2d649a3ba5528"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/tests/dq03_parent_intervals.sql",
+      "source": "db_sandbox_demo/dbt/tests/dq03_parent_intervals.sql",
+      "source_sha256": "0650a91e9739580f9e7b8f28de02cf8c952520d927425d11bb987bd82517e3fc"
+    },
+    {
+      "retained": "demo_environment/dbt/silver/tests/dq12_organisation_access.sql",
+      "source": "db_sandbox_demo/dbt/tests/dq12_organisation_access.sql",
+      "source_sha256": "e8ca90bc4f362256339991ad2d37a6f28679f715d41df90cca0b86d9f65e405a"
+    }
+  ],
+  "origin": "Existing local procurement environment; original source files are left unchanged",
+  "purpose": "Operator source provenance; never a model-visible source",
+  "schema_version": 1,
+  "third_party_source_relicensing": false
+}

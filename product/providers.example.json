@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "profiles": {},
+  "accounts": [],
+  "workers_root": "/srv/data-harness/state/workers",
+  "maximum_workers": 16,
+  "turn_timeout": 1800
+}

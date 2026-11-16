@@ -1,0 +1,23 @@
+/* Compile the retained upstream theme and the product's explicitly admitted component tree. */
+@import "../index.css";
+@source "./index.tsx";
+@source "../components/ChatView.tsx";
+@source "../components/ChatMarkdown.tsx";
+@source "../components/ComposerPromptEditorTiptap.tsx";
+@source "../components/chat/ChatComposer.tsx";
+@source "../components/chat/ComposerSurface.tsx";
+@source "../components/chat/MessagesTimeline.tsx";
+@source "../components/chat/WorkLog.tsx";
+@source "../components/chat/ProviderModelPicker.tsx";
+@source "../components/chat/ComposerModelEffort.tsx";
+@source "../components/chat/MarkdownTable.tsx";
+@source "../components/chat/MarkdownCodeBlock.tsx";
+@source "../components/chat/MarkdownMermaidCodeBlock.tsx";
+@source "../components/chat/MermaidDiagram.tsx";
+@source "../components/ui";
+
+@source "../components/CommandPalette.tsx";
+@source "../components/CommandPaletteContent.tsx";
+
+@source "../components/harness";
+@source "../components/chat/ContextMeter.tsx";

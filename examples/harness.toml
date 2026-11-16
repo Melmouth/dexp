@@ -1,0 +1,16 @@
+[harness]
+name = "Mon espace d'analyse"
+state = ".harness"
+compatibility = true
+bootstrap_catalog = true
+grants = ["read", "data.write", "legacy", "legacy.write"]
+instructions = "Répondre en français. Distinguer observations, hypothèses et informations manquantes."
+
+[harness.authorization]
+mode = "required"
+# Automatisations techniques précises ; les connaissances et fichiers demandent un accord.
+technical_capabilities = ["catalog.refresh", "legacy.etl_refresh_snapshot", "legacy.usage_refresh_cache", "legacy.km_healthcheck"]
+grant_ttl_seconds = 900
+
+# Les identifiants des sources sont libres. Les secrets ne vont pas dans ce fichier.
+# Voir docs/INSTALLATION/CONNECTORS.md pour configurer les sources.

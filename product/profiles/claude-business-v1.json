@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "provider": "claude",
+  "profile_version": "business-v1",
+  "default_state": "disabled",
+  "deployment": "dedicated_remote_backend_per_enterprise",
+  "native_auth_protocol": null,
+  "remote_login_qualification": "unavailable_until_official_flow_is_qualified",
+  "execution_path": "remote",
+  "mcp_server": "harness",
+  "builtin_tools": [],
+  "setting_sources": ["project"],
+  "strict_mcp_config": true,
+  "credentials": "official_native_home_per_user_workspace_provider_account",
+  "activation_requires": [
+    "exact_unmodified_binary_and_sdk_or_protocol_versions",
+    "native_dispatch_denies",
+    "mcp_catalog",
+    "hooks_executed",
+    "native_consent_roundtrip",
+    "native_account_mode",
+    "host_isolation",
+    "commercial_terms_for_exact_native_hosting_and_authentication"
+  ]
+}

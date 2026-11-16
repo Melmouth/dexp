@@ -1,0 +1,63 @@
+# Existing PostgreSQL, IdP, source systems and model gateway are external.
+# Pin HARNESS_IMAGE to the produced image digest, never a moving tag.
+name: data-harness
+x-runtime: &runtime
+  image: ${HARNESS_IMAGE:?set a qualified image reference including @sha256}
+  init: true
+  restart: unless-stopped
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=128m,mode=1777"]
+  stop_grace_period: 45s
+  volumes:
+    - ${HARNESS_CONFIG_DIR:?set operator config directory}:/run/harness/config:ro
+    - ${HARNESS_PROFILE_DIR:?set immutable profile directory}:/run/harness/profiles:ro
+    - private-state:/var/lib/harness
+  healthcheck:
+    test: ["CMD", "python3", "-I", "/opt/harness-healthcheck.py", "--kind", "ready"]
+    interval: 15s
+    timeout: 5s
+    retries: 3
+    start_period: 20s
+services:
+  api:
+    <<: *runtime
+    # API config: host=0.0.0.0, port=8787, execution_role=api.
+    # Native credentials never belong in this environment or its private volume.
+    env_file: ["${HARNESS_API_ENV_FILE:?set private API environment file}"]
+    command: ["serve", "--config", "/run/harness/config/api.json"]
+    ports: ["127.0.0.1:8787:8787"]
+    volumes:
+      - ${HARNESS_CONFIG_DIR:?set operator config directory}:/run/harness/config:ro
+      - ${HARNESS_PROFILE_DIR:?set immutable profile directory}:/run/harness/profiles:ro
+      - private-state:/var/lib/harness
+      - api-private:/var/lib/harness-native
+  worker:
+    <<: *runtime
+    # Worker config: host=0.0.0.0, port=8787, execution_role=worker;
+    # native_host_id identifies this host and must remain stable across restarts.
+    env_file: ["${HARNESS_WORKER_ENV_FILE:?set private worker environment file}"]
+    command: ["serve", "--config", "/run/harness/config/worker.json"]
+    volumes:
+      - ${HARNESS_CONFIG_DIR:?set operator config directory}:/run/harness/config:ro
+      - ${HARNESS_PROFILE_DIR:?set immutable profile directory}:/run/harness/profiles:ro
+      - private-state:/var/lib/harness
+      - native-private:/var/lib/harness-native
+  operator:
+    <<: *runtime
+    profiles: [operator]
+    restart: "no"
+    healthcheck: {disable: true}
+    # Separate migration identity; never configure this file on API/worker.
+    env_file: ["${HARNESS_OPERATOR_ENV_FILE:?set private operator environment file}"]
+    command: ["doctor", "--config", "/run/harness/config/api.json"]
+    volumes:
+      - ${HARNESS_CONFIG_DIR:?set operator config directory}:/run/harness/config:ro
+      - ${HARNESS_PROFILE_DIR:?set immutable profile directory}:/run/harness/profiles:ro
+      - private-state:/var/lib/harness
+      - ${HARNESS_BACKUP_DIR:?set private backup directory}:/var/backups/harness
+volumes:
+  private-state:
+  native-private:
+  api-private:

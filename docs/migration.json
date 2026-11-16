@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "product": "Data Explorer",
+  "product_version": "0.9.0",
+  "components": "product/manifests/components.json",
+  "functions": "product/manifests/functions.json",
+  "permissions": "product/schemas/permission-inventory.json",
+  "compatibility": "product/manifests/parity.json",
+  "public_model_tools": 77,
+  "historical_narrative_included": false,
+  "source_or_model_requests": 0
+}

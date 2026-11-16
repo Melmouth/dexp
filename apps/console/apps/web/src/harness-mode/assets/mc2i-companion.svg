@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logo Compagnon PO, aux couleurs de la charte mc2i (2026-08-11) :
+  bleu Pantone 7469C #006a9e et rose Robine Red #dd0061.
+
+  Le tracé est celui fourni par l'utilisateur, inchangé. Deux adaptations :
+
+  1. viewBox recadré et rendu carré — le canvas d'origine faisait 1483x809
+     alors que le tracé n'en occupe qu'une zone, le logo s'affichait donc
+     minuscule et décentré. Boîte englobante réelle mesurée dans le
+     navigateur (getBBox) : x 595-888, y 166-511, centre (741.5, 338.5)
+     — d'où ce viewBox de 400 centré dessus, marges égales.
+
+  2. Le path unique d'origine a été éclaté en deux, un par couleur. C'est
+     sans risque visuel ici : les 4 sous-tracés ont été vérifiés strictement
+     disjoints (isPointInFill sur une grille de 9199 points remplis, 0
+     chevauchement), donc le `fill-rule="evenodd"` d'origine ne créait aucun
+     trou à préserver entre eux.
+
+  width/height intrinsèques volontaires : consommé via <img>, un SVG sans
+  dimensions n'a pas de ratio exploitable et se replie à 0 dès qu'une
+  contrainte max-width:100% s'applique. La taille affichée est pilotée par
+  les classes Tailwind des composants (w-8 h-8, w-14 h-14).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="541.5 138.5 400 400" width="400" height="400" role="img" aria-label="Compagnon PO">
+  <!-- Bleu : le corps du C, et son extrémité haute épaisse. -->
+  <path fill="#006a9e" fill-rule="evenodd" d="M713.99 206.5C708.37 210.9 702.45 214.82 697.08 219.55C676.34 237.79 661.2 262.26 653.15 288.58C630.28 363.34 670.21 454.07 746.72 478.71C773.76 487.42 803.71 487.14 830.23 476.65C837.37 473.82 844.35 470.39 850.91 466.4C854.47 464.24 858.11 460.68 861.93 459.5C844.46 480.78 818.57 496.01 792.56 504.17C704.8 531.72 614.99 471.82 597.62 383.75C595.05 370.69 593.87 356.84 595.11 343.5C599.66 294.45 627.27 248.68 669.99 223.51C679.59 217.85 689.81 213.3 700.37 209.81C704.66 208.39 709.51 206.33 713.99 206.5ZM796.5 209.79C826.45 217.74 853.24 239.51 871.42 264.01C877.82 272.62 884.43 282.2 887.68 292.5C884.15 296.88 880 300.79 875.04 303.49C870.84 305.78 866.48 307.39 861.8 308.35C831.36 314.59 818.79 287.34 796.75 273.73C788.43 268.6 778.77 264.5 769.23 262.36C764 261.19 758.62 260.8 753.42 259.5C768.47 252.57 782.81 241.94 790.38 226.85C793.14 221.37 793.82 215.09 796.5 209.79Z"/>
+  <!-- Rose : la houpette qui plonge depuis le haut, et la doublure basse du C. -->
+  <path fill="#dd0061" fill-rule="evenodd" d="M768.5 165.55C793.64 181.75 792.82 217.42 772.71 237.21C753.62 255.99 725.27 259.29 702.75 272.29C683.02 283.69 667.55 302.06 660.43 323.82C657.95 331.38 656.97 338.99 655.5 346.74C653.49 336.79 654.53 325.45 655.71 315.46C660 279.29 678.16 244.29 707.15 221.62C728.48 204.93 758.97 193.07 768.5 165.55ZM887.85 418.5C883.34 431.14 865.98 446.85 855.11 454.58C810.57 486.25 754.49 484.09 711.31 451.15C703.23 444.98 695.09 437.95 689.32 429.5C691.71 430.72 693.87 432.81 696.14 434.38C701.17 437.85 706.56 440.91 712.14 443.38C732.94 452.61 757.92 453.43 779.31 445.75C787.83 442.69 796.22 438.48 803.41 432.95C811.16 426.98 817.21 419.34 824.7 413.17C835.28 404.46 849.97 399.99 863.5 403.01C867.89 403.99 871.98 405.43 875.92 407.62C880.82 410.35 884.39 414.21 887.85 418.5Z"/>
+</svg>

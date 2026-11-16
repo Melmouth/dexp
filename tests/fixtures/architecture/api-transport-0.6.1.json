@@ -1,0 +1,3163 @@
+{
+  "source_version": "0.6.1",
+  "source_kind": "immutable_installed_wheel",
+  "scope": "Synthetic provider HTTP/SSE bytes, model turns and private continuations; no network source, real model, credential or operator state",
+  "normalizations": [],
+  "behavior": {
+    "responses-json": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "turn": {
+        "text": "Résultat vérifié — 日本語",
+        "calls": [
+          {
+            "id": "call-1",
+            "name": "catalog_read",
+            "arguments": {
+              "id": "é"
+            }
+          }
+        ],
+        "continuation": [
+          {
+            "type": "reasoning",
+            "id": "reasoning-fixture",
+            "encrypted_content": "fixture-private-reasoning"
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Résultat vérifié — 日本語"
+              }
+            ]
+          },
+          {
+            "type": "function_call",
+            "call_id": "call-1",
+            "name": "catalog_read",
+            "arguments": "{\"id\":\"é\"}"
+          }
+        ],
+        "model": "fixture-model",
+        "usage": {
+          "input_tokens": 12,
+          "output_tokens": 8
+        },
+        "id": "resp-fixture",
+        "stop_reason": null
+      },
+      "continued_messages": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        },
+        {
+          "type": "reasoning",
+          "id": "reasoning-fixture",
+          "encrypted_content": "fixture-private-reasoning"
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Résultat vérifié — 日本語"
+            }
+          ]
+        },
+        {
+          "type": "function_call",
+          "call_id": "call-1",
+          "name": "catalog_read",
+          "arguments": "{\"id\":\"é\"}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "call-1",
+          "output": "{\"value\":\"é\",\"ordinal\":0}"
+        }
+      ],
+      "continued_payload": {
+        "model": "fixture-model",
+        "stream": false,
+        "temperature": 0.2,
+        "input": [
+          {
+            "role": "user",
+            "content": "Commande à vérifier"
+          },
+          {
+            "role": "assistant",
+            "content": "Je vérifie."
+          },
+          {
+            "role": "assistant",
+            "content": "Précision intermédiaire."
+          },
+          {
+            "type": "reasoning",
+            "id": "reasoning-fixture",
+            "encrypted_content": "fixture-private-reasoning"
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Résultat vérifié — 日本語"
+              }
+            ]
+          },
+          {
+            "type": "function_call",
+            "call_id": "call-1",
+            "name": "catalog_read",
+            "arguments": "{\"id\":\"é\"}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call-1",
+            "output": "{\"value\":\"é\",\"ordinal\":0}"
+          }
+        ],
+        "instructions": "Post-tool system policy",
+        "store": false,
+        "max_output_tokens": 2048,
+        "include": [
+          "reasoning.encrypted_content"
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "catalog_read",
+            "description": "Consulter le catalogue",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "high",
+          "mode": "pro"
+        }
+      },
+      "deltas": [
+        "Résultat vérifié — 日本語"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "responses-fragmented": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "turn": {
+        "text": "Résultat vérifié — 日本語",
+        "calls": [
+          {
+            "id": "call-1",
+            "name": "catalog_read",
+            "arguments": {
+              "id": "é"
+            }
+          }
+        ],
+        "continuation": [
+          {
+            "type": "reasoning",
+            "id": "reasoning-fixture",
+            "encrypted_content": "fixture-private-reasoning"
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Résultat vérifié — 日本語"
+              }
+            ]
+          },
+          {
+            "type": "function_call",
+            "call_id": "call-1",
+            "name": "catalog_read",
+            "arguments": "{\"id\":\"é\"}"
+          }
+        ],
+        "model": "fixture-model",
+        "usage": {
+          "input_tokens": 12,
+          "output_tokens": 8
+        },
+        "id": "resp-fixture",
+        "stop_reason": null
+      },
+      "continued_messages": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        },
+        {
+          "type": "reasoning",
+          "id": "reasoning-fixture",
+          "encrypted_content": "fixture-private-reasoning"
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Résultat vérifié — 日本語"
+            }
+          ]
+        },
+        {
+          "type": "function_call",
+          "call_id": "call-1",
+          "name": "catalog_read",
+          "arguments": "{\"id\":\"é\"}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "call-1",
+          "output": "{\"value\":\"é\",\"ordinal\":0}"
+        }
+      ],
+      "continued_payload": {
+        "model": "fixture-model",
+        "stream": true,
+        "temperature": 0.2,
+        "input": [
+          {
+            "role": "user",
+            "content": "Commande à vérifier"
+          },
+          {
+            "role": "assistant",
+            "content": "Je vérifie."
+          },
+          {
+            "role": "assistant",
+            "content": "Précision intermédiaire."
+          },
+          {
+            "type": "reasoning",
+            "id": "reasoning-fixture",
+            "encrypted_content": "fixture-private-reasoning"
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Résultat vérifié — 日本語"
+              }
+            ]
+          },
+          {
+            "type": "function_call",
+            "call_id": "call-1",
+            "name": "catalog_read",
+            "arguments": "{\"id\":\"é\"}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call-1",
+            "output": "{\"value\":\"é\",\"ordinal\":0}"
+          }
+        ],
+        "instructions": "Post-tool system policy",
+        "store": false,
+        "max_output_tokens": 2048,
+        "include": [
+          "reasoning.encrypted_content"
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "catalog_read",
+            "description": "Consulter le catalogue",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "high",
+          "mode": "pro"
+        }
+      },
+      "deltas": [
+        "Résultat vérifié — 日本語"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": true,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "responses-empty-delta": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "turn": {
+        "text": "Résultat vérifié — 日本語",
+        "calls": [
+          {
+            "id": "call-1",
+            "name": "catalog_read",
+            "arguments": {
+              "id": "é"
+            }
+          }
+        ],
+        "continuation": [
+          {
+            "type": "reasoning",
+            "id": "reasoning-fixture",
+            "encrypted_content": "fixture-private-reasoning"
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Résultat vérifié — 日本語"
+              }
+            ]
+          },
+          {
+            "type": "function_call",
+            "call_id": "call-1",
+            "name": "catalog_read",
+            "arguments": "{\"id\":\"é\"}"
+          }
+        ],
+        "model": "fixture-model",
+        "usage": {
+          "input_tokens": 12,
+          "output_tokens": 8
+        },
+        "id": "resp-fixture",
+        "stop_reason": null
+      },
+      "continued_messages": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        },
+        {
+          "type": "reasoning",
+          "id": "reasoning-fixture",
+          "encrypted_content": "fixture-private-reasoning"
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Résultat vérifié — 日本語"
+            }
+          ]
+        },
+        {
+          "type": "function_call",
+          "call_id": "call-1",
+          "name": "catalog_read",
+          "arguments": "{\"id\":\"é\"}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "call-1",
+          "output": "{\"value\":\"é\",\"ordinal\":0}"
+        }
+      ],
+      "continued_payload": {
+        "model": "fixture-model",
+        "stream": true,
+        "temperature": 0.2,
+        "input": [
+          {
+            "role": "user",
+            "content": "Commande à vérifier"
+          },
+          {
+            "role": "assistant",
+            "content": "Je vérifie."
+          },
+          {
+            "role": "assistant",
+            "content": "Précision intermédiaire."
+          },
+          {
+            "type": "reasoning",
+            "id": "reasoning-fixture",
+            "encrypted_content": "fixture-private-reasoning"
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Résultat vérifié — 日本語"
+              }
+            ]
+          },
+          {
+            "type": "function_call",
+            "call_id": "call-1",
+            "name": "catalog_read",
+            "arguments": "{\"id\":\"é\"}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call-1",
+            "output": "{\"value\":\"é\",\"ordinal\":0}"
+          }
+        ],
+        "instructions": "Post-tool system policy",
+        "store": false,
+        "max_output_tokens": 2048,
+        "include": [
+          "reasoning.encrypted_content"
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "catalog_read",
+            "description": "Consulter le catalogue",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "high",
+          "mode": "pro"
+        }
+      },
+      "deltas": [
+        "",
+        "Résultat vérifié — 日本語"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": true,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "responses-output-fallback": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "turn": {
+        "text": "Résultat vérifié — 日本語",
+        "calls": [
+          {
+            "id": "call-1",
+            "name": "catalog_read",
+            "arguments": {
+              "id": "é"
+            }
+          }
+        ],
+        "continuation": [
+          {
+            "type": "reasoning",
+            "id": "reasoning-fixture",
+            "encrypted_content": "fixture-private-reasoning"
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Résultat vérifié — 日本語"
+              }
+            ]
+          },
+          {
+            "type": "function_call",
+            "call_id": "call-1",
+            "name": "catalog_read",
+            "arguments": "{\"id\":\"é\"}"
+          }
+        ],
+        "model": "fixture-model",
+        "usage": {
+          "input_tokens": 12,
+          "output_tokens": 8
+        },
+        "id": "resp-fixture",
+        "stop_reason": null
+      },
+      "continued_messages": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        },
+        {
+          "type": "reasoning",
+          "id": "reasoning-fixture",
+          "encrypted_content": "fixture-private-reasoning"
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Résultat vérifié — 日本語"
+            }
+          ]
+        },
+        {
+          "type": "function_call",
+          "call_id": "call-1",
+          "name": "catalog_read",
+          "arguments": "{\"id\":\"é\"}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "call-1",
+          "output": "{\"value\":\"é\",\"ordinal\":0}"
+        }
+      ],
+      "continued_payload": {
+        "model": "fixture-model",
+        "stream": true,
+        "temperature": 0.2,
+        "input": [
+          {
+            "role": "user",
+            "content": "Commande à vérifier"
+          },
+          {
+            "role": "assistant",
+            "content": "Je vérifie."
+          },
+          {
+            "role": "assistant",
+            "content": "Précision intermédiaire."
+          },
+          {
+            "type": "reasoning",
+            "id": "reasoning-fixture",
+            "encrypted_content": "fixture-private-reasoning"
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Résultat vérifié — 日本語"
+              }
+            ]
+          },
+          {
+            "type": "function_call",
+            "call_id": "call-1",
+            "name": "catalog_read",
+            "arguments": "{\"id\":\"é\"}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call-1",
+            "output": "{\"value\":\"é\",\"ordinal\":0}"
+          }
+        ],
+        "instructions": "Post-tool system policy",
+        "store": false,
+        "max_output_tokens": 2048,
+        "include": [
+          "reasoning.encrypted_content"
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "catalog_read",
+            "description": "Consulter le catalogue",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "high",
+          "mode": "pro"
+        }
+      },
+      "deltas": [
+        "Résultat vérifié — 日本語"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": true,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "responses-inconsistent": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_stream_inconsistent",
+        "message": "Le moteur a renvoyé une réponse inexploitable."
+      },
+      "deltas": [
+        "Other text"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": true,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "responses-incomplete": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_response_incomplete",
+        "message": "Le moteur a renvoyé une réponse inexploitable."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "responses-truncated": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_stream_truncated",
+        "message": "Le moteur n’a pas terminé sa réponse. Le résultat partiel est conservé."
+      },
+      "deltas": [
+        "Résultat vérifié — 日本語"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": true,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "responses-private-tool-refused": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_unadvertised_provider_tool",
+        "message": "Le moteur a proposé une action absente des outils autorisés."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "anthropic-json": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie.\n\nPrécision intermédiaire."
+        }
+      ],
+      "turn": {
+        "text": "Résultat vérifié — 日本語",
+        "calls": [
+          {
+            "id": "call-1",
+            "name": "catalog_read",
+            "arguments": {
+              "id": "é"
+            }
+          }
+        ],
+        "continuation": [
+          {
+            "type": "text",
+            "text": "Résultat vérifié — 日本語"
+          },
+          {
+            "type": "thinking",
+            "thinking": "fixture-private-reasoning",
+            "signature": "fixture-signature"
+          },
+          {
+            "type": "redacted_thinking",
+            "data": "fixture-opaque"
+          },
+          {
+            "type": "tool_use",
+            "id": "call-1",
+            "name": "catalog_read",
+            "input": {
+              "id": "é"
+            }
+          }
+        ],
+        "model": "fixture-model",
+        "usage": {
+          "input_tokens": 12,
+          "output_tokens": 8
+        },
+        "id": "message-fixture",
+        "stop_reason": "tool_use"
+      },
+      "continued_messages": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie.\n\nPrécision intermédiaire."
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Résultat vérifié — 日本語"
+            },
+            {
+              "type": "thinking",
+              "thinking": "fixture-private-reasoning",
+              "signature": "fixture-signature"
+            },
+            {
+              "type": "redacted_thinking",
+              "data": "fixture-opaque"
+            },
+            {
+              "type": "tool_use",
+              "id": "call-1",
+              "name": "catalog_read",
+              "input": {
+                "id": "é"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "call-1",
+              "content": "{\"value\":\"é\",\"ordinal\":0}",
+              "is_error": true
+            }
+          ]
+        }
+      ],
+      "continued_payload": {
+        "model": "fixture-model",
+        "stream": false,
+        "temperature": 0.2,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Commande à vérifier"
+          },
+          {
+            "role": "assistant",
+            "content": "Je vérifie.\n\nPrécision intermédiaire."
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Résultat vérifié — 日本語"
+              },
+              {
+                "type": "thinking",
+                "thinking": "fixture-private-reasoning",
+                "signature": "fixture-signature"
+              },
+              {
+                "type": "redacted_thinking",
+                "data": "fixture-opaque"
+              },
+              {
+                "type": "tool_use",
+                "id": "call-1",
+                "name": "catalog_read",
+                "input": {
+                  "id": "é"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "call-1",
+                "content": "{\"value\":\"é\",\"ordinal\":0}",
+                "is_error": true
+              }
+            ]
+          }
+        ],
+        "system": "Post-tool system policy",
+        "max_tokens": 2048,
+        "tools": [
+          {
+            "name": "catalog_read",
+            "description": "Consulter le catalogue",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "output_config": {
+          "effort": "high"
+        }
+      },
+      "deltas": [
+        "Résultat vérifié — 日本語"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "messages": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie.\n\nPrécision intermédiaire."
+            }
+          ],
+          "system": "Updated system policy",
+          "max_tokens": 2048,
+          "tools": [
+            {
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "output_config": {
+            "effort": "high"
+          }
+        }
+      ]
+    },
+    "anthropic-fragmented": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie.\n\nPrécision intermédiaire."
+        }
+      ],
+      "turn": {
+        "text": "Résultat vérifié — 日本語",
+        "calls": [
+          {
+            "id": "call-1",
+            "name": "catalog_read",
+            "arguments": {
+              "id": "é"
+            }
+          }
+        ],
+        "continuation": [
+          {
+            "type": "text",
+            "text": "Résultat vérifié — 日本語"
+          },
+          {
+            "type": "thinking",
+            "thinking": "fixture-private-reasoning",
+            "signature": "fixture-signature"
+          },
+          {
+            "type": "tool_use",
+            "id": "call-1",
+            "name": "catalog_read",
+            "input": {
+              "id": "é"
+            }
+          }
+        ],
+        "model": "fixture-model",
+        "usage": {
+          "input_tokens": 12,
+          "output_tokens": 8
+        },
+        "id": "message-fixture",
+        "stop_reason": "tool_use"
+      },
+      "continued_messages": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie.\n\nPrécision intermédiaire."
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Résultat vérifié — 日本語"
+            },
+            {
+              "type": "thinking",
+              "thinking": "fixture-private-reasoning",
+              "signature": "fixture-signature"
+            },
+            {
+              "type": "tool_use",
+              "id": "call-1",
+              "name": "catalog_read",
+              "input": {
+                "id": "é"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "call-1",
+              "content": "{\"value\":\"é\",\"ordinal\":0}",
+              "is_error": true
+            }
+          ]
+        }
+      ],
+      "continued_payload": {
+        "model": "fixture-model",
+        "stream": true,
+        "temperature": 0.2,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Commande à vérifier"
+          },
+          {
+            "role": "assistant",
+            "content": "Je vérifie.\n\nPrécision intermédiaire."
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Résultat vérifié — 日本語"
+              },
+              {
+                "type": "thinking",
+                "thinking": "fixture-private-reasoning",
+                "signature": "fixture-signature"
+              },
+              {
+                "type": "tool_use",
+                "id": "call-1",
+                "name": "catalog_read",
+                "input": {
+                  "id": "é"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "call-1",
+                "content": "{\"value\":\"é\",\"ordinal\":0}",
+                "is_error": true
+              }
+            ]
+          }
+        ],
+        "system": "Post-tool system policy",
+        "max_tokens": 2048,
+        "tools": [
+          {
+            "name": "catalog_read",
+            "description": "Consulter le catalogue",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "output_config": {
+          "effort": "high"
+        }
+      },
+      "deltas": [
+        "Résultat vérifié — 日本語"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": true,
+          "temperature": 0.2,
+          "messages": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie.\n\nPrécision intermédiaire."
+            }
+          ],
+          "system": "Updated system policy",
+          "max_tokens": 2048,
+          "tools": [
+            {
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "output_config": {
+            "effort": "high"
+          }
+        }
+      ]
+    },
+    "anthropic-provider-error": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie.\n\nPrécision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_response_failed",
+        "message": "Le moteur a renvoyé une réponse inexploitable."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": true,
+          "temperature": 0.2,
+          "messages": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie.\n\nPrécision intermédiaire."
+            }
+          ],
+          "system": "Updated system policy",
+          "max_tokens": 2048,
+          "tools": [
+            {
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "output_config": {
+            "effort": "high"
+          }
+        }
+      ]
+    },
+    "anthropic-limited": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie.\n\nPrécision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_response_incomplete",
+        "message": "Le moteur n’a pas terminé sa réponse. Le résultat partiel est conservé."
+      },
+      "deltas": [
+        "Résultat vérifié — 日本語"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "messages": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie.\n\nPrécision intermédiaire."
+            }
+          ],
+          "system": "Updated system policy",
+          "max_tokens": 2048,
+          "tools": [
+            {
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "output_config": {
+            "effort": "high"
+          }
+        }
+      ]
+    },
+    "anthropic-private-tool-refused": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie.\n\nPrécision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_unadvertised_provider_tool",
+        "message": "Le moteur a proposé une action absente des outils autorisés."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "messages": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie.\n\nPrécision intermédiaire."
+            }
+          ],
+          "system": "Updated system policy",
+          "max_tokens": 2048,
+          "tools": [
+            {
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "output_config": {
+            "effort": "high"
+          }
+        }
+      ]
+    },
+    "chat-json": {
+      "initial": [
+        {
+          "role": "system",
+          "content": "Initial system policy"
+        },
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "turn": {
+        "text": "Résultat vérifié — 日本語",
+        "calls": [
+          {
+            "id": "call-1",
+            "name": "catalog_read",
+            "arguments": {
+              "id": "é"
+            }
+          }
+        ],
+        "continuation": [
+          {
+            "role": "assistant",
+            "content": "Résultat vérifié — 日本語",
+            "reasoning_content": "fixture-private-reasoning",
+            "tool_calls": [
+              {
+                "id": "call-1",
+                "type": "function",
+                "function": {
+                  "name": "catalog_read",
+                  "arguments": "{\"id\":\"é\"}"
+                }
+              }
+            ]
+          }
+        ],
+        "model": "fixture-model",
+        "usage": {
+          "prompt_tokens": 12,
+          "completion_tokens": 8
+        },
+        "id": "chat-fixture",
+        "stop_reason": "tool_calls"
+      },
+      "continued_messages": [
+        {
+          "role": "system",
+          "content": "Initial system policy"
+        },
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        },
+        {
+          "role": "assistant",
+          "content": "Résultat vérifié — 日本語",
+          "reasoning_content": "fixture-private-reasoning",
+          "tool_calls": [
+            {
+              "id": "call-1",
+              "type": "function",
+              "function": {
+                "name": "catalog_read",
+                "arguments": "{\"id\":\"é\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call-1",
+          "content": "{\"value\":\"é\",\"ordinal\":0}"
+        }
+      ],
+      "continued_payload": {
+        "model": "fixture-model",
+        "stream": false,
+        "temperature": 0.2,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Post-tool system policy"
+          },
+          {
+            "role": "user",
+            "content": "Commande à vérifier"
+          },
+          {
+            "role": "assistant",
+            "content": "Je vérifie."
+          },
+          {
+            "role": "assistant",
+            "content": "Précision intermédiaire."
+          },
+          {
+            "role": "assistant",
+            "content": "Résultat vérifié — 日本語",
+            "reasoning_content": "fixture-private-reasoning",
+            "tool_calls": [
+              {
+                "id": "call-1",
+                "type": "function",
+                "function": {
+                  "name": "catalog_read",
+                  "arguments": "{\"id\":\"é\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call-1",
+            "content": "{\"value\":\"é\",\"ordinal\":0}"
+          }
+        ],
+        "max_tokens": 2048,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "reasoning_effort": "high"
+      },
+      "deltas": [
+        "Résultat vérifié — 日本語"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Updated system policy"
+            },
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "max_tokens": 2048,
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "catalog_read",
+                "description": "Consulter le catalogue",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          ],
+          "reasoning_effort": "high"
+        }
+      ]
+    },
+    "chat-fragmented": {
+      "initial": [
+        {
+          "role": "system",
+          "content": "Initial system policy"
+        },
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "turn": {
+        "text": "Résultat vérifié — 日本語",
+        "calls": [
+          {
+            "id": "call-1",
+            "name": "catalog_read",
+            "arguments": {
+              "id": "é"
+            }
+          }
+        ],
+        "continuation": [
+          {
+            "role": "assistant",
+            "content": "Résultat vérifié — 日本語",
+            "tool_calls": [
+              {
+                "id": "call-1",
+                "type": "function",
+                "function": {
+                  "name": "catalog_read",
+                  "arguments": "{\"id\":\"é\"}"
+                }
+              }
+            ],
+            "reasoning_content": "fixture-private-reasoning"
+          }
+        ],
+        "model": "fixture-model",
+        "usage": {
+          "prompt_tokens": 12,
+          "completion_tokens": 8
+        },
+        "id": "chat-fixture",
+        "stop_reason": "tool_calls"
+      },
+      "continued_messages": [
+        {
+          "role": "system",
+          "content": "Initial system policy"
+        },
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        },
+        {
+          "role": "assistant",
+          "content": "Résultat vérifié — 日本語",
+          "tool_calls": [
+            {
+              "id": "call-1",
+              "type": "function",
+              "function": {
+                "name": "catalog_read",
+                "arguments": "{\"id\":\"é\"}"
+              }
+            }
+          ],
+          "reasoning_content": "fixture-private-reasoning"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call-1",
+          "content": "{\"value\":\"é\",\"ordinal\":0}"
+        }
+      ],
+      "continued_payload": {
+        "model": "fixture-model",
+        "stream": true,
+        "temperature": 0.2,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Post-tool system policy"
+          },
+          {
+            "role": "user",
+            "content": "Commande à vérifier"
+          },
+          {
+            "role": "assistant",
+            "content": "Je vérifie."
+          },
+          {
+            "role": "assistant",
+            "content": "Précision intermédiaire."
+          },
+          {
+            "role": "assistant",
+            "content": "Résultat vérifié — 日本語",
+            "tool_calls": [
+              {
+                "id": "call-1",
+                "type": "function",
+                "function": {
+                  "name": "catalog_read",
+                  "arguments": "{\"id\":\"é\"}"
+                }
+              }
+            ],
+            "reasoning_content": "fixture-private-reasoning"
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call-1",
+            "content": "{\"value\":\"é\",\"ordinal\":0}"
+          }
+        ],
+        "max_tokens": 2048,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "stream_options": {
+          "include_usage": true
+        },
+        "reasoning_effort": "high"
+      },
+      "deltas": [
+        "Résultat vérifié — 日本語"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": true,
+          "temperature": 0.2,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Updated system policy"
+            },
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "max_tokens": 2048,
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "catalog_read",
+                "description": "Consulter le catalogue",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          ],
+          "stream_options": {
+            "include_usage": true
+          },
+          "reasoning_effort": "high"
+        }
+      ]
+    },
+    "chat-no-done": {
+      "initial": [
+        {
+          "role": "system",
+          "content": "Initial system policy"
+        },
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_stream_truncated",
+        "message": "Le moteur n’a pas terminé sa réponse. Le résultat partiel est conservé."
+      },
+      "deltas": [
+        "Résultat vérifié — 日本語"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": true,
+          "temperature": 0.2,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Updated system policy"
+            },
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "max_tokens": 2048,
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "catalog_read",
+                "description": "Consulter le catalogue",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          ],
+          "stream_options": {
+            "include_usage": true
+          },
+          "reasoning_effort": "high"
+        }
+      ]
+    },
+    "chat-multiple-choices": {
+      "initial": [
+        {
+          "role": "system",
+          "content": "Initial system policy"
+        },
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_multiple_choices_not_supported",
+        "message": "Le moteur a renvoyé une réponse inexploitable."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": true,
+          "temperature": 0.2,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Updated system policy"
+            },
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "max_tokens": 2048,
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "catalog_read",
+                "description": "Consulter le catalogue",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          ],
+          "stream_options": {
+            "include_usage": true
+          },
+          "reasoning_effort": "high"
+        }
+      ]
+    },
+    "chat-content-filter": {
+      "initial": [
+        {
+          "role": "system",
+          "content": "Initial system policy"
+        },
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_response_incomplete",
+        "message": "Le moteur n’a pas terminé sa réponse. Le résultat partiel est conservé."
+      },
+      "deltas": [
+        "Résultat vérifié — 日本語"
+      ],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Updated system policy"
+            },
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "max_tokens": 2048,
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "catalog_read",
+                "description": "Consulter le catalogue",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          ],
+          "reasoning_effort": "high"
+        }
+      ]
+    },
+    "http-400": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_request_rejected",
+        "message": "La connexion au moteur n’a pas pu terminer cette demande."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "http-401": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_credentials_rejected",
+        "message": "La connexion au moteur n’a pas pu terminer cette demande."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "http-403": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_credentials_rejected",
+        "message": "La connexion au moteur n’a pas pu terminer cette demande."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "http-404": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_model_or_endpoint_unavailable",
+        "message": "La connexion au moteur n’a pas pu terminer cette demande."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "http-429": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_rate_limited",
+        "message": "La connexion au moteur n’a pas pu terminer cette demande."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "http-500": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_unavailable",
+        "message": "La connexion au moteur n’a pas pu terminer cette demande."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "invalid-utf8": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_response_invalid",
+        "message": "Le moteur a renvoyé une réponse inexploitable."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "duplicate-json-keys": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_response_invalid",
+        "message": "Le moteur a renvoyé une réponse inexploitable."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "bounded-response": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_response_too_large",
+        "message": "Le moteur a renvoyé une réponse inexploitable."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    },
+    "stream-unclosed-frame": {
+      "initial": [
+        {
+          "role": "user",
+          "content": "Commande à vérifier"
+        },
+        {
+          "role": "assistant",
+          "content": "Je vérifie."
+        },
+        {
+          "role": "assistant",
+          "content": "Précision intermédiaire."
+        }
+      ],
+      "error": {
+        "code": "api_stream_truncated",
+        "message": "Le moteur a renvoyé une réponse inexploitable."
+      },
+      "deltas": [],
+      "payloads": [
+        {
+          "model": "fixture-model",
+          "stream": false,
+          "temperature": 0.2,
+          "input": [
+            {
+              "role": "user",
+              "content": "Commande à vérifier"
+            },
+            {
+              "role": "assistant",
+              "content": "Je vérifie."
+            },
+            {
+              "role": "assistant",
+              "content": "Précision intermédiaire."
+            }
+          ],
+          "instructions": "Updated system policy",
+          "store": false,
+          "max_output_tokens": 2048,
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "catalog_read",
+              "description": "Consulter le catalogue",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "reasoning": {
+            "effort": "high",
+            "mode": "pro"
+          }
+        }
+      ]
+    }
+  }
+}

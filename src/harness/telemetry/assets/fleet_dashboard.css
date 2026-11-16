@@ -1,0 +1,347 @@
+/* Dashboard de consommation de la flotte — feuille de style.
+ *
+ * Inlinée verbatim dans le HTML produit par scripts/fleet_dashboard.py. Elle
+ * vit dans un fichier séparé pour rester relisible et diffable ; il n'y a pas
+ * d'étape de construction.
+ *
+ * PALETTE — deux emplacements catégoriels, accordés au violet du PDF
+ * (md_to_pdf.py, thème « violet »). Deux suffisent : aucune vue ne porte plus
+ * de deux séries à la fois. Le violet désigne toujours le sujet (le harnais,
+ * la dépense), l'orange toujours son vis-à-vis (l'accès direct, le cumul).
+ *
+ *   emplacement 1 — violet : clair #4a3aa7   sombre #9085e9
+ *   emplacement 2 — orange : clair #eb6834   sombre #d95926
+ *
+ * Les deux jeux sont *choisis* pour leur fond, pas déduits l'un de l'autre.
+ * Validation (skill dataviz, node scripts/validate_palette.js, --pairs all) :
+ *
+ *   clair  (surface #fcfcfb) : bande de clarté PASS · plancher de chroma PASS
+ *                              séparation DVC PASS ΔE 29,5 (protan) · 37,2 (tritan)
+ *                              vision normale PASS ΔE 37,6 · contraste PASS ≥ 3:1
+ *   sombre (surface #1a1a19) : bande de clarté PASS · plancher de chroma PASS
+ *                              séparation DVC PASS ΔE 26,0 (deutan) · 25,8 (tritan)
+ *                              vision normale PASS ΔE 27,0 · contraste PASS ≥ 3:1
+ *
+ * Un troisième emplacement a été essayé (bleu #2a78d6 / #3987e5) puis écarté :
+ * en mode sombre, le bleu et le violet tombent à ΔE 1,9 en protanopie et 9,8 en
+ * vision normale — sous les deux planchers. Ne pas le réintroduire sans
+ * repasser le validateur.
+ */
+
+:root {
+  color-scheme: light;
+  --surface: #fcfcfb;
+  --card: #ffffff;
+  --card-alt: #f6f5f2;
+  --border: #e4e3de;
+  --grid: #eceae5;
+  --text: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #77766f;
+  --series-1: #4a3aa7;
+  --series-1-soft: #ded9f4;
+  --series-2: #eb6834;
+  --series-2-soft: #fbdccf;
+  --shadow: 0 1px 2px rgba(11, 11, 11, .06);
+  --radius: 10px;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #1a1a19;
+    --card: #232322;
+    --card-alt: #2a2a28;
+    --border: #3a3a37;
+    --grid: #2e2e2b;
+    --text: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #95948b;
+    --series-1: #9085e9;
+    --series-1-soft: #332e57;
+    --series-2: #d95926;
+    --series-2-soft: #4a2716;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #1a1a19;
+  --card: #232322;
+  --card-alt: #2a2a28;
+  --border: #3a3a37;
+  --grid: #2e2e2b;
+  --text: #ffffff;
+  --text-secondary: #c3c2b7;
+  --text-muted: #95948b;
+  --series-1: #9085e9;
+  --series-1-soft: #332e57;
+  --series-2: #d95926;
+  --series-2-soft: #4a2716;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: 15px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px 72px; }
+
+/* ── En-tête et filtres ─────────────────────────────────────────────────── */
+
+.masthead { padding: 32px 0 18px; }
+.masthead h1 { margin: 0 0 6px; font-size: 27px; letter-spacing: -.015em; }
+.masthead .sub { color: var(--text-secondary); font-size: 14px; }
+.masthead .sub b { color: var(--text); font-weight: 600; }
+
+.toolbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+  padding: 12px 0; margin-bottom: 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.toolbar .field { display: flex; flex-direction: column; gap: 4px; }
+.toolbar label {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--text-muted);
+}
+.toolbar select, .toolbar button {
+  font: inherit; font-size: 13px;
+  color: var(--text); background: var(--card);
+  border: 1px solid var(--border); border-radius: 7px;
+  padding: 6px 9px;
+}
+/* Pas de hauteur fixe : `size="4"` demande quatre lignes visibles, et une
+ * hauteur en pixels en rognait la quatrième. On laisse l'attribut décider. */
+.toolbar select[multiple] { min-width: 190px; height: auto; padding: 4px; }
+/* Un `option` n'hérite pas du fond de son `select` : il retombe sur les
+ * couleurs de widget du système, et sous thème sombre la liste des comptes
+ * virait au cyan sur noir. On la peint donc explicitement. Le `box-shadow`
+ * intérieur double la teinte de sélection, que Firefox refuse de prendre du
+ * `background-color` seul. */
+.toolbar select option { background: var(--card); color: var(--text); }
+.toolbar select option:checked {
+  background: var(--series-1-soft); color: var(--text);
+  box-shadow: 0 0 10px 100px var(--series-1-soft) inset;
+}
+.toolbar button { cursor: pointer; }
+.toolbar button:hover { border-color: var(--series-1); }
+.toolbar .spacer { flex: 1 1 auto; }
+.toolbar .state {
+  font-size: 12.5px; color: var(--text-secondary);
+  padding-bottom: 7px;
+}
+.toolbar .state b { color: var(--text); }
+
+nav.anchors {
+  display: flex; flex-wrap: wrap; gap: 6px 8px;
+  margin: 0 0 26px; padding: 0; list-style: none;
+  font-size: 12.5px;
+}
+nav.anchors a {
+  color: var(--text-secondary); text-decoration: none;
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 3px 10px; background: var(--card);
+}
+nav.anchors a:hover { color: var(--series-1); border-color: var(--series-1); }
+
+/* ── Sections et cartes ─────────────────────────────────────────────────── */
+
+section { margin: 0 0 34px; scroll-margin-top: 84px; }
+section > h2 {
+  margin: 0 0 4px; font-size: 20px; letter-spacing: -.01em;
+  padding-bottom: 6px; border-bottom: 2px solid var(--series-1);
+  display: inline-block;
+}
+section > p.lede { margin: 10px 0 16px; color: var(--text-secondary); max-width: 78ch; }
+h3 { margin: 26px 0 10px; font-size: 15.5px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.card > h4 {
+  margin: 0 0 12px; font-size: 13px; font-weight: 600;
+  color: var(--text-secondary);
+}
+.grid { display: grid; gap: 14px; }
+.grid.k4 { grid-template-columns: repeat(4, 1fr); }
+.grid.k3 { grid-template-columns: repeat(3, 1fr); }
+.grid.k2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 900px) {
+  .grid.k4 { grid-template-columns: repeat(2, 1fr); }
+  .grid.k3, .grid.k2 { grid-template-columns: 1fr; }
+}
+
+.kpi { padding: 14px 16px; }
+.kpi .label {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--text-muted); margin-bottom: 6px;
+}
+.kpi .value {
+  font-size: 25px; font-weight: 650; letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.kpi .note { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.kpi.lead .value { color: var(--series-1); font-size: 30px; }
+
+ul.takeaways { margin: 14px 0 0; padding-left: 0; list-style: none; }
+ul.takeaways li {
+  border-left: 3px solid var(--series-1);
+  padding: 2px 0 2px 13px; margin-bottom: 11px;
+  color: var(--text-secondary); max-width: 84ch;
+}
+ul.takeaways li b, p b, td b { color: var(--text); font-weight: 620; }
+
+.scope {
+  display: inline-block; font-size: 11.5px; border-radius: 6px;
+  padding: 2px 8px; margin: 0 0 12px;
+  background: var(--card-alt); color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.scope.off { border-style: dashed; }
+
+.empty {
+  padding: 22px 18px; text-align: center;
+  color: var(--text-secondary); font-size: 14px;
+  border: 1px dashed var(--border); border-radius: var(--radius);
+}
+
+.note { font-size: 13px; color: var(--text-secondary); max-width: 84ch; }
+.note + .note { margin-top: 9px; }
+
+/* ── Légendes ───────────────────────────────────────────────────────────── */
+
+/* Le glossaire d'un tableau : ce que chaque colonne mesure et d'où le chiffre
+ * vient. Replié par défaut — il doit être là quand on doute d'un intitulé,
+ * pas s'interposer entre deux tableaux quand on ne doute pas. */
+.legende {
+  margin-top: 12px; font-size: 13px; color: var(--text-secondary);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--card-alt);
+}
+.legende > summary {
+  padding: 8px 12px; cursor: pointer; list-style: none;
+  font-size: 12px; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--text-muted); user-select: none;
+}
+/* Le triangle par défaut est rendu par `::-webkit-details-marker` sur les
+ * moteurs WebKit et par `::marker` ailleurs : les deux règles sont
+ * nécessaires, aucune n'est redondante. */
+.legende > summary::-webkit-details-marker { display: none; }
+.legende > summary::marker { content: ""; }
+.legende > summary::before {
+  content: "▸ "; display: inline-block; width: 1.1em;
+  transition: transform .12s ease;
+}
+.legende[open] > summary::before { content: "▾ "; }
+.legende > summary:hover { color: var(--text); }
+.legende > summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: -2px; }
+.legende ul {
+  margin: 0; padding: 0 14px 12px 30px; max-width: 96ch;
+  border-top: 1px solid var(--border); padding-top: 10px;
+}
+.legende li { margin: 0 0 7px; line-height: 1.5; }
+.legende li:last-child { margin-bottom: 0; }
+.legende b { color: var(--text); }
+
+/* ── Tableaux ───────────────────────────────────────────────────────────── */
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+caption {
+  caption-side: top; text-align: left; padding: 0 0 9px;
+  font-size: 12.5px; color: var(--text-muted);
+}
+th, td {
+  padding: 7px 10px; text-align: right;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+th:first-child, td:first-child { text-align: left; white-space: normal; }
+/* Les cellules sont en `nowrap` : un montant coupé en deux lignes ne se lit
+ * pas. Une colonne de phrases, elle, doit revenir à la ligne — sans quoi le
+ * tableau des leviers déborde hors de la page. Règle posée après celle du
+ * premier enfant : à spécificité égale, c'est la dernière qui l'emporte. */
+th.prose, td.prose { text-align: left; white-space: normal; min-width: 14ch; }
+thead th {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--text-muted); font-weight: 600; border-bottom-width: 2px;
+}
+/* `th` autant que `td` : la première cellule de chaque ligne est un
+ * `th scope="row"`, et l'oublier laissait un trait résiduel sous la dernière
+ * ligne — une seule cellule soulignée, ce qui se voit. */
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: none; }
+tbody tr:hover td { background: var(--card-alt); }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+td code { color: var(--text-secondary); }
+
+/* ── Graphiques ─────────────────────────────────────────────────────────── */
+
+figure { margin: 0 0 14px; }
+figcaption { font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px; }
+svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
+svg.chart .axis { stroke: var(--border); stroke-width: 1; }
+svg.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+svg.chart text { fill: var(--text-secondary); font-size: 11px; font-family: var(--sans); }
+svg.chart text.value { fill: var(--text); font-variant-numeric: tabular-nums; }
+svg.chart text.muted { fill: var(--text-muted); }
+svg.chart .s1 { fill: var(--series-1); }
+svg.chart .s2 { fill: var(--series-2); }
+svg.chart .s1-line { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linecap: round; }
+svg.chart .s2-line { fill: none; stroke: var(--series-2); stroke-width: 2; stroke-linecap: round; }
+svg.chart .marker { stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
+svg.chart .hit { fill: transparent; cursor: default; }
+svg.chart .hit:hover + .mark, svg.chart .mark.hot { opacity: .78; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 10px; font-size: 12.5px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+.legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.legend i.s1 { background: var(--series-1); }
+.legend i.s2 { background: var(--series-2); }
+.legend i.partial {
+  background: repeating-linear-gradient(45deg,
+    var(--series-1) 0 2px, var(--series-1-soft) 2px 4px);
+}
+
+#tip {
+  position: fixed; z-index: 60; pointer-events: none; opacity: 0;
+  transition: opacity .08s linear;
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  padding: 8px 11px; font-size: 12.5px; max-width: 280px;
+}
+#tip .t { font-weight: 620; margin-bottom: 3px; }
+#tip .r { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+footer {
+  margin-top: 46px; padding-top: 16px; border-top: 1px solid var(--border);
+  font-size: 12.5px; color: var(--text-muted);
+}
+
+/* ── Impression ─────────────────────────────────────────────────────────── */
+
+@media print {
+  :root {
+    color-scheme: light;
+    --surface: #ffffff; --card: #ffffff; --card-alt: #ffffff;
+    --border: #b8b7b2; --grid: #dddcd8;
+    --text: #000000; --text-secondary: #333333; --text-muted: #555555;
+    --shadow: none;
+  }
+  .toolbar, nav.anchors { display: none; }
+  body { font-size: 11pt; }
+  section { break-inside: avoid-page; }
+  .card { break-inside: avoid; }
+}

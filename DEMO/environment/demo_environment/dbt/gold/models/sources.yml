@@ -1,0 +1,42 @@
+version: 2
+sources:
+  - name: silver
+    schema: integration
+    tables:
+      - name: contract
+      - name: contract_item
+      - name: contract_organisation
+      - name: contract_supplier
+      - name: contract_version
+      - name: credit_note_allocation
+      - name: d_company
+      - name: d_cost_center
+      - name: d_country
+      - name: d_currency
+      - name: d_establishment
+      - name: d_organisation
+      - name: d_product
+      - name: d_product_category
+      - name: d_region
+      - name: d_supplier
+      - name: d_supplier_group
+      - name: d_unit
+      - name: d_user
+      - name: document_revision
+      - name: entity_identity
+      - name: entity_lineage
+      - name: exchange_rate
+      - name: goods_receipt
+      - name: goods_receipt_item
+      - name: invoice
+      - name: invoice_accounting_allocation
+      - name: invoice_item
+      - name: invoice_order_allocation
+      - name: invoice_receipt_allocation
+      - name: payment
+      - name: payment_invoice_allocation
+      - name: purchase_order
+      - name: purchase_order_accounting_allocation
+      - name: purchase_order_item
+      - name: security_organisation_access
+      - name: source_identity_map

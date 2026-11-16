@@ -1,0 +1,51 @@
+--- upstream/apps/web/src/components/chat/MarkdownTable.tsx
++++ product/apps/web/src/components/chat/MarkdownTable.tsx
+@@ -11,16 +11,17 @@
+ import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+ import { ScrollArea } from "../ui/scroll-area";
+ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+-import { reportMarkdownActionFailure } from "./markdownActionFailure";
+ 
+ export function MarkdownTable({ children, ...props }: ComponentProps<"table">) {
+   const containerRef = useRef<HTMLDivElement | null>(null);
+-  const { copyToClipboard, isCopied: copied } = useCopyToClipboard<"markdown" | "csv">({
++  const { copyToClipboard, isCopied: copied } = useCopyToClipboard<
++    "markdown" | "csv"
++  >({
+     timeout: 1200,
+     onError: (cause, format) =>
+-      reportMarkdownActionFailure({ operation: "copy-table", format }, cause),
++      console.warn("La copie du tableau n’a pas abouti."),
+   });
+-  const copyLabel = copied ? "Copied" : "Copy table";
++  const copyLabel = copied ? "Copié" : "Copier le tableau";
+ 
+   const handleCopy = (format: "markdown" | "csv") => {
+     const table = containerRef.current?.querySelector("table");
+@@ -35,7 +36,12 @@
+ 
+   return (
+     <div ref={containerRef} className="chat-markdown-table-container">
+-      <ScrollArea radius="none" chainVerticalScroll scrollFade className="w-full max-w-full">
++      <ScrollArea
++        radius="none"
++        chainVerticalScroll
++        scrollFade
++        className="w-full max-w-full"
++      >
+         <table {...props}>{children}</table>
+       </ScrollArea>
+       {/* Stays within the row's px-1: the chat lane clips sideways overflow. */}
+@@ -61,8 +67,10 @@
+             <TooltipPopup side="top">{copyLabel}</TooltipPopup>
+           </Tooltip>
+           <MenuPopup align="end">
+-            <MenuItem onClick={() => handleCopy("markdown")}>Copy as Markdown</MenuItem>
+-            <MenuItem onClick={() => handleCopy("csv")}>Copy as CSV</MenuItem>
++            <MenuItem onClick={() => handleCopy("markdown")}>
++              Copier en Markdown
++            </MenuItem>
++            <MenuItem onClick={() => handleCopy("csv")}>Copier en CSV</MenuItem>
+           </MenuPopup>
+         </Menu>
+       </div>

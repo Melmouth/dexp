@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+usage() {
+    cat <<'EOF'
+Usage : reboot-harness.bsh --config SERVER.json --workspace ESPACE
+       reboot-harness.bsh --config SERVER.json --workspace ESPACE --apply
+         --operator IDENTITE --key CLE --backup DOSSIER_NEUF [--start /chemin/lanceur]
+
+Par défaut, affiche l'inventaire sans écrire. Avec --apply, le backend doit
+être arrêté. L'espace nommé repart sans conversation active, annotation ni
+jointure métier. Le backend peut redémarrer avec le lanceur indiqué.
+Définir HARNESS_PRODUCT_BIN pour sélectionner un binaire installé.
+EOF
+}
+
+config=
+workspace=
+operator=
+key=
+backup=
+launcher=
+apply=0
+while (($#)); do
+    case "$1" in
+        --help|-h) usage; exit 0 ;;
+        --apply) apply=1; shift ;;
+        --config|--workspace|--operator|--key|--backup|--start)
+            if (($# < 2)) || [[ -z $2 || $2 == --* ]]; then
+                printf 'Valeur requise pour %s\n' "$1" >&2
+                exit 2
+            fi
+            case "$1" in
+                --config) config=$2 ;;
+                --workspace) workspace=$2 ;;
+                --operator) operator=$2 ;;
+                --key) key=$2 ;;
+                --backup) backup=$2 ;;
+                --start) launcher=$2 ;;
+            esac
+            shift 2 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+done
+
+if [[ -z $config || -z $workspace ]]; then
+    usage >&2
+    exit 2
+fi
+product=${HARNESS_PRODUCT_BIN:-harness-product}
+if (( ! apply )); then
+    if [[ -n $operator || -n $key || -n $backup || -n $launcher ]]; then
+        usage >&2
+        exit 2
+    fi
+    exec "$product" preview-reset --config "$config" --workspace-id "$workspace"
+fi
+if [[ -z $operator || -z $key || -z $backup ]]; then
+    usage >&2
+    exit 2
+fi
+if [[ -n $launcher && ( $launcher != /* || ! -f $launcher || ! -x $launcher ) ]]; then
+    printf 'Le lanceur doit désigner un fichier exécutable par chemin absolu.\n' >&2
+    exit 2
+fi
+
+"$product" reset-knowledge --config "$config" --workspace-id "$workspace" \
+    --operator-id "$operator" --idempotency-key "$key" --backup-output "$backup" \
+    --quiescent --confirm-reset-knowledge --retire-conversations
+if [[ -n $launcher ]]; then
+    exec "$launcher"
+fi

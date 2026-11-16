@@ -1,0 +1,24 @@
+{
+  "name": "procurement_gold",
+  "version": "1.0.0",
+  "config-version": 2,
+  "profile": "procurement",
+  "model-paths": [
+    "models"
+  ],
+  "macro-paths": [
+    "macros"
+  ],
+  "test-paths": [
+    "tests"
+  ],
+  "models": {
+    "procurement_gold": {
+      "+post-hook": "analyze {{ this }}",
+      "gold": {
+        "+schema": "gold_build",
+        "+materialized": "table"
+      }
+    }
+  }
+}

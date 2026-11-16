@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "connector": "flow",
+  "snapshot_id": "example-v1",
+  "observed_at": "2026-11-03T00:00:00.000000+00:00",
+  "complete": true,
+  "nodes": [
+    {
+      "id": "data://flow/main/raw_orders",
+      "kind": "dataset",
+      "name": "raw_orders",
+      "namespace": "main",
+      "properties": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "customer_id",
+            "type": "integer"
+          },
+          {
+            "name": "amount",
+            "type": "decimal"
+          }
+        ]
+      },
+      "provenance": {
+        "ref": "example:workflow-export",
+        "method": "declared",
+        "confidence": null
+      }
+    },
+    {
+      "id": "data://flow/main/orders",
+      "kind": "dataset",
+      "name": "orders",
+      "namespace": "main",
+      "properties": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "customer_id",
+            "type": "integer"
+          },
+          {
+            "name": "amount",
+            "type": "decimal"
+          }
+        ]
+      },
+      "provenance": {
+        "ref": "example:workflow-export",
+        "method": "declared",
+        "confidence": null
+      }
+    },
+    {
+      "id": "data://flow/main/customers",
+      "kind": "dataset",
+      "name": "customers",
+      "namespace": "main",
+      "properties": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ]
+      },
+      "provenance": {
+        "ref": "example:workflow-export",
+        "method": "declared",
+        "confidence": null
+      }
+    },
+    {
+      "id": "etl://flow/operations/prepare_orders",
+      "kind": "operation",
+      "name": "prepare_orders",
+      "namespace": "",
+      "properties": {
+        "operation_type": "projection",
+        "language": "sql",
+        "expression": "SELECT id, customer_id, amount FROM raw_orders"
+      },
+      "provenance": {
+        "ref": "example:workflow-export",
+        "method": "declared",
+        "confidence": null
+      }
+    },
+    {
+      "id": "etl://flow/pipelines/orders",
+      "kind": "pipeline",
+      "name": "orders",
+      "namespace": "",
+      "properties": {},
+      "provenance": {
+        "ref": "example:workflow-export",
+        "method": "declared",
+        "confidence": null
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "urn:example:read-orders",
+      "source": "data://flow/main/raw_orders",
+      "target": "etl://flow/operations/prepare_orders",
+      "kind": "reads",
+      "properties": {},
+      "provenance": {
+        "ref": "example:workflow-export",
+        "method": "declared",
+        "confidence": null
+      }
+    },
+    {
+      "id": "urn:example:write-orders",
+      "source": "etl://flow/operations/prepare_orders",
+      "target": "data://flow/main/orders",
+      "kind": "writes",
+      "properties": {},
+      "provenance": {
+        "ref": "example:workflow-export",
+        "method": "declared",
+        "confidence": null
+      }
+    },
+    {
+      "id": "urn:example:contains-operation",
+      "source": "etl://flow/pipelines/orders",
+      "target": "etl://flow/operations/prepare_orders",
+      "kind": "contains",
+      "properties": {},
+      "provenance": {
+        "ref": "example:workflow-export",
+        "method": "declared",
+        "confidence": null
+      }
+    },
+    {
+      "id": "urn:example:customer-join",
+      "source": "data://flow/main/orders",
+      "target": "data://flow/main/customers",
+      "kind": "join",
+      "properties": {
+        "columns": [
+          {
+            "source": "customer_id",
+            "target": "id"
+          }
+        ],
+        "cardinality": "N:1",
+        "predicate": "orders.customer_id = customers.id"
+      },
+      "provenance": {
+        "ref": "example:workflow-export",
+        "method": "declared",
+        "confidence": null
+      }
+    }
+  ]
+}

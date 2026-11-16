@@ -1,0 +1,8 @@
+name = "generic-data"
+description = "Exploration de sources configurées avec preuves et connaissances confirmées"
+instructions = "Ne pas inventer de table, de métrique ou de lignage. Rechercher le catalogue, mesurer les données et distinguer observations, hypothèses et annotations proposées."
+
+[capabilities]
+read = ["data.search", "data.profile", "data.query", "data.lineage", "data.investigate"]
+write = ["data.refresh", "data.annotate", "data.relate", "data.threshold"]
+approve = ["data.confirm"]

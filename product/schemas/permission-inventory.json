@@ -1,0 +1,1250 @@
+{
+  "schema_version": 1,
+  "product_version": "0.9.0",
+  "permissions": {
+    "product.admin": "Administrer le produit",
+    "profile.manage": "Administrer les profils d’autorisation",
+    "identity.manage": "Administrer les affectations des comptes",
+    "workspace.manage": "Administrer les espaces autorisés",
+    "verification.profile.manage": "Choisir le profil de vérification",
+    "conversation.read": "Consulter les conversations autorisées",
+    "conversation.execute": "Converser avec les sources autorisées",
+    "conversation.share": "Partager une conversation autorisée",
+    "conversation.rename": "Renommer sa conversation",
+    "conversation.delete": "Supprimer sa conversation",
+    "connection.use": "Utiliser et gérer sa connexion modèle autorisée",
+    "source.activate": "Activer une source protégée autorisée",
+    "knowledge.propose": "Autoriser les propositions de l’IA",
+    "knowledge.accept": "Accepter ses propositions",
+    "knowledge.consult": "Consulter les connaissances autorisées",
+    "knowledge.exploit.personal": "Exploiter ses connaissances personnelles",
+    "knowledge.exploit.certified": "Exploiter les connaissances certifiées",
+    "knowledge.review": "Examiner les connaissances à certifier",
+    "knowledge.certify": "Certifier une connaissance",
+    "knowledge.policy.manage": "Définir la diffusion des connaissances",
+    "knowledge.withdraw": "Retirer une certification",
+    "knowledge.archive": "Archiver une connaissance",
+    "document.read": "Lire les documents autorisés",
+    "document.upload": "Partager des documents dans une conversation",
+    "document.extract": "Préparer la lecture des documents",
+    "document.write": "Créer et versionner des documents Markdown dans la conversation",
+    "document.render": "Produire des PDF dans la conversation",
+    "source.inspect": "Consulter les objets sources",
+    "source.sample": "Consulter un échantillon autorisé"
+  },
+  "templates": {
+    "admin": {
+      "label": "Admin",
+      "permissions": [
+        "connection.use",
+        "conversation.delete",
+        "conversation.execute",
+        "conversation.read",
+        "conversation.rename",
+        "conversation.share",
+        "document.extract",
+        "document.read",
+        "document.render",
+        "document.upload",
+        "document.write",
+        "identity.manage",
+        "knowledge.accept",
+        "knowledge.consult",
+        "knowledge.exploit.certified",
+        "knowledge.exploit.personal",
+        "knowledge.propose",
+        "product.admin",
+        "profile.manage",
+        "source.activate",
+        "source.inspect",
+        "source.sample",
+        "verification.profile.manage",
+        "workspace.manage"
+      ]
+    },
+    "user": {
+      "label": "User",
+      "permissions": [
+        "connection.use",
+        "conversation.delete",
+        "conversation.execute",
+        "conversation.read",
+        "conversation.rename",
+        "conversation.share",
+        "document.extract",
+        "document.read",
+        "document.render",
+        "document.upload",
+        "document.write",
+        "knowledge.accept",
+        "knowledge.consult",
+        "knowledge.exploit.certified",
+        "knowledge.exploit.personal",
+        "knowledge.propose",
+        "source.activate",
+        "source.inspect",
+        "source.sample"
+      ]
+    },
+    "viewer": {
+      "label": "Viewer",
+      "permissions": [
+        "conversation.read",
+        "document.read",
+        "knowledge.consult",
+        "source.inspect"
+      ]
+    },
+    "steward": {
+      "label": "AI Steward",
+      "permissions": [
+        "knowledge.archive",
+        "knowledge.certify",
+        "knowledge.consult",
+        "knowledge.policy.manage",
+        "knowledge.review",
+        "knowledge.withdraw"
+      ]
+    }
+  },
+  "http_surfaces": [
+    {
+      "method": "GET",
+      "path": "/api/v1/about",
+      "boundary": "public",
+      "authority": "public.read",
+      "implementation": "src/harness/product/app.py:about"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/profiles/{profile_id}",
+      "boundary": "human",
+      "authority": "(product.admin AND profile.manage) (scoped) OR operator_group",
+      "implementation": "src/harness/product/admin_routes.py:profile"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/revoke",
+      "boundary": "operator",
+      "authority": "operator_group",
+      "implementation": "src/harness/product/app.py:revoke"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/state",
+      "boundary": "human",
+      "authority": "product.admin (scoped) OR operator_group",
+      "implementation": "src/harness/product/admin_routes.py:state"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/users",
+      "boundary": "human",
+      "authority": "(product.admin AND identity.manage) (scoped) OR operator_group",
+      "implementation": "src/harness/product/admin_routes.py:create_user"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/users/{user_id}/assignments",
+      "boundary": "human",
+      "authority": "(product.admin AND identity.manage) (scoped) OR operator_group",
+      "implementation": "src/harness/product/admin_routes.py:assignment"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/workspaces/{workspace_id}",
+      "boundary": "human",
+      "authority": "(product.admin AND workspace.manage) (scoped) OR operator_group",
+      "implementation": "src/harness/product/admin_routes.py:workspace"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/workspaces/{workspace_id}/knowledge-policy",
+      "boundary": "human",
+      "authority": "knowledge.policy.manage (scoped)",
+      "implementation": "src/harness/product/admin_routes.py:policy"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/workspaces/{workspace_id}/verification-profile",
+      "boundary": "human",
+      "authority": "(product.admin AND verification.profile.manage) (scoped) OR operator_group",
+      "implementation": "src/harness/product/admin_routes.py:verification"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/artifacts/{artifact_id}/content",
+      "boundary": "human",
+      "authority": "conversation.read AND current_source_and_knowledge_dependencies AND (document.read for Markdown and PDF)",
+      "implementation": "src/harness/product/artifacts.py:content"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/capabilities",
+      "boundary": "human",
+      "authority": "workspace.current_access AND current_tool_grants",
+      "implementation": "src/harness/product/app.py:capabilities"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/connections",
+      "boundary": "human",
+      "authority": "workspace.current_access AND own_connection_or_usage",
+      "implementation": "src/harness/product/provider_routes.py:connections"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/decisions/{decision_id}",
+      "boundary": "human",
+      "authority": "own_task AND exact_action_fingerprint AND current_binding",
+      "implementation": "src/harness/product/app.py:decide"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/identities",
+      "boundary": "local_demo",
+      "authority": "loopback_demo_identity_only",
+      "implementation": "src/harness/product/demo.py:demo_identities"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/demo/identity",
+      "boundary": "local_demo",
+      "authority": "loopback_demo_identity_only",
+      "implementation": "src/harness/product/demo.py:demo_identity"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/document-formats",
+      "boundary": "identity",
+      "authority": "identity.current",
+      "implementation": "src/harness/product/document_routes.py:formats"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/documents/{document_id}",
+      "boundary": "human",
+      "authority": "document.read",
+      "implementation": "src/harness/product/document_routes.py:metadata"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/documents/{document_id}/content",
+      "boundary": "human",
+      "authority": "document.read",
+      "implementation": "src/harness/product/document_routes.py:content"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/documents/{document_id}/extract",
+      "boundary": "human",
+      "authority": "document.extract",
+      "implementation": "src/harness/product/document_routes.py:retry"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/documents/{document_id}/extraction",
+      "boundary": "human",
+      "authority": "document.read",
+      "implementation": "src/harness/product/document_routes.py:extraction"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me",
+      "boundary": "identity",
+      "authority": "identity.current",
+      "implementation": "src/harness/product/app.py:me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/model-catalog",
+      "boundary": "human",
+      "authority": "workspace.current_access AND own_connection_or_usage",
+      "implementation": "src/harness/product/frontend_routes.py:catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/object-references/{reference_id}",
+      "boundary": "human",
+      "authority": "source.inspect",
+      "implementation": "src/harness/product/object_reference_routes.py:reference"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/object-references/{reference_id}/sample",
+      "boundary": "human",
+      "authority": "source.sample",
+      "implementation": "src/harness/product/object_reference_routes.py:sample"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/providers/{provider}/login",
+      "boundary": "human",
+      "authority": "connection.use AND own_account",
+      "implementation": "src/harness/product/provider_routes.py:start"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/providers/{provider}/login/{login_id}",
+      "boundary": "human",
+      "authority": "connection.use AND own_account",
+      "implementation": "src/harness/product/provider_routes.py:status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/providers/{provider}/login/{login_id}/cancel",
+      "boundary": "human",
+      "authority": "connection.use AND own_account",
+      "implementation": "src/harness/product/provider_routes.py:cancel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/providers/{provider}/logout",
+      "boundary": "human",
+      "authority": "connection.use AND own_account",
+      "implementation": "src/harness/product/provider_routes.py:logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sessions",
+      "boundary": "human",
+      "authority": "conversation.read",
+      "implementation": "src/harness/product/app.py:sessions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sessions",
+      "boundary": "human",
+      "authority": "conversation.execute AND connection.use",
+      "implementation": "src/harness/product/app.py:create_session"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/sessions/{session_id}",
+      "boundary": "human",
+      "authority": "conversation.delete AND own_session",
+      "implementation": "src/harness/product/frontend_routes.py:delete"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sessions/{session_id}/artifacts",
+      "boundary": "human",
+      "authority": "conversation.read AND current_source_and_knowledge_dependencies AND (document.read for Markdown and PDF)",
+      "implementation": "src/harness/product/artifacts.py:list_artifacts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sessions/{session_id}/documents",
+      "boundary": "human",
+      "authority": "document.read",
+      "implementation": "src/harness/product/document_routes.py:documents"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sessions/{session_id}/documents",
+      "boundary": "human",
+      "authority": "document.upload",
+      "implementation": "src/harness/product/document_routes.py:upload"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sessions/{session_id}/events",
+      "boundary": "human",
+      "authority": "conversation.read AND current_source_and_knowledge_dependencies",
+      "implementation": "src/harness/product/app.py:events"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sessions/{session_id}/history",
+      "boundary": "human",
+      "authority": "conversation.read AND current_source_and_knowledge_dependencies",
+      "implementation": "src/harness/product/app.py:history_page"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sessions/{session_id}/history/items/{item_id}/content",
+      "boundary": "human",
+      "authority": "conversation.read AND current_source_and_knowledge_dependencies",
+      "implementation": "src/harness/product/app.py:history_content"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sessions/{session_id}/messages",
+      "boundary": "human",
+      "authority": "conversation.execute AND connection.use AND own_binding",
+      "implementation": "src/harness/product/app.py:message"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sessions/{session_id}/object-references/inspect",
+      "boundary": "human",
+      "authority": "source.inspect",
+      "implementation": "src/harness/product/object_reference_routes.py:inspect"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sessions/{session_id}/participants",
+      "boundary": "human",
+      "authority": "conversation.share AND owner AND recipient_current_rights",
+      "implementation": "src/harness/product/collaboration_routes.py:participants"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sessions/{session_id}/participants",
+      "boundary": "human",
+      "authority": "conversation.share AND owner AND recipient_current_rights AND (removal OR non_verification_scope)",
+      "implementation": "src/harness/product/collaboration_routes.py:participant_create"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/sessions/{session_id}/participants/{user_id}",
+      "boundary": "human",
+      "authority": "conversation.share AND owner AND recipient_current_rights",
+      "implementation": "src/harness/product/collaboration_routes.py:participant_delete"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sessions/{session_id}/participants/{user_id}",
+      "boundary": "human",
+      "authority": "conversation.share AND owner AND recipient_current_rights AND (removal OR non_verification_scope)",
+      "implementation": "src/harness/product/collaboration_routes.py:participant_update"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/sessions/{session_id}/participation",
+      "boundary": "human",
+      "authority": "own_active_participation",
+      "implementation": "src/harness/product/collaboration_routes.py:leave"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sessions/{session_id}/readmit",
+      "boundary": "human",
+      "authority": "conversation.execute AND connection.use AND own_binding",
+      "implementation": "src/harness/product/app.py:readmit"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sessions/{session_id}/stream",
+      "boundary": "human",
+      "authority": "conversation.read AND current_source_and_knowledge_dependencies",
+      "implementation": "src/harness/product/app.py:stream"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sessions/{session_id}/title",
+      "boundary": "human",
+      "authority": "conversation.rename AND own_session",
+      "implementation": "src/harness/product/frontend_routes.py:rename"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/status",
+      "boundary": "public",
+      "authority": "public.read",
+      "implementation": "src/harness/product/app.py:status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/tasks/{task_id}/cancel",
+      "boundary": "human",
+      "authority": "own_task AND conversation.read AND current_source_and_knowledge_dependencies",
+      "implementation": "src/harness/product/app.py:cancel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/tasks/{task_id}/delegate",
+      "boundary": "human",
+      "authority": "own_task AND conversation.execute AND connection.use AND own_binding",
+      "implementation": "src/harness/product/app.py:delegate"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/usage",
+      "boundary": "human",
+      "authority": "workspace.current_access AND own_connection_or_usage",
+      "implementation": "src/harness/product/frontend_routes.py:usage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspace_id}/access",
+      "boundary": "human",
+      "authority": "workspace.current_access",
+      "implementation": "src/harness/product/collaboration_routes.py:access"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspace_id}/catalog-maintenance",
+      "boundary": "human",
+      "authority": "workspace.current_access AND conversation.read AND current_source_scope",
+      "implementation": "src/harness/product/app.py:catalog_maintenance_status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspace_id}/directory",
+      "boundary": "human",
+      "authority": "knowledge.policy.manage OR identity.manage",
+      "implementation": "src/harness/product/collaboration_routes.py:directory"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspace_id}/knowledge",
+      "boundary": "human",
+      "authority": "knowledge.current_version_read_policy",
+      "implementation": "src/harness/product/knowledge_routes.py:listing"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspace_id}/knowledge/inbox",
+      "boundary": "human",
+      "authority": "workspace.current_access AND requester AND knowledge.current_version_read_policy",
+      "implementation": "src/harness/product/knowledge_routes.py:inbox"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspace_id}/knowledge/{item_id}",
+      "boundary": "human",
+      "authority": "knowledge.current_version_read_policy",
+      "implementation": "src/harness/product/knowledge_routes.py:item"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workspaces/{workspace_id}/knowledge/{item_id}/certification",
+      "boundary": "human",
+      "authority": "certify|reject: knowledge.review AND knowledge.certify; withdraw: knowledge.review AND knowledge.withdraw",
+      "implementation": "src/harness/product/knowledge_routes.py:certify"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workspaces/{workspace_id}/knowledge/{item_id}/correction",
+      "boundary": "human",
+      "authority": "(requester AND knowledge.accept) OR (non_requester AND knowledge.review)",
+      "implementation": "src/harness/product/knowledge_routes.py:correction"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workspaces/{workspace_id}/knowledge/{item_id}/decisions",
+      "boundary": "human",
+      "authority": "accept|refuse: knowledge.accept AND requester; archive: knowledge.archive AND (requester OR knowledge.review); withdraw: knowledge.withdraw AND (requester OR knowledge.review)",
+      "implementation": "src/harness/product/knowledge_routes.py:decide"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspace_id}/knowledge/{item_id}/history",
+      "boundary": "human",
+      "authority": "knowledge.current_version_read_policy",
+      "implementation": "src/harness/product/knowledge_routes.py:history"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/workspaces/{workspace_id}/knowledge/{item_id}/policy",
+      "boundary": "human",
+      "authority": "knowledge.policy.manage",
+      "implementation": "src/harness/product/knowledge_routes.py:policy"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workspaces/{workspace_id}/knowledge/{item_id}/verify",
+      "boundary": "human",
+      "authority": "knowledge.accept AND conversation.execute AND connection.use AND current_parent_read_policy_for_model AND (requester_proposal OR (historical_import AND knowledge.review AND knowledge.propose))",
+      "implementation": "src/harness/product/knowledge_routes.py:verify"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspace_id}/members",
+      "boundary": "human",
+      "authority": "identity.manage",
+      "implementation": "src/harness/product/collaboration_routes.py:members"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/workspaces/{workspace_id}/members/{user_id}",
+      "boundary": "retired",
+      "authority": "admin_profile_assignment_route_required",
+      "implementation": "src/harness/product/collaboration_routes.py:membership"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/workspaces/{workspace_id}/sources/{source_id}/activation",
+      "boundary": "human",
+      "authority": "source.activate",
+      "implementation": "src/harness/product/collaboration_routes.py:source_deactivate"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspace_id}/sources/{source_id}/activation",
+      "boundary": "human",
+      "authority": "workspace.current_access",
+      "implementation": "src/harness/product/collaboration_routes.py:source_status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workspaces/{workspace_id}/sources/{source_id}/activation",
+      "boundary": "human",
+      "authority": "source.activate",
+      "implementation": "src/harness/product/collaboration_routes.py:source_activate"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/callback",
+      "boundary": "identity",
+      "authority": "identity.proof_and_csrf",
+      "implementation": "src/harness/product/login.py:callback"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/demo/login",
+      "boundary": "identity",
+      "authority": "identity.proof_and_csrf",
+      "implementation": "src/harness/product/demo.py:local_login"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/demo/renew",
+      "boundary": "identity",
+      "authority": "identity.proof_and_csrf",
+      "implementation": "src/harness/product/demo.py:local_renew"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/desktop/confirm",
+      "boundary": "identity",
+      "authority": "identity.proof_and_csrf",
+      "implementation": "src/harness/product/login.py:desktop_confirm"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/desktop/exchange",
+      "boundary": "identity",
+      "authority": "identity.proof_and_csrf",
+      "implementation": "src/harness/product/login.py:desktop_exchange"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/desktop/start",
+      "boundary": "identity",
+      "authority": "identity.proof_and_csrf",
+      "implementation": "src/harness/product/login.py:desktop_start"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/login",
+      "boundary": "identity",
+      "authority": "identity.proof_and_csrf",
+      "implementation": "src/harness/product/demo.py:local_page"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/login",
+      "boundary": "identity",
+      "authority": "identity.proof_and_csrf",
+      "implementation": "src/harness/product/login.py:login"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "boundary": "identity",
+      "authority": "identity.proof_and_csrf",
+      "implementation": "src/harness/product/demo.py:local_logout"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "boundary": "identity",
+      "authority": "identity.proof_and_csrf",
+      "implementation": "src/harness/product/login.py:logout"
+    },
+    {
+      "method": "GET",
+      "path": "/console/{asset:path}",
+      "boundary": "public",
+      "authority": "public.read",
+      "implementation": "src/harness/product/app.py:console"
+    },
+    {
+      "method": "GET",
+      "path": "/health/live",
+      "boundary": "public",
+      "authority": "public.read",
+      "implementation": "src/harness/product/app.py:liveness"
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "boundary": "public",
+      "authority": "public.read",
+      "implementation": "src/harness/product/app.py:readiness"
+    }
+  ],
+  "model_tools": [
+    {
+      "name": "legacy.audit_table",
+      "mcp_tool_name": "audit_table",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "catalog.status",
+      "mcp_tool_name": "catalog_status",
+      "permission": "read",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.check_cardinality",
+      "mcp_tool_name": "check_cardinality",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.check_duplicates",
+      "mcp_tool_name": "check_duplicates",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.check_freshness",
+      "mcp_tool_name": "check_freshness",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.check_nulls",
+      "mcp_tool_name": "check_nulls",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.check_orphans",
+      "mcp_tool_name": "check_orphans",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.check_scd2_consistency",
+      "mcp_tool_name": "check_scd2_consistency",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.column_index_stats",
+      "mcp_tool_name": "column_index_stats",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.cost_lookup",
+      "mcp_tool_name": "cost_lookup",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.cost_rse_report",
+      "mcp_tool_name": "cost_rse_report",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.cost_set_carbon_intensity",
+      "mcp_tool_name": "cost_set_carbon_intensity",
+      "permission": "legacy.write",
+      "read_only": false,
+      "mutation_class": "configuration"
+    },
+    {
+      "name": "legacy.cost_set_price",
+      "mcp_tool_name": "cost_set_price",
+      "permission": "legacy.write",
+      "read_only": false,
+      "mutation_class": "configuration"
+    },
+    {
+      "name": "legacy.cost_set_rse_factor",
+      "mcp_tool_name": "cost_set_rse_factor",
+      "permission": "legacy.write",
+      "read_only": false,
+      "mutation_class": "configuration"
+    },
+    {
+      "name": "legacy.demonstrability_score",
+      "mcp_tool_name": "demonstrability_score",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.describe_schema",
+      "mcp_tool_name": "describe_schema",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.doc_add",
+      "mcp_tool_name": "doc_add",
+      "permission": "knowledge.propose",
+      "read_only": false,
+      "mutation_class": "technical"
+    },
+    {
+      "name": "legacy.doc_lookup",
+      "mcp_tool_name": "doc_lookup",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.doc_search",
+      "mcp_tool_name": "doc_search",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.doc_search_batch",
+      "mcp_tool_name": "doc_search_batch",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "document.render",
+      "mcp_tool_name": "document_render",
+      "permission": "document.render",
+      "read_only": false,
+      "mutation_class": "artifact"
+    },
+    {
+      "name": "legacy.etl_flow_status",
+      "mcp_tool_name": "etl_flow_status",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.etl_get_sql",
+      "mcp_tool_name": "etl_get_sql",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.etl_impact",
+      "mcp_tool_name": "etl_impact",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.etl_inspect_flow",
+      "mcp_tool_name": "etl_inspect_flow",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.etl_inspect_processor",
+      "mcp_tool_name": "etl_inspect_processor",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.etl_lineage",
+      "mcp_tool_name": "etl_lineage",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.etl_refresh_snapshot",
+      "mcp_tool_name": "etl_refresh_snapshot",
+      "permission": "legacy.write",
+      "read_only": false,
+      "mutation_class": "technical"
+    },
+    {
+      "name": "legacy.etl_search",
+      "mcp_tool_name": "etl_search",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.etl_search_sql",
+      "mcp_tool_name": "etl_search_sql",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.etl_snapshot_info",
+      "mcp_tool_name": "etl_snapshot_info",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.etl_trace_column",
+      "mcp_tool_name": "etl_trace_column",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.etl_trace_data",
+      "mcp_tool_name": "etl_trace_data",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "evidence.assess",
+      "mcp_tool_name": "evidence_assess",
+      "permission": "read",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.execute_sql",
+      "mcp_tool_name": "execute_sql",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.execute_sql_batch",
+      "mcp_tool_name": "execute_sql_batch",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.export_query_to_file",
+      "mcp_tool_name": "export_query_to_file",
+      "permission": "legacy.write",
+      "read_only": false,
+      "mutation_class": "artifact"
+    },
+    {
+      "name": "legacy.file_inspect",
+      "mcp_tool_name": "file_inspect",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.file_join",
+      "mcp_tool_name": "file_join",
+      "permission": "legacy.write",
+      "read_only": false,
+      "mutation_class": "artifact"
+    },
+    {
+      "name": "legacy.file_read",
+      "mcp_tool_name": "file_read",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.file_search",
+      "mcp_tool_name": "file_search",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.file_write",
+      "mcp_tool_name": "file_write",
+      "permission": "legacy.write",
+      "read_only": false,
+      "mutation_class": "artifact",
+      "conditional_permissions": {
+        "product_markdown_publication": "document.write"
+      }
+    },
+    {
+      "name": "legacy.find_columns",
+      "mcp_tool_name": "find_columns",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.find_join_columns",
+      "mcp_tool_name": "find_join_columns",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "harness.capabilities",
+      "mcp_tool_name": "harness_capabilities",
+      "permission": "runtime.inspect",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "harness.read_result",
+      "mcp_tool_name": "harness_read_result",
+      "permission": "runtime.inspect",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.infra_check",
+      "mcp_tool_name": "infra_check",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.km_add",
+      "mcp_tool_name": "km_add",
+      "permission": "knowledge.propose",
+      "read_only": false,
+      "mutation_class": "technical"
+    },
+    {
+      "name": "legacy.km_find_path",
+      "mcp_tool_name": "km_find_path",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.km_health_report",
+      "mcp_tool_name": "km_health_report",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.km_healthcheck",
+      "mcp_tool_name": "km_healthcheck",
+      "permission": "legacy.write",
+      "read_only": false,
+      "mutation_class": "technical"
+    },
+    {
+      "name": "legacy.km_list",
+      "mcp_tool_name": "km_list",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.km_lookup",
+      "mcp_tool_name": "km_lookup",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.km_stats",
+      "mcp_tool_name": "km_stats",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.perf_report",
+      "mcp_tool_name": "perf_report",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.preprod_activate",
+      "mcp_tool_name": "preprod_activate",
+      "permission": "legacy.write",
+      "read_only": false,
+      "mutation_class": "configuration"
+    },
+    {
+      "name": "legacy.preprod_deactivate",
+      "mcp_tool_name": "preprod_deactivate",
+      "permission": "legacy.write",
+      "read_only": false,
+      "mutation_class": "configuration"
+    },
+    {
+      "name": "legacy.preprod_status",
+      "mcp_tool_name": "preprod_status",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.profile_column",
+      "mcp_tool_name": "profile_column",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.profile_table",
+      "mcp_tool_name": "profile_table",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.quality_overview",
+      "mcp_tool_name": "quality_overview",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.quality_score",
+      "mcp_tool_name": "quality_score",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.quality_set_spof",
+      "mcp_tool_name": "quality_set_spof",
+      "permission": "knowledge.propose",
+      "read_only": false,
+      "mutation_class": "technical"
+    },
+    {
+      "name": "legacy.quality_set_threshold",
+      "mcp_tool_name": "quality_set_threshold",
+      "permission": "legacy.write",
+      "read_only": false,
+      "mutation_class": "knowledge"
+    },
+    {
+      "name": "repository.list",
+      "mcp_tool_name": "repository_list",
+      "permission": "read",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "repository.read",
+      "mcp_tool_name": "repository_read",
+      "permission": "read",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "repository.search",
+      "mcp_tool_name": "repository_search",
+      "permission": "read",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.search_columns",
+      "mcp_tool_name": "search_columns",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.search_columns_batch",
+      "mcp_tool_name": "search_columns_batch",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.smart_sample",
+      "mcp_tool_name": "smart_sample",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.usage_compare_codeburn",
+      "mcp_tool_name": "usage_compare_codeburn",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.usage_refresh_cache",
+      "mcp_tool_name": "usage_refresh_cache",
+      "permission": "legacy.write",
+      "read_only": false,
+      "mutation_class": "technical"
+    },
+    {
+      "name": "legacy.usage_report",
+      "mcp_tool_name": "usage_report",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.usage_session_cost",
+      "mcp_tool_name": "usage_session_cost",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.usage_top_sessions",
+      "mcp_tool_name": "usage_top_sessions",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.validate_join",
+      "mcp_tool_name": "validate_join",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    },
+    {
+      "name": "legacy.value_distribution",
+      "mcp_tool_name": "value_distribution",
+      "permission": "legacy",
+      "read_only": true,
+      "mutation_class": null
+    }
+  ],
+  "human_only_legacy_capabilities": [
+    "data.confirm",
+    "legacy.doc_confirm",
+    "legacy.doc_delete",
+    "legacy.km_delete"
+  ],
+  "private_mcp": {
+    "mount": "/internal",
+    "transport": "authenticated_loopback_per_binding",
+    "servers": [
+      "harness"
+    ]
+  },
+  "additional_guards": [
+    "tenant",
+    "workspace",
+    "current_source_scope",
+    "identity_expiry",
+    "requester_or_steward",
+    "exact_version",
+    "CAS",
+    "runtime_idempotency",
+    "dispatch_lease",
+    "private_event_audience",
+    "knowledge_dependencies"
+  ],
+  "source_or_model_requests": 0
+}
