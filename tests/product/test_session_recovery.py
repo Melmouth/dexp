@@ -1,6 +1,5 @@
 """Authentication expiry, task authority and the real product stream cursor."""
 import asyncio
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 import json
 import sqlite3
@@ -17,7 +16,7 @@ from backend_test import Providers, env, headers, session, signing, wait_for
 from test_demo import client as demo_client, origin, setup as demo_config
 from harness.product.app import create_product_app
 from harness.product.config import Workspace
-from harness.product.demo import DEMO_COOKIE, create_demo_app
+from harness.product.demo import DEMO_COOKIE, create_demo_app, bootstrap_demo_accounts
 from harness.product.turn_authority import require_turn_identity
 
 
@@ -153,59 +152,44 @@ def test_admitted_turn_uses_own_deadline_but_fails_on_revocation(env, condition,
         assert providers.calls == 1
 
 
-def test_demo_cookie_renewal_preserves_persona_and_existing_stream(demo_config, monkeypatch):
-    from harness.product import demo
+@pytest.mark.parametrize('reason',['expired','revoked'])
+def test_local_demo_session_expiry_and_revocation_close_existing_stream(demo_config,monkeypatch,reason):
+    from harness.product import local_login
 
-    config, raw = demo_config
-    config.write_text(json.dumps({**raw, 'max_token_age_seconds': 60}))
-    now = [int(time.time())]
-    monkeypatch.setattr(demo, 'time', SimpleNamespace(time=lambda: now[0]))
-    app = create_demo_app(config, provider_manager=Providers())
-    store = app.state.product_store
-    store.clock = lambda: now[0]
-    renew = '/auth/demo/renew'
+    config,raw=demo_config
+    config.write_text(json.dumps({**raw,'max_token_age_seconds':60}))
+    bootstrap_demo_accounts(config)
+    now=[int(time.time())]
+    monkeypatch.setattr(local_login,'time',SimpleNamespace(time=lambda:now[0]))
+    app=create_demo_app(config,provider_manager=Providers())
+    store=app.state.product_store
+    store.clock=lambda:now[0]
     with demo_client(app) as client:
-        assert client.post(renew, headers=origin()).status_code == 401
-        assert client.post('/auth/demo/login', json={}, headers=origin()).status_code == 200
-        switched = client.post('/api/v1/demo/identity', json={'id': 'user'}, headers=origin())
-        assert switched.status_code == 200
-        actor = client.get('/api/v1/me').json()
-        assert actor['display_name'] == 'Utilisateur'
-        sid = client.post('/api/v1/sessions', headers=origin(), json={
-            'workspace_id': 'business', 'provider': 'codex', 'account_id': 'personal',
+        assert client.post('/auth/local/login',json={'username':'user1','password':'1234'},headers=origin()).status_code==200
+        actor=client.get('/api/v1/me').json()
+        assert actor['display_name']=='Utilisateur 1'
+        sid=client.post('/api/v1/sessions',headers=origin(),json={
+            'workspace_id':'business','provider':'codex','account_id':'personal',
         }).json()['id']
-        opaque = client.cookies.get(DEMO_COOKIE)
-        request = stream_request(sid, {'Cookie': DEMO_COOKIE + '=' + opaque})
-        identity = app.state.login.authenticator.authenticate(app.state.login.cookie_token(request))
+        opaque=client.cookies.get(DEMO_COOKIE)
+        request=stream_request(sid,{'Cookie':DEMO_COOKIE+'='+opaque})
+        principal=app.state.login.authenticator.authenticate(app.state.login.cookie_token(request))
 
         async def scenario():
-            response = await stream_endpoint(app)(request, sid, 0, identity)
-            stream = response.body_iterator
+            response=await stream_endpoint(app)(request,sid,0,principal)
+            stream=response.body_iterator
             try:
                 assert 'session.created' in await anext(stream)
-                now[0] += 40
-                assert client.post(renew).status_code == 403
-                with ThreadPoolExecutor(2) as tabs:
-                    renewals = [tabs.submit(client.post, renew, headers=origin()) for _ in range(2)]
-                    for pending in renewals:
-                        refreshed = pending.result(timeout=5)
-                        assert refreshed.status_code == 200
-                        assert refreshed.json() == {'user_id': actor['user_id'], 'expires_at': now[0] + 60}
-                assert client.cookies.get(DEMO_COOKIE) == opaque
-                now[0] += 21
-                assert now[0] > actor['expires_at']
-                store.event(sid, 'assistant.delta', {'text': 'Le flux continue.'})
-                assert 'Le flux continue.' in await asyncio.wait_for(anext(stream), timeout=2)
-                store.revoke(actor['user_id'])
-                assert client.post(renew, headers=origin()).json()['detail']['code'] == 'identity_revoked'
-                control = await asyncio.wait_for(anext(stream), timeout=2)
-                assert 'authentication.expired' in control and 'identity_revoked' in control
+                now[0]+=40
+                store.event(sid,'assistant.delta',{'text':'Le flux continue.'})
+                assert 'Le flux continue.' in await asyncio.wait_for(anext(stream),timeout=2)
+                if reason=='expired':now[0]+=21
+                else:store.revoke(actor['user_id'])
+                control=await asyncio.wait_for(anext(stream),timeout=2)
+                assert 'authentication.expired' in control
             finally:
                 await stream.aclose()
 
         asyncio.run(scenario())
-        assert client.post('/auth/logout', headers=origin()).status_code == 200
-        assert client.post(renew, headers={**origin(), 'Cookie': DEMO_COOKIE + '=' + opaque}).status_code == 401
-        assert client.post('/auth/demo/login', json={}, headers=origin()).status_code == 200
-        now[0] += 61
-        assert client.post(renew, headers=origin()).status_code == 401
+        assert client.get('/api/v1/me').status_code==401
+        assert client.post('/auth/demo/renew',headers=origin()).status_code==404

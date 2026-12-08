@@ -13,6 +13,39 @@ export interface KnowledgePolicy {
   exploit?: string[];
   [key: string]: unknown;
 }
+export type RelationCardinality = "unknown" | "1:1" | "1:N" | "N:1" | "N:M";
+/** A server projection of recorded validation; free-form evidence is not a measurement. */
+export interface KnowledgeRelationCardinality {
+  expected: RelationCardinality;
+  status:
+    | "unmeasured"
+    | "observed"
+    | "inconclusive"
+    | "contradictory"
+    | "previous_version";
+  observation: {
+    reference: string;
+    cardinality: RelationCardinality;
+    version_id: string;
+    relation_revision: string;
+    measured_at: number | string;
+    validation_status: "valid" | "invalid" | "incomplete";
+    current_version: boolean;
+    scope: {
+      population: string;
+      source: string;
+      target: string;
+      source_rows: number | null;
+      target_rows: number | null;
+      source_grain: string[];
+      target_grain: string[];
+      keys: Record<string, unknown>[];
+      predicate: Record<string, unknown> | null;
+    };
+    freshness: "not_assumed";
+  } | null;
+  can_complete: boolean;
+}
 export interface KnowledgeItem {
   id: string;
   kind: "annotation" | "relation";
@@ -35,6 +68,7 @@ export interface KnowledgeItem {
   session_id?: string;
   source_session_available?: boolean;
   provenance?: unknown;
+  relation_cardinality?: KnowledgeRelationCardinality;
   heads?: unknown;
   verification?: {
     operation_id: string;
@@ -42,6 +76,19 @@ export interface KnowledgeItem {
     status: string;
     available?: boolean;
     relaunch_required?: boolean;
+    outcome?: {
+      schema_version: 1;
+      status:
+        | "blocked"
+        | "partial"
+        | "performed"
+        | "contradicted"
+        | "interrupted"
+        | "unqualified";
+      reason?: string;
+      summary?: string;
+      checks?: { kind: string; status: string }[];
+    };
   };
   created_at?: number;
   capabilities: {
@@ -57,6 +104,109 @@ export interface KnowledgeItem {
     can_request_correction?: boolean;
     can_withdraw?: boolean;
     can_archive?: boolean;
+  };
+}
+
+export function knowledgeVerificationLabel(
+  verification: KnowledgeItem["verification"],
+): string {
+  if (!verification) return "Aucune vérification enregistrée";
+  if (
+    ["queued", "running", "waiting", "finalizing"].includes(verification.status)
+  )
+    return "Vérification en cours";
+  const outcomes = {
+    blocked: "Vérification bloquée",
+    partial: "Vérification partielle ou non concluante",
+    performed: "Contrôles réalisés",
+    contradicted: "Contrôles réalisés — écarts constatés",
+    interrupted: "Vérification interrompue",
+    unqualified: "Résultat de vérification non qualifié",
+  };
+  if (
+    verification.outcome &&
+    Object.hasOwn(outcomes, verification.outcome.status)
+  )
+    return outcomes[verification.outcome.status];
+  if (verification.available === false)
+    return "Conversation de vérification indisponible";
+  return verification.status === "completed"
+    ? "Résultat de vérification non qualifié"
+    : "Vérification interrompue";
+}
+
+/** Audience names are presentation only; effective grants remain server-owned. */
+export function knowledgeAudienceLabel(values: string[] | undefined): string {
+  if (!values?.length) return "Aucune diffusion";
+  if (values.includes("*")) return "Membres autorisés de l’espace";
+  return `Audience restreinte (${values.length} compte${values.length === 1 ? "" : "s"})`;
+}
+export function relationCardinalityLabel(value: unknown): string {
+  const labels: Record<string, string> = {
+    "1:1": "Un vers un (1:1)",
+    one_to_one: "Un vers un (1:1)",
+    "1:N": "Un vers plusieurs (1:N)",
+    one_to_many: "Un vers plusieurs (1:N)",
+    "N:1": "Plusieurs vers un (N:1)",
+    many_to_one: "Plusieurs vers un (N:1)",
+    "N:M": "Plusieurs vers plusieurs (N:M)",
+    many_to_many: "Plusieurs vers plusieurs (N:M)",
+  };
+  return labels[typeof value === "string" ? value : ""] ?? "Non définie";
+}
+/** Absence of the projection on an older server must never infer a measurement. */
+export function knowledgeRelationCardinality(item: KnowledgeItem) {
+  if (item.kind !== "relation") return null;
+  const projection = item.relation_cardinality;
+  const observation = projection?.observation ?? null;
+  const status = projection?.status ?? "unmeasured";
+  const measuredAt = observation?.measured_at
+    ? new Date(
+        typeof observation.measured_at === "number"
+          ? observation.measured_at * 1000
+          : observation.measured_at,
+      )
+    : null;
+  const labels: Record<KnowledgeRelationCardinality["status"], string> = {
+    unmeasured: "Aucun contrôle enregistré",
+    observed: "Mesurée sur le périmètre contrôlé",
+    inconclusive: "Contrôle non concluant",
+    contradictory: "Écart avec la cardinalité attendue",
+    previous_version: "Contrôle d’une version antérieure",
+  };
+  return {
+    expected: relationCardinalityLabel(
+      projection?.expected ??
+        (typeof item.content === "object" ? item.content.cardinality : null),
+    ),
+    observed: observation
+      ? observation.cardinality === "unknown"
+        ? "Non déterminée"
+        : relationCardinalityLabel(observation.cardinality)
+      : "Non mesurée",
+    status,
+    statusLabel: labels[status],
+    validationLabel: observation
+      ? {
+          valid: "Sans anomalie détectée",
+          invalid: "Anomalies détectées",
+          incomplete: "Incomplet",
+        }[observation.validation_status]
+      : null,
+    measuredAt:
+      measuredAt && Number.isFinite(measuredAt.getTime()) ? measuredAt : null,
+    scope: observation?.scope
+      ? {
+          ...observation.scope,
+          population:
+            observation.scope.population ===
+            "all_visible_rows_in_execution_snapshot"
+              ? "Toutes les lignes visibles lors du contrôle"
+              : observation.scope.population === "unspecified"
+                ? "Non précisée"
+                : observation.scope.population,
+        }
+      : null,
   };
 }
 export interface KnowledgePageResult {
@@ -264,9 +414,9 @@ export class KnowledgeClient {
       );
     return result.item;
   }
-  get(id: string, signal?: AbortSignal) {
+  get(id: string, signal?: AbortSignal, versionId?: string) {
     return this.item(
-      `${knowledgeBase(this.workspace)}/${encodeURIComponent(id)}`,
+      `${knowledgeBase(this.workspace)}/${encodeURIComponent(id)}${versionId ? `?version_id=${encodeURIComponent(versionId)}` : ""}`,
       { signal },
     );
   }
@@ -307,7 +457,13 @@ export class KnowledgeClient {
       },
     );
   }
-  mutate(item: KnowledgeItem, action: string, key: string, reason?: string) {
+  mutate(
+    item: KnowledgeItem,
+    action: string,
+    key: string,
+    reason?: string,
+    policy?: KnowledgePolicy,
+  ) {
     const certification = ["certify", "reject", "withdraw"].includes(action);
     return this.item(
       `${knowledgeBase(this.workspace)}/${encodeURIComponent(item.id)}/${certification ? "certification" : "decisions"}`,
@@ -319,6 +475,7 @@ export class KnowledgeClient {
           expected_revision: item.state_revision,
           idempotency_key: key,
           ...(reason ? { reason } : {}),
+          ...(action === "certify" && policy ? { policy } : {}),
         }),
       },
     );
@@ -347,6 +504,7 @@ export class KnowledgeClient {
         method: "PUT",
         body: JSON.stringify({
           policy,
+          version_id: item.version_id,
           expected_revision: item.state_revision,
           idempotency_key: key,
         }),

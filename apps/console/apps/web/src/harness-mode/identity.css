@@ -1,0 +1,28 @@
+.identity-form {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 24rem);
+}
+.login-panel .identity-form {
+  margin-inline: auto;
+  text-align: left;
+}
+.identity-form input {
+  width: 100%;
+}
+.identity-form small {
+  color: var(--muted-foreground);
+}
+.account-page > .identity-form {
+  margin-top: 1.5rem;
+}
+.local-accounts {
+  margin-bottom: 1.5rem;
+}
+.local-accounts summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.local-accounts .admin-columns {
+  margin-top: 1rem;
+}

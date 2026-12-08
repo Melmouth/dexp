@@ -49,6 +49,48 @@ un nouveau jeton d’assistance n’autorise pas à rejouer une écriture incert
 Ne pas joindre de jeton, mot de passe, home natif ou conversation complète sans
 nécessité et autorisation.
 
+### Diagnostiquer les traitements de documents
+
+Les commandes documentaires du CLI fonctionnent dans un sous-processus isolé.
+Sur Unix disposant du module `resource`, sa limite `RLIMIT_AS` est de 512 Mio
+d'espace d'adressage virtuel, ou moins si le processus hérite d'une limite
+inférieure. Elle s'applique aussi à l'export XLSX. L'export SQL vers CSV est écrit
+directement et atomiquement par le serveur ; cette limite du worker ne couvre
+pas ce chemin. Ce plafond n'est ni une mesure de RAM consommée ni une garantie
+que toutes les transformations d'un fichier admis en taille tiennent en mémoire.
+
+| Code | Contrôle opérateur |
+|---|---|
+| `FILE_MEMORY_LIMIT` | Épuisement mémoire signalé par le worker. Examiner la taille et les opérations ; réduire les duplications et préparer une synthèse avant de l'ajouter au classeur. |
+| `workbook_cell_limit` | Plafond de cellules matérialisées dépassé. Une copie ordinaire est comptée avant allocation ; une branche admise comme vue agrégée est comptée lors de la création de sa synthèse. Les copies livrées restent intégralement comptées. |
+| `FILE_RESOURCE_GUARD_UNAVAILABLE` | La limite de ressources n'a pas pu être appliquée ; le traitement n'a pas démarré. Vérifier les limites et droits du processus serveur. |
+| `FILE_WORKER_TERMINATED` | Arrêt par signal ; consulter le signal conservé et les journaux du système. Ce code ne prouve pas, seul, un manque de mémoire. |
+| `FILE_TIMEOUT` | Le délai du traitement est dépassé ; vérifier le périmètre avant toute nouvelle demande. |
+| `FILE_WORKER_PROTOCOL` | Le worker n'a pas fourni un reçu valide. Ne pas le considérer comme un succès ou rejouer aveuglément une écriture. |
+| `workbook_serialization_mismatch` | La relecture ne permet pas de valider le classeur produit ; aucune sortie n'est publiée. |
+
+Le registre d'exécution conserve le champ privé `backend_diagnostic` : commande,
+code de sortie et signal éventuel, taille des sorties, SHA-256 du stderr, classe
+d'exception reconnue et limite mémoire lorsqu'elles sont disponibles. Le stdout,
+le stderr brut, les arguments et les cellules ne sont pas recopiés dans ce
+diagnostic. La réponse MCP conserve le code d'erreur sans exposer le diagnostic
+privé. Un ancien reçu dépourvu de ces informations ne permet pas de reconstruire
+après coup la cause exacte d'un arrêt.
+
+Pour un plan de classeur réussi, `meta.execution_strategy` précise la politique
+d'optimisation et le nombre de copies de détail évitées. `meta.execution_profile`
+donne les durées de chargement, transformation, sérialisation et vérification.
+Le maximum RSS y est un maximum du processus observé à la fin de chaque phase,
+pas une allocation attribuable à cette seule phase. Comparer les durées sur la
+même machine et les mêmes données ; la fusion d'une branche ne supprime aucun
+contrôle du fichier produit et n'augmente pas le délai du service.
+
+Après un échec du worker, le staging n'est pas publié et les versions précédentes
+restent disponibles. Distinguer cet échec d'une issue incertaine du commit de
+publication : pour cette dernière, appliquer la réconciliation du reçu avant
+toute reprise. Voir le [moteur documentaire](../ARCHITECTURE/CONNAISSANCES_DOCUMENTS.md#7-produire-un-livrable-et-publier-ses-octets)
+et les contrôles de [recette](RECETTE.md#documents-et-références).
+
 ## Configuration et import
 
 Une mise à jour d'état passe par `harness-product migrate-state --config ...`,
@@ -80,7 +122,10 @@ harness-product import-state --config /chemin/server.json \
 
 Fournir ensuite `--identity-map /chemin/identites.json` et retirer `--dry-run`.
 Le fichier est un objet JSON d’identités historiques vers les identités actuelles,
-sans fusion implicite. Ajouter `--workspace-id` pour chaque base d’un espace,
+sans fusion implicite. Si l’état possède déjà des comptes ou habilitations, chaque
+`user_id` doit rester identique : la préparation refuse tout renommage de clé
+interne avant d’écrire dans PostgreSQL. Changer d’IdP passe par les liaisons OIDC
+décrites ci-dessous, sans réattribuer les conversations. Ajouter `--workspace-id` pour chaque base d’un espace,
 par exemple `runtime.db` ou `data/catalog.sqlite3`. Importer toutes les autorités
 concernées ; un seul fichier produit ne contient pas la KM.
 
@@ -98,6 +143,65 @@ harness-product adopt-workspace-state --config /chemin/server.json \
 
 Si un périmètre existe déjà, fournir sa valeur attendue avec
 `--expected-previous-scope` ; aucun écrasement aveugle.
+
+## Récupérer un administrateur local
+
+Arrêter les API et workers, sauvegarder l'état et identifier le `user_id` exact.
+`recover-local-admin` réactive explicitement ce compte, rétablit son autorité de
+gestion des identités, réinitialise son mot de passe et invalide ses anciennes
+sessions. Elle ne recrée ni conversations, ni KM, ni comptes fournisseurs :
+
+```sh
+harness-product recover-local-admin --config /chemin/server.json \
+  --user-id IDENTIFIANT_INTERNE --quiescent --input-file /chemin/prive/recuperation.json
+```
+
+Le JSON contient uniquement `password`. Utiliser un fichier 0600 dans un
+répertoire 0700 de l'opérateur, ou `--input-stdin`. Ne pas placer le mot de passe
+dans l'historique shell, un argument, un journal ou un reçu. Le prochain login
+impose son remplacement. Cette opération n'active pas le mode local si le serveur
+est en SSO ; appliquer séparément une transition explicite si nécessaire.
+
+## Changer de mode d'identité
+
+Les comptes produit, affectations, conversations, connaissances et comptes
+natifs restent attachés au même `user_id`. Une migration d'authentification ne
+renomme aucune de ces clés. Sauvegarder l'état complet et la configuration,
+arrêter les écrivains, puis appliquer les migrations publiées avant la préparation.
+
+Pour passer à OIDC, préparer la configuration cible et une liste JSON de mappings
+explicites `{user_id, issuer, subject}` dans un fichier privé. Les sujets attendus
+proviennent de l'IdP vérifié. `map-sso-identity --user-id ... --issuer ... --subject
+... --config ... --quiescent` permet aussi d'enregistrer un lien à la fois.
+La collision d'un sujet déjà lié à un autre compte est refusée.
+Pour revenir au local, préparer les credentials des identités conservées avec
+`prepare-local-accounts` ; ne pas créer de nouvelles identités pour les mêmes personnes.
+
+```sh
+harness-product validate-identity-transition --config /chemin/cible.json \
+  --mode oidc --identity-map /chemin/prive/mappings.json
+```
+
+Cette validation vérifie l'état et la présence d'un administrateur accessible
+avec la méthode cible ; elle ne contacte pas l'IdP et ne prouve pas sa connexion.
+Restaurer d'abord la sauvegarde dans une instance isolée, préparer le mode cible
+et tester le vrai login administrateur, les utilisateurs, les refus et la
+récupération. Conserver le résultat de cette recette sans secrets. Après cette
+recette, activer sur l'état arrêté :
+
+```sh
+harness-product activate-identity-mode --config /chemin/cible.json \
+  --mode oidc --identity-map /chemin/prive/mappings.json \
+  --quiescent --confirm-tested-login
+```
+
+L'activation revérifie les préconditions et révoque les sessions de connexion.
+Redémarrer toutes les API avec la configuration cible cohérente. Pour `local`,
+utiliser `--mode local` sans mapping OIDC. Un fichier serveur qui annonce un
+mode différent de l'état admis est refusé ; aucune bascule ou récupération
+implicite ne suit une indisponibilité IdP. Un retour nécessite sa propre
+validation et activation. Ne pas restaurer une ancienne sauvegarde sur un état
+ayant reçu de nouvelles écritures.
 
 ## Reprise des connaissances historiques
 
@@ -138,6 +242,56 @@ réutilisés implicitement.
 
 ## Sauvegarde
 
+### Réparer une audience KM vide
+
+Une ancienne version certifiée peut avoir une politique vide. Cette situation
+ne justifie pas d’ouvrir tout le KM. Préparer un fichier JSON contenant uniquement
+les objets approuvés, avec leurs `id`, `version_id`, `state_revision` exacts et
+la politique choisie :
+
+```json
+{
+  "targets": [{"id": "IDENTIFIANT_OBJET", "version_id": "IDENTIFIANT_VERSION", "state_revision": 3}],
+  "policy": {"consult": ["*"], "exploit": ["*"]}
+}
+```
+
+Les identifiants réels sont des chaînes hexadécimales de 32 caractères ; le plan
+admet au plus 100 objets distincts. Les deux audiences initiales doivent être
+vides et la cible doit être la version actuellement certifiée. `*` reste borné
+aux membres autorisés de l’espace et à leurs sources. Cette commande est hors
+ligne : terminer les tâches puis arrêter les API et workers avant l’aperçu
+également, car SQLite exige la propriété exclusive de son état. Inspecter le
+plan sans modifier les connaissances, avec le `user_id` interne d’un compte
+existant disposant de `knowledge.review` et `knowledge.policy.manage` :
+
+```sh
+harness-product repair-knowledge-audiences \
+  --config /chemin/server.json --workspace-id ESPACE \
+  --actor-user-id IDENTITE --plan /chemin/plan.json
+```
+
+Depuis le dépôt source, préfixer par `uv run`. Pour appliquer, reprendre avec `--apply
+--quiescent --backup-output /chemin/nouvelle-sauvegarde --idempotency-key CLE`.
+La sauvegarde complète précède les mutations. Chaque objet utilise la commande
+de politique existante, sa transaction et son contrôle de révision. Le lot
+multi-objet est reprenable, pas atomique : en cas d’interruption partielle,
+conserver le même plan et la même clé avec une nouvelle destination de sauvegarde.
+Ajouter aussi cette clé à l’aperçu de reprise pour reconnaître les cibles déjà
+traitées. Une reprise intégralement appliquée retourne `already_applied`, sans
+nouvelle sauvegarde ni écriture. Pour PostgreSQL, `pg_dump` doit être disponible ;
+`--binary-dir` permet de préciser son répertoire.
+Une modification concurrente exige un nouveau plan. Aucun contenu, certification,
+compte, conversation ni audience non vide n’est remplacé.
+
+Le modèle d’audience des futures connaissances est une décision distincte :
+le serveur expose `PUT /api/v1/admin/workspaces/{workspace_id}/knowledge-policy`,
+relié à `KnowledgeService.set_workspace_policy()` avec les permissions, révisions
+attendues et la clé d’idempotence de cette commande. La réparation ne modifie
+jamais ce modèle implicitement.
+Voir le [cycle KM](../FUNCTIONNALS/KNOWLEDGE.md) et les
+[contrôles de recette](RECETTE.md).
+
 Arrêter les écrivains et vérifier l'absence de travail actif avant de déclarer une
 sauvegarde cohérente entre bases. Préparer une destination neuve et protégée :
 
@@ -177,8 +331,10 @@ Sauvegarder le journal avant cette commande. Un nouveau journal s'initialise au
 premier hook ; un ancien journal incompatible reste refusé sans modification.
 
 Configuration serveur et modèles opérateur statiques, clés de chiffrement,
-credentials natifs et documents communs externes ont leur propre plan de conservation. Les sessions de connexion
-éphémères ne sont pas restaurées. Protéger sauvegardes, chiffrement et rétention selon la
+credentials natifs et documents communs externes ont leur propre plan de conservation. Les comptes produit, hashes de mots de passe, liens SSO et autorisations
+d'administration des identités appartiennent à l'état produit sauvegardé. Ils sont
+sensibles même sans mot de passe en clair. Les sessions de connexion éphémères
+ne sont pas restaurées. Protéger sauvegardes, chiffrement et rétention selon la
 politique du client. Une sauvegarde contient des données métier sensibles.
 
 ## Restauration
@@ -324,6 +480,11 @@ défaut ; plafond configurable 128 Mio). La fenêtre en tokens est contrôlée
 séparément. Les revues méthodologiques complètes partagent le plafond du reçu
 stocké : toutes les opérations conservées restent disponibles pour leur examen. La livraison au modèle contient une vue bornée et
 des références permettant la relecture autorisée sans réexécuter la source.
+Si `harness_read_result` refuse une projection avec `result_field_unavailable`,
+son `next_action` propose une lecture sans projection de champs, dans le même
+chemin. Il conserve `evidence_id` et `view_sha256` lorsqu'ils ont été fournis ;
+les droits sont vérifiés à nouveau. Suivre cette action pour observer les champs
+réels, sans changer de preuve ni relancer une analyse source.
 Les actions backend préparées dans un appel déjà admis ne réservent pas une
 seconde fois la même place de contexte ; leurs reçus restent individuels.
 Prévoir le disque pour les résultats et leurs preuves, surveiller les

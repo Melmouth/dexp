@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ServiceError,
+  StalePresentationResponse,
   type ProductClient,
 } from "../../../../../packages/harness-mode/client";
 import {
@@ -56,6 +57,8 @@ export function useConversationDocuments({
     jobs.current.clear();
     attachWhenReady.current.clear();
     setDocuments([]);
+    setFormats([]);
+    setLoading(false);
     setLoadedScope("");
     setUploads([]);
     setError("");
@@ -95,7 +98,11 @@ export function useConversationDocuments({
         if (!controller.signal.aborted)
           setLoadedScope(`${actorId}:${sessionId}`);
       } catch (error) {
-        if (!controller.signal.aborted) setError(message(error));
+        if (
+          !controller.signal.aborted &&
+          !(error instanceof StalePresentationResponse)
+        )
+          setError(message(error));
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -115,7 +122,11 @@ export function useConversationDocuments({
         if (!controller.signal.aborted) setFormats(result.formats);
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setError(message(error));
+        if (
+          !controller.signal.aborted &&
+          !(error instanceof StalePresentationResponse)
+        )
+          setError(message(error));
       });
     return () => controller.abort();
   }, [api, actorId, canRead]);

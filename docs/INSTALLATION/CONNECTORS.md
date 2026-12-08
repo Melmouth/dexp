@@ -86,6 +86,24 @@ historique limité au schéma primaire reste conservé. La découverte porte sur
 métadonnées ; elle ne copie pas les lignes de données dans l'index. Les mesures et
 échantillons passent par les outils SQL en lecture seule.
 
+Avec PostgreSQL 12 ou supérieur, `include_view_sql = true` ajoute les définitions
+déployées des vues et vues matérialisées au catalogue. L'option est désactivée par
+défaut : comme `include_sql` de dbt, elle autorise la diffusion de code source qui
+peut contenir des littéraux sensibles. La démonstration l'active explicitement.
+Le compte doit avoir `USAGE` sur le schéma et `SELECT` sur la vue. Le connecteur
+lit `pg_catalog.pg_get_viewdef` dans la même transaction de lecture que les
+métadonnées ; il ne lance pas la requête de la vue.
+
+Il s'agit du SELECT reconstruit par PostgreSQL, pas du DDL original ni du SQL dbt.
+Les outils `etl_get_sql`, `etl_search_sql` et `etl_inspect_processor` le rendent
+avec sa provenance, sa date et son empreinte. Une vue matérialisée n'apporte
+aucune preuve de date de rafraîchissement de ses données. La collecte refuse une
+définition absente, rejetée par le contrôle de contenu, supérieure à un million
+de caractères, ou un ensemble de définitions dépassant 16 Mio UTF-8 par source.
+Ce budget de collecte est distinct des limites de pagination du graphe. Le
+dernier catalogue publié reste disponible en cas d'échec ; aucun SQL tronqué
+n'est publié comme complet. Voir [Sources et graphe](../ARCHITECTURE/SOURCES.md).
+
 Configurer la maintenance serveur pour collecter au démarrage et régulièrement.
 Une politique `interval_seconds = 600`, `max_duration_seconds = 120`,
 `max_age_seconds = 900`, avec un ordonnanceur à 60 secondes, borne l'âge accepté
@@ -107,6 +125,7 @@ driver = "postgres"
 location = "WAREHOUSE_READER_DSN"
 schema = "mart"
 schema_sources = { raw = "landing" }
+include_view_sql = true
 
 [sources.transformations]
 driver = "dbt"

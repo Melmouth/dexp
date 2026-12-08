@@ -65,7 +65,6 @@ import {
 import {
   taskIsActive,
   isProgressEvent,
-  identityRenewalDelay,
   responseStatus,
 } from "../../../../packages/harness-mode/stream-recovery";
 import { reconcileSession } from "../../../../packages/harness-mode/sessions";
@@ -109,6 +108,15 @@ import {
   ProposalBadge,
   useKnowledgeInbox,
 } from "../components/harness/KnowledgePanel";
+import { AccountPanel } from "../components/harness/AccountPanel";
+import { LoginPanel } from "../components/harness/LoginPanel";
+import {
+  identityScope,
+  workspaceScope,
+  IDENTITY_NOTICE,
+  isIdentityNotice,
+} from "../../../../packages/harness-mode/identity";
+import "./identity.css";
 import { AdminPage } from "../components/harness/AdminPage";
 import { DocumentsPanel } from "../components/harness/DocumentsPanel";
 import { useConversationDocuments } from "../components/harness/useConversationDocuments";
@@ -166,11 +174,6 @@ const canUse = (status?: string, deploymentMode?: string) =>
   ) ||
   (status === "private_local_demo" && deploymentMode === "private_local_demo");
 function App() {
-  const [demoIdentities, setDemoIdentities] = useState<
-    { id: string; label: string; profile: string }[]
-  >([]);
-  const [demoPersona, setDemoPersona] = useState("");
-  const [demoSwitching, setDemoSwitching] = useState(false);
   const [referencePath, setReferencePath] = useState<string | null>(null);
   const [route, setRoute] = useState(() =>
     readProductRoute(window.location.hash),
@@ -218,7 +221,11 @@ function App() {
     [sending, setSending] = useState(false),
     [connection, setConnection] = useState("Connexion au service…");
   const [paletteOpen, setPaletteOpen] = useState(false);
+  type LogoutPhase = "idle" | "pending" | "failed";
+  const [logoutPhase, setLogoutPhase] = useState<LogoutPhase>("idle");
+  const logoutPhaseRef = useRef<LogoutPhase>("idle");
   const canCreateConversations = Boolean(
+    !identity?.password_change_required &&
     identity?.workspaces.some(workspaceCanCreate),
   );
   function openNewConversation() {
@@ -245,7 +252,7 @@ function App() {
     setShareTarget(null);
     setConnectionTarget(null);
     setMembersWorkspace(null);
-  }, [identity?.user_id]);
+  }, [identityScope(identity)]);
   const [renameSaving, setRenameSaving] = useState(false);
   const [renameError, setRenameError] = useState("");
   useEffect(() => {
@@ -315,7 +322,7 @@ function App() {
     } catch (e) {
       if (view === viewRef.current) fail(e);
     } finally {
-      setChangingChoice(false);
+      if (view === viewRef.current) setChangingChoice(false);
     }
   }
   async function showUsage(kind: "usage" | "cost") {
@@ -450,7 +457,7 @@ function App() {
     } catch (e) {
       if (view === viewRef.current) fail(e);
     } finally {
-      contentLoads.current.delete(item.id);
+      if (view === viewRef.current) contentLoads.current.delete(item.id);
     }
   }
   const renameCancelled = useRef(false);
@@ -463,7 +470,11 @@ function App() {
     renameBusy = useRef(false),
     sendBusy = useRef(new Set<string>());
   const viewRef = useRef("");
-  viewRef.current = `${identity?.user_id ?? ""}:${active?.id ?? ""}:${active?.binding_id ?? ""}`;
+  viewRef.current = JSON.stringify([
+    workspaceScope(identity, active?.workspace_id),
+    active?.id,
+    active?.binding_id,
+  ]);
   function openRename(session: Session) {
     if (
       !conversationAllows(
@@ -554,8 +565,10 @@ function App() {
         }
       }
     } finally {
-      renameBusy.current = false;
-      setRenameSaving(false);
+      if (view === viewRef.current) {
+        renameBusy.current = false;
+        setRenameSaving(false);
+      }
     }
   }
   useEffect(() => {
@@ -635,7 +648,7 @@ function App() {
   const identityRef = useRef<Identity | null>(null),
     refreshGeneration = useRef(0);
   const suspendedView = useRef<{
-    userId: string;
+    identityScope: string;
     route: ProductRoute;
     drafts: Record<string, string>;
     documentSelectionIds: Record<string, string[]>;
@@ -672,6 +685,22 @@ function App() {
     messageAttempts.current.clear();
     setActive(null);
     setPaletteOpen(false);
+    setWorkspaceChoice("");
+    setShareTarget(null);
+    setConnectionTarget(null);
+    setMembersWorkspace(null);
+    setHistoryBusy(false);
+    setChangingChoice(false);
+    setRenameSaving(false);
+    setRenameError("");
+    setQuietFor(0);
+    setKnowledgeRevision(0);
+    setProposalsLanding(0);
+    setError("");
+    contentLoads.current.clear();
+    viewRef.current = "";
+    activeIdRef.current = null;
+    renameBusy.current = false;
     renameCancelled.current = true;
     setRenaming(false);
     setRenameTarget(null);
@@ -706,12 +735,12 @@ function App() {
     setSending(false);
   }
   function requireLogin(error: ServiceError) {
-    const userId = identityRef.current?.user_id;
+    const actorScope = identityScope(identityRef.current);
     const suspended =
       ["identity_expired", "authentication_required"].includes(error.code) &&
-      userId
+      actorScope
         ? {
-            userId,
+            identityScope: actorScope,
             route: readProductRoute(window.location.hash),
             drafts: drafts.current,
             documentSelectionIds: Object.fromEntries(
@@ -754,13 +783,19 @@ function App() {
     }
     if (
       e instanceof ServiceError &&
-      (e.status === 401 || e.code === "identity_revoked")
+      (e.status === 401 ||
+        e.code === "identity_revoked" ||
+        e.code === "identity_changed")
     ) {
       requireLogin(e);
+      setError(e.message);
     }
   };
   failRef.current = fail;
   async function refresh() {
+    // The previous cookie remains valid until logout responds. Do not restore
+    // that identity while its credentials are being revoked.
+    if (logoutPhaseRef.current !== "idle") return;
     const generation = ++refreshGeneration.current;
     setLoading(true);
     setError("");
@@ -776,12 +811,23 @@ function App() {
       setStatus(status);
       const me = await api.request<Identity>("/api/v1/me");
       if (generation !== refreshGeneration.current) return;
-      if (identityRef.current && identityRef.current.user_id !== me.user_id)
+      if (
+        identityRef.current &&
+        identityScope(identityRef.current) !== identityScope(me)
+      )
         clearPresentation();
-      if (suspendedView.current?.userId !== me.user_id)
+      if (suspendedView.current?.identityScope !== identityScope(me))
         suspendedView.current = null;
       identityRef.current = me;
+      api.setIdentity(me);
       setIdentity(me);
+      if (me.password_change_required) {
+        setSessions([]);
+        setActive(null);
+        navigate({ page: "account" });
+        setConnection("Changement de mot de passe requis");
+        return;
+      }
       const list = await api.request<{ sessions: Session[] }>(
         "/api/v1/sessions",
       );
@@ -842,126 +888,46 @@ function App() {
     void refresh();
     return () => streamAbort.current?.abort();
   }, []);
+  const identityChannel = useRef<BroadcastChannel | null>(null);
+  function notifyIdentityChange() {
+    identityChannel.current?.postMessage(IDENTITY_NOTICE);
+  }
+  function forgetIdentity() {
+    refreshGeneration.current++;
+    clearPresentation();
+    identityRef.current = null;
+    setIdentity(null);
+    setConnection("Connexion à votre compte requise");
+  }
   useEffect(() => {
-    const actor = identity?.user_id;
-    const expiresAt = identity?.expires_at;
-    if (
-      status?.deployment_mode !== "private_local_demo" ||
-      !actor ||
-      typeof expiresAt !== "number" ||
-      !Number.isFinite(expiresAt)
-    )
-      return;
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
-    let retryDelay = 1000;
-    let renewing = false;
-    async function renew() {
-      if (
-        controller.signal.aborted ||
-        renewing ||
-        identityRef.current?.user_id !== actor
-      )
-        return;
-      renewing = true;
-      try {
-        const renewed = await api.request<{
-          user_id: string;
-          expires_at: number;
-        }>("/auth/demo/renew", {
-          method: "POST",
-          signal: AbortSignal.any([
-            controller.signal,
-            AbortSignal.timeout(8000),
-          ]),
-        });
-        const current = identityRef.current;
-        if (controller.signal.aborted || !current || current.user_id !== actor)
-          return;
-        if (renewed.user_id !== actor) {
-          fail(
-            new ServiceError(
-              401,
-              "identity_changed",
-              "Votre compte actif a changé.",
-            ),
-          );
-          return;
-        }
-        if (
-          !Number.isFinite(renewed.expires_at) ||
-          renewed.expires_at <= expiresAt!
-        )
-          throw new Error("Échéance de connexion non renouvelée.");
-        const updated = {
-          ...current,
-          expires_at: renewed.expires_at,
-        };
-        identityRef.current = updated;
-        setIdentity(updated);
-      } catch (e) {
-        if (controller.signal.aborted || e instanceof StalePresentationResponse)
-          return;
-        const remaining = expiresAt! * 1000 - Date.now();
-        if (e instanceof ServiceError && e.status === 401) {
-          if (
-            remaining <= 0 &&
-            e.code !== "identity_revoked" &&
-            e.code !== "identity_changed"
-          )
-            fail(
-              new ServiceError(
-                401,
-                "identity_expired",
-                "Votre connexion a expiré.",
-              ),
-            );
-          else fail(e);
-        } else if (
-          remaining > 0 &&
-          (e instanceof TypeError ||
-            (e instanceof DOMException && e.name === "TimeoutError"))
-        ) {
-          timer = setTimeout(
-            () => void renew(),
-            Math.min(retryDelay, remaining),
-          );
-          retryDelay = Math.min(15000, retryDelay * 2);
-        } else if (remaining > 0) {
-          timer = setTimeout(() => void renew(), remaining);
-        } else {
-          fail(
-            new ServiceError(
-              401,
-              "identity_expired",
-              "Votre connexion a expiré.",
-            ),
-          );
-        }
-      } finally {
-        renewing = false;
-      }
-    }
-    const delay = identityRenewalDelay(expiresAt);
-    const renewAt = Date.now() + delay;
-    timer = setTimeout(() => void renew(), delay);
-    const onVisible = () => {
-      if (document.visibilityState === "visible" && Date.now() >= renewAt) {
-        clearTimeout(timer);
-        void renew();
-      }
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel("harness-product-identity-v1");
+    identityChannel.current = channel;
+    channel.onmessage = (event: MessageEvent<unknown>) => {
+      if (!isIdentityNotice(event.data)) return;
+      // Another tab must not cancel the credential-revocation request or
+      // restore a cookie whose logout has not been confirmed.
+      if (logoutPhaseRef.current !== "idle") return;
+      forgetIdentity();
+      void refresh();
     };
-    document.addEventListener("visibilitychange", onVisible);
     return () => {
-      controller.abort();
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
+      identityChannel.current = null;
+      channel.close();
     };
-  }, [status?.deployment_mode, identity?.user_id, identity?.expires_at]);
+  }, []);
+  // Recheck the cookie authority when returning from SSO, another tab or sleep.
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    window.addEventListener("focus", check);
+    return () => window.removeEventListener("focus", check);
+  }, []);
   const hasKnownBusySession = sessions.some((session) => session.busy);
   useEffect(() => {
-    const actor = identity?.user_id;
-    if (!actor) return;
+    const actor = identityScope(identity);
+    if (!actor || identity?.password_change_required) return;
     const controller = new AbortController();
     let pending = false;
     async function refreshActivity() {
@@ -981,7 +947,7 @@ function App() {
         );
         if (
           controller.signal.aborted ||
-          identityRef.current?.user_id !== actor ||
+          identityScope(identityRef.current) !== actor ||
           generation !== refreshGeneration.current
         )
           return;
@@ -1014,7 +980,7 @@ function App() {
       } catch (e) {
         if (
           !controller.signal.aborted &&
-          identityRef.current?.user_id === actor &&
+          identityScope(identityRef.current) === actor &&
           e instanceof ServiceError &&
           e.status === 401
         )
@@ -1034,7 +1000,11 @@ function App() {
       window.removeEventListener("focus", focus);
       if (timer) clearInterval(timer);
     };
-  }, [identity?.user_id, hasKnownBusySession]);
+  }, [
+    identityScope(identity),
+    identity?.password_change_required,
+    hasKnownBusySession,
+  ]);
   useEffect(() => {
     streamAbort.current?.abort();
     setChat({ ...EMPTY_CHAT });
@@ -1046,14 +1016,22 @@ function App() {
     const controller = new AbortController();
     streamAbort.current = controller;
     const id = active.id;
-    const actor = identityRef.current?.user_id;
+    const actor = identityScope(identityRef.current);
     setDraft(drafts.current[id] ?? "");
     setChoice(active.selection ? toModelChoice(active.selection) : null);
     setUsage(null);
     setHistoryCursor(null);
-    void loadCatalog(active.workspace_id, controller.signal).catch((e) => {
-      if (!controller.signal.aborted) fail(e);
-    });
+    if (
+      workspaceAllows(
+        identityRef.current?.workspaces ?? [],
+        active.workspace_id,
+        "connection.use",
+      )
+    )
+      void loadCatalog(active.workspace_id, controller.signal).catch((e) => {
+        if (!controller.signal.aborted) fail(e);
+      });
+    else setCatalog(null);
     let progressAt = Date.now(),
       lastReconcile = 0,
       reconciling = false;
@@ -1139,7 +1117,7 @@ function App() {
             ]),
           });
           if (controller.signal.aborted) return false;
-          if (me.user_id === actor) {
+          if (identityScope(me) === actor) {
             const knownExpiry = identityRef.current?.expires_at ?? 0;
             if ((me.expires_at ?? 0) > knownExpiry) {
               identityRef.current = me;
@@ -1344,41 +1322,60 @@ function App() {
       clearInterval(recoveryTimer);
       controller.abort();
     };
-  }, [active?.id, active?.binding_id]);
-  async function login() {
+  }, [active?.id, active?.binding_id, identityScope(identity)]);
+  async function login(credentials?: { username: string; password: string }) {
+    if (logoutPhaseRef.current !== "idle") return;
     setError("");
     try {
-      if (status?.deployment_mode === "private_local_demo") {
-        if (status.authentication.mode !== "private_local_demo")
-          throw new Error(
-            "L’identité locale de démonstration est indisponible.",
-          );
-        await api.request("/auth/demo/login", { method: "POST", body: "{}" });
-        await refresh();
-      } else if (window.harnessDesktop) {
+      if (window.harnessDesktop) {
         await window.harnessDesktop.login();
-        await refresh();
+      } else if (status?.authentication.mode === "local" && credentials) {
+        await api.request("/auth/local/login", {
+          method: "POST",
+          body: JSON.stringify(credentials),
+        });
       } else {
         const path = status?.authentication.login_url;
         if (!path?.startsWith("/") || path.startsWith("//"))
           throw new Error("Le parcours de connexion n’est pas configuré.");
         window.location.assign(path);
+        return;
       }
+      const suspended = suspendedView.current;
+      forgetIdentity();
+      suspendedView.current = suspended;
+      notifyIdentityChange();
+      await refresh();
     } catch (e) {
       fail(e);
     }
   }
   async function logout() {
+    if (logoutPhaseRef.current === "pending") return;
+    logoutPhaseRef.current = "pending";
+    setLogoutPhase("pending");
+    // Immediately remove all cached content, even if logout transport fails.
+    forgetIdentity();
     try {
       await api.request("/auth/logout", { method: "POST" });
-      refreshGeneration.current++;
-      clearPresentation();
-      identityRef.current = null;
-      setIdentity(null);
+      notifyIdentityChange();
       setConnection("Déconnecté");
+      logoutPhaseRef.current = "idle";
+      setLogoutPhase("idle");
     } catch (e) {
+      logoutPhaseRef.current = "failed";
+      setLogoutPhase("failed");
       fail(e);
+    } finally {
+      setLoading(false);
     }
+  }
+  function passwordChanged() {
+    forgetIdentity();
+    notifyIdentityChange();
+    setNotice(
+      "Mot de passe modifié. Reconnectez-vous avec votre nouveau mot de passe.",
+    );
   }
   async function readmit() {
     if (!active) return;
@@ -1424,7 +1421,7 @@ function App() {
   ) {
     const target = connectionTarget;
     if (!target || !selection) return;
-    const actor = identityRef.current?.user_id;
+    const actor = identityScope(identityRef.current);
     const revised = await api.request<Session>(
       `/api/v1/sessions/${encodeURIComponent(target.id)}/readmit`,
       {
@@ -1434,7 +1431,7 @@ function App() {
         ),
       },
     );
-    if (actor !== identityRef.current?.user_id) return;
+    if (actor !== identityScope(identityRef.current)) return;
     setSessions((previous) =>
       previous.map((session) =>
         session.id === revised.id
@@ -1457,7 +1454,7 @@ function App() {
   async function deleteConversation() {
     if (!deleteTarget || deleteBusy || deleteTargetBusy) return;
     const target = deleteTarget,
-      actor = identityRef.current?.user_id;
+      actor = identityScope(identityRef.current);
     const operation = crypto.randomUUID();
     deleteOperation.current = operation;
     setDeleteBusy(true);
@@ -1475,7 +1472,7 @@ function App() {
         { method: "DELETE" },
       );
       if (
-        actor !== identityRef.current?.user_id ||
+        actor !== identityScope(identityRef.current) ||
         deleteOperation.current !== operation
       )
         return;
@@ -1503,7 +1500,7 @@ function App() {
       );
     } catch (e) {
       if (
-        actor !== identityRef.current?.user_id ||
+        actor !== identityScope(identityRef.current) ||
         deleteOperation.current !== operation ||
         e instanceof StalePresentationResponse
       )
@@ -1682,7 +1679,7 @@ function App() {
   const outputs = useConversationOutputs(
     api,
     active?.id,
-    identity?.user_id,
+    workspaceScope(identity, active?.workspace_id),
     `${presentedChat.artifactRevision ?? 0}:${presentedChat.taskStatus}:${presentedChat.currentTaskId ?? "history"}`,
   );
   const createdDocumentCount = useMemo(
@@ -1713,21 +1710,27 @@ function App() {
   const canAdmin = Boolean(
     identity?.can_admin || identity?.permissions?.includes("product.admin"),
   );
-  const page = route.page === "admin" && !canAdmin ? "home" : route.page;
+  const page = identity?.password_change_required
+    ? "account"
+    : route.page === "admin" && !canAdmin
+      ? "home"
+      : route.page;
   const inboxWorkspace =
     page === "chat"
       ? (activeWorkspace ?? selectedWorkspace)
       : selectedWorkspace;
   const { inbox, error: inboxError } = useKnowledgeInbox({
     api,
-    workspaceId: inboxWorkspace?.id,
-    actorId: identity?.user_id,
+    workspaceId: identity?.password_change_required
+      ? undefined
+      : inboxWorkspace?.id,
+    actorId: identityScope(identity),
     revision: knowledgeRevision,
   });
   const proposalCount = inboxError ? null : (inbox?.pending_count ?? null);
   function openMyProposals() {
     delete knowledgeFilters.current[
-      `${identity?.user_id}:${inboxWorkspace?.id}:proposals`
+      `${workspaceScope(identity, inboxWorkspace?.id)}:proposals`
     ];
     setProposalsLanding((value) => value + 1);
     navigate({ page: "proposals", workspaceId: inboxWorkspace?.id });
@@ -1763,7 +1766,7 @@ function App() {
     setSelectedDocuments(
       active ? (documentSelections.current[active.id] ?? []) : [],
     );
-  }, [active?.id, identity?.user_id]);
+  }, [active?.id, identityScope(identity)]);
   async function openSessionId(id: string) {
     try {
       const result = await api.request<{ sessions: Session[] }>(
@@ -1795,7 +1798,11 @@ function App() {
 
   const sharedReadOnly =
     active?.access?.access === "reader" ||
-    active?.access?.can_execute === false;
+    active?.access?.can_execute === false ||
+    Boolean(
+      active &&
+      !workspaceAllows(workspaces, active.workspace_id, "conversation.execute"),
+    );
   function selectReferencedDocument(document: ConversationDocument) {
     const sessionId = activeIdRef.current;
     if (!sessionId || document.session_id !== sessionId) return;
@@ -1831,7 +1838,7 @@ function App() {
   const conversationDocuments = useConversationDocuments({
     api,
     sessionId: page === "chat" ? active?.id : undefined,
-    actorId: identity?.user_id,
+    actorId: identityScope(identity),
     canRead: canReadConversationDocuments,
     canUpload: canUploadConversationDocuments,
     onAttach: selectReferencedDocument,
@@ -1868,49 +1875,6 @@ function App() {
     identity?.name ??
     "Mon espace";
   const privateLocalDemo = status?.deployment_mode === "private_local_demo";
-  useEffect(() => {
-    const controller = new AbortController();
-    setDemoIdentities([]);
-    if (!privateLocalDemo || !identity) return;
-    api
-      .request<{
-        items: { id: string; label: string; profile: string }[];
-        current_id?: string;
-      }>("/api/v1/demo/identities", { signal: controller.signal })
-      .then((result) => {
-        if (!controller.signal.aborted) {
-          setDemoIdentities(result.items);
-          setDemoPersona(result.current_id ?? "");
-        }
-      })
-      .catch((e) => {
-        if (
-          !controller.signal.aborted &&
-          !(e instanceof ServiceError && e.status === 404)
-        )
-          fail(e);
-      });
-    return () => controller.abort();
-  }, [privateLocalDemo, identity?.user_id]);
-  async function changeDemoIdentity(id: string) {
-    if (demoSwitching || !id) return;
-    setDemoSwitching(true);
-    try {
-      await api.request<Identity>("/api/v1/demo/identity", {
-        method: "POST",
-        body: JSON.stringify({ id }),
-      });
-      clearPresentation();
-      identityRef.current = null;
-      setIdentity(null);
-      await refresh();
-    } catch (e) {
-      fail(e);
-    } finally {
-      setDemoSwitching(false);
-    }
-  }
-
   const sidebar = (
     <ConversationSidebar
       sessions={sessions}
@@ -1946,15 +1910,12 @@ function App() {
       }}
       onLogout={() => void logout()}
       onProposals={openMyProposals}
+      onAccount={() => navigate({ page: "account" })}
       proposalCount={proposalCount}
       authenticated={Boolean(identity)}
       canCreate={canCreateConversations}
       displayName={displayName}
-      connection={
-        privateLocalDemo && identity
-          ? "Identité locale de démonstration"
-          : connection
-      }
+      connection={connection}
       loading={loading}
       busyId={taskActive ? (active?.id ?? null) : null}
     />
@@ -1996,7 +1957,7 @@ function App() {
       <main className="main">
         <header className="topbar">
           <div className="topbar-conversation">
-            {identity && (
+            {identity && !identity.password_change_required && (
               <nav
                 className="product-navigation"
                 aria-label="Navigation principale"
@@ -2033,13 +1994,15 @@ function App() {
                 )}
               </nav>
             )}
-            {identity && inboxWorkspace && (
-              <ProposalBadge
-                count={proposalCount}
-                error={inboxError}
-                onOpen={openMyProposals}
-              />
-            )}
+            {identity &&
+              !identity.password_change_required &&
+              inboxWorkspace && (
+                <ProposalBadge
+                  count={proposalCount}
+                  error={inboxError}
+                  onOpen={openMyProposals}
+                />
+              )}
 
             {!sidebarOpen && (
               <Button
@@ -2073,7 +2036,9 @@ function App() {
                       ? "Connaissances"
                       : page === "admin"
                         ? "Administration"
-                        : "Accueil"
+                        : page === "account"
+                          ? "Mon compte"
+                          : "Accueil"
               }
             >
               {page === "chat"
@@ -2084,7 +2049,9 @@ function App() {
                     ? "Connaissances"
                     : page === "admin"
                       ? "Administration"
-                      : "Accueil"}
+                      : page === "account"
+                        ? "Mon compte"
+                        : "Accueil"}
             </h1>
             {active &&
               page === "chat" &&
@@ -2183,24 +2150,6 @@ function App() {
                   <UsersIcon className="size-4" />
                 </Button>
               )}
-            {!!demoIdentities.length && (
-              <select
-                className="demo-identity-select"
-                aria-label="Identité de démonstration"
-                disabled={demoSwitching}
-                value={demoPersona}
-                onChange={(e) => void changeDemoIdentity(e.target.value)}
-              >
-                <option value="" disabled>
-                  Compte actuel
-                </option>
-                {demoIdentities.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label} · {item.profile}
-                  </option>
-                ))}
-              </select>
-            )}
             {privateLocalDemo && (
               <span
                 className="mode-label"
@@ -2311,36 +2260,36 @@ function App() {
             </div>
           )}
         </div>
-        {loading && !identity ? (
+        {logoutPhase !== "idle" || (loading && !identity) ? (
           <section className="welcome" role="status">
-            <p className="quiet">Connexion…</p>
+            <p className="quiet">
+              {logoutPhase === "pending"
+                ? "Déconnexion…"
+                : logoutPhase === "failed"
+                  ? "La déconnexion n’a pas été confirmée."
+                  : "Connexion…"}
+            </p>
+            {logoutPhase === "failed" && (
+              <Button onClick={() => void logout()}>
+                Réessayer la déconnexion
+              </Button>
+            )}
           </section>
         ) : !identity ? (
-          <section className="welcome login-panel">
-            <BrandMark className="brand-welcome-logo" size={56} />
-            <h2>
-              Data Explorer <span className="brand-company">mc2i</span>
-            </h2>
-            <Button
-              size="lg"
-              onClick={() => void login()}
-              disabled={loading || !status?.authentication.configured}
-            >
-              {privateLocalDemo
-                ? "Ouvrir la démo locale"
-                : "Se connecter à mon espace"}
-            </Button>
-            {!loading && !status?.authentication.configured && (
-              <p className="quiet">
-                {privateLocalDemo
-                  ? "L’identité locale de démonstration est indisponible."
-                  : "La connexion entreprise doit être configurée par votre administrateur."}
-              </p>
-            )}
-            <button className="text-button" onClick={() => void refresh()}>
-              Vérifier la connexion
-            </button>
-          </section>
+          <LoginPanel
+            authentication={status?.authentication}
+            desktop={Boolean(window.harnessDesktop)}
+            onLogin={login}
+            onRefresh={() => void refresh()}
+          />
+        ) : page === "account" ? (
+          <AccountPanel
+            key={identityScope(identity)}
+            api={api}
+            identity={identity}
+            onPasswordChanged={passwordChanged}
+            onAuthenticationRequired={forgetIdentity}
+          />
         ) : page === "home" ? (
           <>
             <div className="workspace-selector">
@@ -2408,19 +2357,20 @@ function App() {
             </div>
             {selectedWorkspace ? (
               <KnowledgePanel
-                key={`${identity.user_id}:${selectedWorkspace.id}:${page}:${page === "proposals" ? proposalsLanding : ""}`}
+                key={`${workspaceScope(identity, selectedWorkspace.id)}:${page}:${page === "proposals" ? proposalsLanding : ""}`}
                 api={api}
                 workspaceId={selectedWorkspace.id}
+                externalRevision={knowledgeRevision}
                 personalInbox={page === "proposals"}
                 initialView={page === "proposals" ? "proposals" : "certified"}
                 savedFilters={
                   knowledgeFilters.current[
-                    `${identity.user_id}:${selectedWorkspace.id}:${page}`
+                    `${workspaceScope(identity, selectedWorkspace.id)}:${page}`
                   ]
                 }
                 onFiltersChange={(filters) => {
                   knowledgeFilters.current[
-                    `${identity.user_id}:${selectedWorkspace.id}:${page}`
+                    `${workspaceScope(identity, selectedWorkspace.id)}:${page}`
                   ] = filters;
                 }}
                 canReview={Boolean(
@@ -2437,7 +2387,16 @@ function App() {
             )}
           </>
         ) : page === "admin" ? (
-          <AdminPage api={api} onIdentityChanged={() => void refresh()} />
+          <AdminPage
+            key={identityScope(identity)}
+            api={api}
+            workspaceId={selectedWorkspace?.id}
+            authenticationMode={
+              identity.authentication_method ?? status?.authentication.mode
+            }
+            credentialAdmin={identity.credential_admin === true}
+            onIdentityChanged={() => void refresh()}
+          />
         ) : !active ? (
           <section className="welcome">
             <BrandMark className="brand-welcome-logo" size={56} />
@@ -2496,6 +2455,7 @@ function App() {
             </nav>
             <div className="conversation-chat-panel" hidden={documentsOpen}>
               <ChatView
+                key={`${workspaceScope(identity, active.workspace_id)}:${active.id}`}
                 state={presentedChat}
                 outputs={outputs.items}
                 inputs={conversationDocuments.documents}
@@ -2504,7 +2464,7 @@ function App() {
                 }}
                 openLink={window.harnessDesktop ? openExternal : undefined}
                 composer={{
-                  draftKey: active.id,
+                  draftKey: `${workspaceScope(identity, active.workspace_id)}:${active.id}`,
                   readOnly: sharedReadOnly,
                   value: draft,
                   onChange: (value) => {
@@ -2668,7 +2628,7 @@ function App() {
         )}
         {referencePath && (
           <ObjectInspector
-            key={`${identity?.user_id}:${referencePath}`}
+            key={`${identityScope(identity)}:${referencePath}`}
             api={api}
             path={referencePath}
             onClose={() => setReferencePath(null)}
@@ -2679,7 +2639,7 @@ function App() {
           active &&
           canReadConversationDocuments && (
             <DocumentsPanel
-              key={active.id}
+              key={`${workspaceScope(identity, active.workspace_id)}:${active.id}`}
               api={api}
               sessionId={active.id}
               readOnly={sharedReadOnly}
@@ -2900,6 +2860,7 @@ function App() {
         )}
         {newOpen && canCreateConversations && (
           <NewConversation
+            initialWorkspaceId={selectedWorkspace?.id}
             workspaces={workspaces.filter(workspaceCanCreate)}
             accounts={identity?.accounts ?? []}
             providers={status?.providers ?? []}

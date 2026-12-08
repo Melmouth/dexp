@@ -166,27 +166,24 @@ const server = http.createServer(async (req, res) => {
         status: "ready",
         deployment_mode: "private_local_demo",
         authentication: {
-          mode: "private_local_demo",
+          mode: "local",
           configured: true,
           login_url: "/auth/login",
         },
         providers: [{ id: "codex", status: "ready" }],
       });
-    if (url.pathname === "/api/v1/demo/identities") return json({ items: [] });
-    if (url.pathname === "/auth/demo/login" && req.method === "POST") {
+    if (url.pathname === "/auth/local/login" && req.method === "POST") {
       signedIn = true;
       return json({ status: "connected" });
-    }
-    if (url.pathname === "/auth/demo/renew" && req.method === "POST") {
-      renewalPosts++;
-      expiresAt = Date.now() / 1000 + 3600;
-      return json({ user_id: "fixture", expires_at: expiresAt });
     }
     if (url.pathname === "/api/v1/me") {
       identityReads++;
       if (!signedIn) return json({ detail: { code: "identity_expired" } }, 401);
       return json({
         user_id: "fixture",
+        tenant_id: "fixture-tenant",
+        username: "fixture",
+        authentication_method: "local",
         expires_at: expiresAt,
         display_name: "Camille",
         workspaces: [{ id: "business", label: "Espace métier" }],
@@ -501,19 +498,10 @@ try {
   );
   assert((await page.locator("h1").getAttribute("title")) === longTitle);
   checks.push("long_title_header_bounded");
-  expiresAt = Date.now() / 1000 + 2;
-  const renewed = page.waitForResponse((response) =>
-    response.url().endsWith("/auth/demo/renew"),
-  );
-  await page
-    .getByRole("button", { name: "Actualiser les disponibilités" })
-    .click();
-  assert.equal((await renewed).status(), 200);
-  assert.equal(renewalPosts, 1);
+  await page.getByRole("button", { name: "Actualiser les disponibilités" }).click();
+  assert.equal(renewalPosts, 0);
   assert.equal(messagePosts, 0);
-  checks.push(
-    "demo_renews_product_identity_before_expiry_without_model_request",
-  );
+  checks.push("local_identity_has_no_demo_renewal_or_model_request");
   await page.getByRole("button", { name: /Tokens :/ }).click();
   await page.getByText("12 000 tokens", { exact: true }).waitFor();
   await page.getByText("Compactage à", { exact: true }).waitFor();
@@ -996,10 +984,12 @@ try {
   signedIn = false;
   for (const stream of streams)
     if ((stream as any).sid === "one" && !stream.writableEnded) stream.end();
-  const signIn = page.getByRole("button", { name: "Ouvrir la démo locale" });
+  const signIn = page.getByRole("button", { name: "Se connecter", exact: true });
   await signIn.waitFor();
   assert.equal(await pdf.count(), 0);
   assert.equal(await editor.count(), 0);
+  await page.getByLabel("Identifiant", { exact: true }).fill("fixture");
+  await page.getByLabel("Mot de passe", { exact: true }).fill("1234");
   await signIn.click();
   await pdf.waitFor();
   await page.waitForFunction(

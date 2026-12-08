@@ -60,6 +60,51 @@ ETL ne devient donc pas une contrainte physiquement mesurée. Les signaux
 additionnels et expressions passent par `graph/signals.py` et ses validateurs ;
 les champs sensibles ne constituent pas un canal libre vers le catalogue.
 
+### Définitions de vues dans les outils de transformation
+
+`connectors/postgres.py:collect_many()` collecte, sur option `include_view_sql`,
+les définitions des vues ordinaires et matérialisées avec `pg_get_viewdef`.
+La transaction est `REPEATABLE READ READ ONLY`. Après la lecture des métadonnées,
+`SET LOCAL search_path = pg_catalog` rend explicites les schémas applicatifs dans
+le SQL reconstruit. Une requête groupée par schéma décompile chaque vue une fois ;
+elle borne la longueur et la somme des octets avant le transfert vers libpq.
+L'ensemble de la source est aussi borné à 16 Mio de SQL côté connecteur.
+
+`connectors/sql.py` traduit chaque définition en opération
+`etl://source/views/schema/vue`, avec les segments encodés en pourcentage.
+Le signal `operation.kind="view_definition"` accompagne une expression
+`language="sql", role="result", name="deployed_definition"`. Sa provenance
+`observed` pointe vers `pg_catalog.pg_get_viewdef:data://source/schema/vue`.
+Une arête `writes` relie l'opération à la vue ; les dépendances relationnelles
+résolues fournissent les arêtes `reads`. Les arêtes directes `lineage` existantes
+sont conservées. Une vue constante reste une opération sans entrée ; aucun état
+d'exécution ni date de rafraîchissement de données n'est inventé.
+
+Les dépendances de `pg_depend` ne décrivent pas les lectures indirectes dans des
+fonctions ou du SQL dynamique. Une dépendance sans correspondance de source reste
+explicite dans `unresolved_dependencies` et dans la couverture du signal.
+Ce graphe ne déduit pas un lignage de colonne de la seule présence d'un nom SQL.
+
+`compat/canonical.py` utilise les mêmes parcours `writer_ids()` et `sql()` pour
+les vues déployées, les artefacts dbt et les autres connecteurs. Deux producteurs
+gardent leurs opérations, dates et empreintes distinctes ; une différence entre
+le SQL compilé et le SQL décompilé ne prouve pas une divergence sémantique.
+Les grandes expressions ont un aperçu borné puis une relecture par
+`etl_inspect_processor(sql_selection=...)`, liée au connecteur, au snapshot,
+à l'index d'expression et à son SHA-256. Un rafraîchissement qui remplace
+l'observation invalide cette sélection ; les preuves déjà journalisées restent
+des reçus de leur observation passée.
+
+La [revue méthodologique](EXECUTION.md) peut analyser une expression de résultat
+explicitement marquée `role="result"` pour retrouver des relations candidates.
+Plusieurs expressions de résultat sans correspondance avec les sorties restent
+inspectables, mais leur analyse automatique est différée plutôt que fusionnée.
+La lecture du code ne fournit aucune cardinalité mesurée et ne valide aucune
+donnée. Les contrôles d'autorité du
+produit restent applicables aux outils ETL et à la relecture de leurs résultats.
+L'activation et les limites opérationnelles sont documentées dans
+[Connecteurs](../INSTALLATION/CONNECTORS.md).
+
 Un snapshot est limité à 10 000 nœuds, 50 000 arêtes et 16 Mio sérialisés.
 `build_observation()` peut produire une `GraphGeneration` paginée lorsque ces
 bornes sont dépassées : jusqu'à 128 pages, 100 000 nœuds, 500 000 arêtes et

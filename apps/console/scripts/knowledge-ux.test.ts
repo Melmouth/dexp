@@ -64,6 +64,7 @@ const knowledgeReads: {
 }[] = [];
 let adminState: any = {
   revision: 1,
+  actions: { manage_profiles: true, create_workspace: true },
   permissions: [
     { id: "admin.manage", label: "Administrer" },
     { id: "knowledge.certify", label: "Certifier" },
@@ -104,6 +105,12 @@ let adminState: any = {
     {
       id: "business",
       label: "Espace métier",
+      actions: {
+        manage_members: true,
+        manage_workspace: true,
+        manage_policy: true,
+        manage_verification: true,
+      },
       sources: ["db"],
       connections: [],
       managed: true,
@@ -194,8 +201,11 @@ let knowledge: any[] = [
     },
   },
 ];
+const historicalVersions = new Map<string, any[]>();
+const revokedVersions = new Set<string>();
 let documents: any[] = [];
 const commands: any[] = [];
+let failCertification = false;
 const streams = new Set<http.ServerResponse>();
 const reference = {
   id: "observed",
@@ -305,8 +315,60 @@ const server = http.createServer(async (req, res) => {
     )
       return json({
         presentation_version: 2,
-        snapshot_sequence: 1,
+        snapshot_sequence: 5,
         items: [
+          ...(url.pathname.endsWith("/verification/history")
+            ? [
+                {
+                  kind: "activity",
+                  id: "before",
+                  name: "schema",
+                  label: "Inspecter le schéma",
+                  task_id: "task",
+                  group_id: "same-provider-group",
+                  status: "completed",
+                  first_sequence: 1,
+                  last_sequence: 1,
+                },
+                {
+                  kind: "activity",
+                  id: "refused-before-handler",
+                  name: "harness_capabilities",
+                  label: "Consulter les capacités",
+                  task_id: "task",
+                  group_id: "same-provider-group",
+                  status: "failed",
+                  first_sequence: 2,
+                  last_sequence: 2,
+                  counts_as_operation: false,
+                  admission_refused: true,
+                  handler_executed: false,
+                  error_code: "context_result_budget_exceeded",
+                },
+                {
+                  kind: "message",
+                  id: "progress",
+                  role: "assistant",
+                  task_id: "task",
+                  channel: "commentary",
+                  text: "Le premier contrôle est terminé.",
+                  complete: true,
+                  first_sequence: 3,
+                  last_sequence: 3,
+                },
+                {
+                  kind: "activity",
+                  id: "after",
+                  name: "lineage",
+                  label: "Parcourir le lignage",
+                  task_id: "task",
+                  group_id: "same-provider-group",
+                  status: "completed",
+                  first_sequence: 4,
+                  last_sequence: 4,
+                },
+              ]
+            : []),
           {
             kind: "message",
             id: "answer",
@@ -316,8 +378,8 @@ const server = http.createServer(async (req, res) => {
             channel: "final",
             sources: [{ label: "Fournisseurs", reference_id: "observed" }],
             complete: true,
-            first_sequence: 1,
-            last_sequence: 1,
+            first_sequence: 5,
+            last_sequence: 5,
           },
         ],
         has_more: false,
@@ -454,7 +516,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "GET") {
         if (match[2] === "history")
           return json({
-            items: [item],
+            items: [item, ...(historicalVersions.get(item.id) ?? [])],
             events: [
               {
                 id: "accept-event",
@@ -467,11 +529,28 @@ const server = http.createServer(async (req, res) => {
               },
             ],
           });
+        const version = url.searchParams.get("version_id");
+        if (version) {
+          const exact = [item, ...(historicalVersions.get(item.id) ?? [])].find(
+            (row) => row.version_id === version,
+          );
+          if (!exact || revokedVersions.has(version))
+            return json(
+              {
+                detail: {
+                  code: "knowledge_not_found",
+                  message: "Connaissance indisponible.",
+                },
+              },
+              404,
+            );
+          return json({ item: exact });
+        }
         return json({ item });
       }
       const data = JSON.parse((await body()).toString());
       commands.push({ path: url.pathname, data });
-      assert.equal(data.version_id ?? item.version_id, item.version_id);
+      assert.equal(data.version_id, item.version_id);
       if (match[2] === "verify") {
         assert.equal(data.expected_revision, item.state_revision);
         const linked =
@@ -484,6 +563,8 @@ const server = http.createServer(async (req, res) => {
           status: "queued",
         };
         item.capabilities = { ...item.capabilities, can_verify: false };
+        if (item.relation_cardinality)
+          item.relation_cardinality.can_complete = false;
         if (!sessions.some((s) => s.id === linked))
           sessions.push(
             session(
@@ -500,6 +581,20 @@ const server = http.createServer(async (req, res) => {
         });
       }
       assert.equal(data.expected_revision, item.state_revision);
+      if (data.action === "certify") {
+        // Keep the pending state observable, including a second physical click.
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        if (failCertification)
+          return json(
+            {
+              detail: {
+                code: "certification_unavailable",
+                message: "Certification temporairement indisponible.",
+              },
+            },
+            503,
+          );
+      }
       item.state_revision++;
       if (data.action === "accept") {
         item.status = "personal";
@@ -522,6 +617,12 @@ const server = http.createServer(async (req, res) => {
         };
       }
       if (data.action === "certify") {
+        const audience = data.policy ?? item.policy;
+        assert.ok(
+          audience?.consult?.length,
+          "Certification must bind a nonempty consultation audience",
+        );
+        item.status = "certified";
         item.certification_status = "certified";
         item.capabilities.can_certify = false;
       }
@@ -675,6 +776,9 @@ try {
   assert.equal(knowledge[0].status, "personal");
   await accessible("KM after acceptance");
   checks.push("requester_accepts_exact_version");
+  const previousViewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 980, height: 815 });
+  knowledge[0].policy = { consult: ["*"], exploit: ["*"] };
   await page.getByRole("tab", { name: "À certifier", exact: true }).click();
   await page
     .getByRole("button", {
@@ -693,9 +797,186 @@ try {
   await page
     .getByRole("button", { name: "Certifier pour cet espace", exact: true })
     .click();
+  const certification = page.getByRole("dialog", {
+    name: "Confirmer la certification",
+    exact: true,
+  });
+  await certification.waitFor();
+  const confirmCertification = certification.getByRole("button", {
+    name: "Confirmer la certification",
+    exact: true,
+  });
+  // Never click/scroll the confirmation before checking it: Playwright would
+  // otherwise conceal the regression by scrolling invisible controls into view.
+  async function assertExposed(locator: typeof confirmCertification) {
+    await locator.waitFor();
+    const bounds = await locator.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      let top = 0,
+        bottom = window.innerHeight;
+      for (
+        let parent = element.parentElement;
+        parent;
+        parent = parent.parentElement
+      ) {
+        if (
+          /(auto|scroll|hidden|clip)/.test(getComputedStyle(parent).overflowY)
+        ) {
+          const area = parent.getBoundingClientRect();
+          top = Math.max(top, area.top);
+          bottom = Math.min(bottom, area.bottom);
+        }
+      }
+      return {
+        top: box.top,
+        bottom: box.bottom,
+        visibleTop: top,
+        visibleBottom: bottom,
+      };
+    });
+    assert.ok(
+      bounds.top >= bounds.visibleTop && bounds.bottom <= bounds.visibleBottom,
+      JSON.stringify(bounds),
+    );
+  }
+  await assertExposed(confirmCertification);
+  assert.equal(await confirmCertification.isDisabled(), false);
+  await page.waitForFunction(
+    () => document.activeElement?.textContent === "Annuler la certification",
+  );
+  assert.equal(commands.filter((c) => c.data?.action === "certify").length, 0);
+  await page.screenshot({
+    path: path.join(out, "certification-visible.png"),
+    fullPage: true,
+  });
+  await page.keyboard.press("Escape");
+  await certification.waitFor({ state: "hidden" });
+  await page.waitForFunction(
+    () => document.activeElement?.textContent === "Certifier pour cet espace",
+  );
+  assert.equal(commands.filter((c) => c.data?.action === "certify").length, 0);
+  await page
+    .getByRole("dialog", { name: "Fiche d’annotation", exact: true })
+    .getByRole("button", { name: "Close", exact: true })
+    .click();
+  // An older accepted version may have no diffusion policy: certification must
+  // expose this and atomically attach the steward's chosen audience.
+  knowledge[0].policy = { consult: [], exploit: [] };
+  await page
+    .getByRole("button", {
+      name: "Les montants doivent être comparés hors taxes.",
+      exact: true,
+    })
+    .click();
+  await page
+    .getByRole("button", { name: "Certifier pour cet espace", exact: true })
+    .click();
+  await certification.waitFor();
+  await assertExposed(confirmCertification);
+  assert.equal(await confirmCertification.isDisabled(), true);
+  const consultationAudience = page.getByRole("group", {
+    name: "Consultation",
+    exact: true,
+  });
+  await consultationAudience
+    .getByRole("checkbox", {
+      name: "Membres autorisés de l’espace",
+      exact: true,
+    })
+    .check();
+  assert.equal(await confirmCertification.isDisabled(), false);
+  await page
+    .getByRole("textbox", { name: "Motif", exact: true })
+    .fill("Relu pour diffusion");
+  // Another browser/server decision arrives while the local form is dirty.
+  // Neither the dialog nor the selected audience/reason may disappear.
+  knowledge[0].state_revision++;
+  knowledge[0].verification = {
+    operation_id: "blocked-verification",
+    session_id: "one",
+    status: "completed",
+    outcome: {
+      schema_version: 1,
+      status: "blocked",
+      reason: "no_source_checked",
+    },
+  };
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await certification
+    .getByRole("button", { name: "Revenir à la fiche", exact: true })
+    .waitFor();
+  assert.equal(await confirmCertification.isDisabled(), true);
+  assert.equal(
+    await consultationAudience
+      .getByRole("checkbox", {
+        name: "Membres autorisés de l’espace",
+        exact: true,
+      })
+      .isChecked(),
+    true,
+  );
+  assert.equal(
+    await page
+      .getByRole("textbox", { name: "Motif", exact: true })
+      .inputValue(),
+    "Relu pour diffusion",
+  );
+  await certification
+    .getByRole("button", { name: "Revenir à la fiche", exact: true })
+    .click();
+  await certification.waitFor({ state: "hidden" });
+  await page
+    .getByRole("button", { name: "Charger la version actuelle", exact: true })
+    .click();
+  await page.getByText("Vérification bloquée", { exact: false }).waitFor();
+  await page
+    .getByRole("button", { name: "Certifier pour cet espace", exact: true })
+    .click();
+  await accessible("Certification audience");
+  await page.screenshot({
+    path: path.join(out, "certification-audience.png"),
+    fullPage: true,
+  });
+  failCertification = true;
+  await confirmCertification.click();
+  await certification.getByRole("alert").waitFor();
+  await assertExposed(certification.getByRole("alert"));
+  assert.equal(knowledge[0].certification_status, "none");
+  assert.equal(
+    await certification
+      .getByRole("textbox", { name: "Motif", exact: true })
+      .inputValue(),
+    "Relu pour diffusion",
+  );
+  failCertification = false;
+  const requestsBeforeConfirm = commands.filter(
+    (c) => c.data?.action === "certify",
+  ).length;
+  // Physical double click: the second click must not enqueue another mutation.
+  await confirmCertification.dblclick();
   await page.getByRole("dialog").waitFor({ state: "hidden" });
+  const requests = commands.filter((c) => c.data?.action === "certify");
+  assert.equal(requests.length, requestsBeforeConfirm + 1);
+  assert.equal(
+    requests.at(-1).data.idempotency_key,
+    requests.at(-2).data.idempotency_key,
+  );
   assert.equal(knowledge[0].certification_status, "certified");
-  checks.push("separate_steward_certification");
+  await page.setViewportSize(previousViewport);
+  assert.deepEqual(commands.at(-1).data.policy, {
+    consult: ["*"],
+    exploit: [],
+  });
+  checks.push(
+    "certification_visible_without_automatic_scrolling",
+    "certification_cancel_restores_focus_without_mutation",
+    "certification_error_visible_and_retry_idempotent",
+    "certification_double_click_single_mutation",
+    "separate_steward_certification",
+    "empty_audience_requires_atomic_selection",
+    "background_refresh_preserves_drafts_and_requires_conflict_review",
+    "completed_verification_does_not_imply_success",
+  );
   await page.getByRole("button", { name: "Admin", exact: true }).click();
   await page
     .getByRole("tab", { name: "Profils et droits", exact: true })
@@ -750,8 +1031,10 @@ try {
     .filter({ hasText: "Analyse des fournisseurs" })
     .click();
   await page.getByTestId("composer-editor").waitFor();
-  await page.getByRole("navigation", { name: "Vue de la conversation" })
-    .getByRole("button", { name: "Documents", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Vue de la conversation" })
+    .getByRole("button", { name: "Documents", exact: true })
+    .click();
   await page.locator('input[type="file"]').setInputFiles({
     name: "contexte.md",
     mimeType: "text/markdown",
@@ -793,13 +1076,95 @@ try {
   await page
     .getByRole("button", { name: "Fournisseurs et contrats", exact: true })
     .click();
-  await page.getByRole("button", { name: "Vérifier", exact: true }).click();
+  const cardinalityPanel = page.getByRole("region", {
+    name: "Cardinalité de la jointure",
+  });
+  await cardinalityPanel.getByText("Non mesurée", { exact: true }).waitFor();
+  await cardinalityPanel
+    .getByText("Plusieurs vers un (N:1)", { exact: true })
+    .waitFor();
+  await page.keyboard.press("Escape");
+  knowledge[1].relation_cardinality = {
+    expected: "unknown",
+    status: "observed",
+    can_complete: true,
+    observation: {
+      reference: "internal-validation",
+      cardinality: "N:1",
+      version_id: "v-join",
+      relation_revision: "private-revision",
+      measured_at: "2026-11-16T09:30:00Z",
+      current_version: true,
+      validation_status: "valid",
+      freshness: "not_assumed",
+      scope: {
+        population: "filtered_rows",
+        source: "db.billing.contracts",
+        target: "db.billing.suppliers",
+        source_rows: 12,
+        target_rows: 3,
+        source_grain: ["contract_id"],
+        target_grain: ["supplier_sk"],
+        keys: [{ source: "supplier_id", target: "supplier_id" }],
+        predicate: { conditions: [{ column: "active", value: true }] },
+      },
+    },
+  };
+  knowledge[1].content.cardinality = "unknown";
+  await page
+    .getByRole("button", { name: "Fournisseurs et contrats", exact: true })
+    .click();
+  await cardinalityPanel.getByText("Non définie", { exact: true }).waitFor();
+  await cardinalityPanel
+    .getByText("Plusieurs vers un (N:1)", { exact: true })
+    .waitFor();
+  await cardinalityPanel
+    .getByText("Mesurée sur le périmètre contrôlé", { exact: true })
+    .waitFor();
+  assert.equal(
+    await cardinalityPanel.locator("time").getAttribute("datetime"),
+    "2026-11-16T09:30:00.000Z",
+  );
+  await cardinalityPanel
+    .getByText("Périmètre du contrôle", { exact: true })
+    .click();
+  await cardinalityPanel
+    .getByText("db.billing.contracts", { exact: true })
+    .waitFor();
+  await cardinalityPanel.getByText("contract_id", { exact: true }).waitFor();
+  assert.doesNotMatch(
+    await cardinalityPanel.innerText(),
+    /internal-validation|private-revision/,
+  );
+  await accessible("Expected and observed cardinalities");
+  checks.push(
+    "cardinality_separates_expected_observed_scope_date_and_no_automatic_acceptance",
+  );
+  await page
+    .getByRole("button", { name: "Compléter la cardinalité", exact: true })
+    .click();
   await page
     .getByRole("heading", { name: "Vérification de la jointure", exact: true })
     .waitFor();
   assert.equal(knowledge[1].status, "proposed");
   assert.equal(commands.filter((c) => c.path.endsWith("/verify")).length, 1);
   checks.push("verification_link_keeps_original");
+  await page.getByText("Appel non exécuté.", { exact: true }).waitFor();
+  await page
+    .getByText("Le premier contrôle est terminé.", { exact: true })
+    .waitFor();
+  assert.equal(
+    await page.getByText("1 consultation", { exact: true }).count(),
+    2,
+  );
+  assert.equal(
+    await page.getByText("3 consultations", { exact: true }).count(),
+    0,
+  );
+  await accessible("Pre-admission incident");
+  checks.push(
+    "pre_admission_incident_preserves_chronology_without_incrementing_tool_counts",
+  );
   await page
     .locator("button.session")
     .filter({ hasText: "Analyse des fournisseurs" })
@@ -930,6 +1295,49 @@ try {
   assert.ok(directoryReads > 0);
   assert.equal(adminReads, previousAdminReads);
   checks.push("steward_named_audiences_without_admin_access");
+  const consultation = page.getByRole("group", {
+    name: "Consultation",
+    exact: true,
+  });
+  await consultation
+    .getByRole("checkbox", { name: "Camille", exact: true })
+    .check();
+  const readsBeforeRefresh = knowledgeReads.length;
+  const publishedElsewhere = {
+    ...knowledge[0],
+    id: "published-elsewhere",
+    version_id: "external-version",
+    content: "Une connaissance certifiée depuis une autre session.",
+    capabilities: {},
+  };
+  knowledge.push(publishedElsewhere);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  // The list behind the modal updates without clearing the active form.
+  await page
+    .getByText(publishedElsewhere.content, { exact: true })
+    .waitFor({ state: "attached" });
+  assert.ok(knowledgeReads.length > readsBeforeRefresh);
+  assert.equal(
+    await consultation
+      .getByRole("checkbox", { name: "Camille", exact: true })
+      .isChecked(),
+    true,
+  );
+  await page
+    .getByRole("button", { name: "Enregistrer les droits", exact: true })
+    .click();
+  await page.getByText("Modification enregistrée.", { exact: true }).waitFor();
+  assert.equal(commands.at(-1).data.version_id, knowledge[0].version_id);
+  assert.equal(
+    commands.at(-1).data.expected_revision,
+    knowledge[0].state_revision - 1,
+  );
+  assert.deepEqual(knowledge[0].policy.consult, ["*", "requester"]);
+  knowledge.splice(knowledge.indexOf(publishedElsewhere), 1);
+  checks.push(
+    "focus_refresh_discovers_publication_without_losing_editor",
+    "policy_save_sends_exact_version_and_cas",
+  );
   await page.screenshot({
     path: path.join(out, "steward-policy.png"),
     fullPage: true,
@@ -1143,7 +1551,7 @@ try {
     .waitFor();
   const detailText = await page.getByRole("dialog").innerText();
   assert.ok(
-    detailText.includes("many_to_one") &&
+    detailText.includes("Plusieurs vers un (N:1)") &&
       detailText.includes("fournisseur_id") &&
       detailText.includes("debut") &&
       detailText.includes("fin"),
@@ -1259,6 +1667,78 @@ try {
     .waitFor();
   checks.push(
     "workspace_picker_back_navigation_and_server_count_after_explicit_refusal",
+  );
+  const latestHistoryItem = {
+    ...knowledge[0],
+    id: "historical-grants",
+    version_id: "history-v2",
+    revision: 2,
+    status: "certified",
+    certification_status: "certified",
+    capabilities: {},
+    content: "Version courante de la source B.",
+    sources: ["B"],
+    verification: undefined,
+  };
+  const oldHistoryItem = {
+    ...latestHistoryItem,
+    version_id: "history-v1",
+    revision: 1,
+    status: "historical",
+    content: "Ancienne règle confidentielle de la source A.",
+    sources: ["A"],
+  };
+  knowledge.push(latestHistoryItem);
+  historicalVersions.set(latestHistoryItem.id, [oldHistoryItem]);
+  await page.getByRole("button", { name: "KM", exact: true }).click();
+  await page
+    .getByRole("tab", { name: "Certifiées dans cet espace", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: latestHistoryItem.content, exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Historique des versions", exact: true })
+    .click();
+  await page.getByRole("button", { name: /^Révision 1 ·/ }).click();
+  await page.getByText(oldHistoryItem.content, { exact: true }).waitFor();
+  revokedVersions.add(oldHistoryItem.version_id);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page
+    .getByRole("dialog", { name: "Connaissance indisponible", exact: true })
+    .waitFor();
+  assert.equal(
+    await page.getByText(oldHistoryItem.content, { exact: true }).count(),
+    0,
+  );
+  assert.equal(
+    (
+      await page.request.get(
+        `http://127.0.0.1:${address.port}/api/v1/workspaces/business/knowledge/${latestHistoryItem.id}`,
+      )
+    ).status(),
+    200,
+  );
+  await page.keyboard.press("Escape");
+  revokedVersions.clear();
+  await page
+    .getByRole("button", { name: latestHistoryItem.content, exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Historique des versions", exact: true })
+    .click();
+  await page.getByRole("button", { name: /^Révision 1 ·/ }).waitFor();
+  revokedVersions.add(oldHistoryItem.version_id);
+  await page.getByRole("button", { name: /^Révision 1 ·/ }).click();
+  await page
+    .getByRole("dialog", { name: "Connaissance indisponible", exact: true })
+    .waitFor();
+  assert.equal(
+    await page.getByText(oldHistoryItem.content, { exact: true }).count(),
+    0,
+  );
+  checks.push(
+    "historical_version_reauthorized_on_refresh_and_before_reopening_despite_accessible_head",
   );
   assert.deepEqual(errors, []);
   await writeFile(

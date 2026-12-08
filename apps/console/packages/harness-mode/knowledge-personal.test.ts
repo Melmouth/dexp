@@ -4,6 +4,8 @@ import { ProductClient } from "./client";
 import {
   KnowledgeClient,
   knowledgeBusinessContent,
+  knowledgeVerificationLabel,
+  knowledgeAudienceLabel,
   knowledgeExcerpt,
   knowledgeProofs,
   knowledgeQuery,
@@ -148,7 +150,9 @@ test("personal inbox uses the workspace server authority independently of conver
   );
   const inbox = await api.inbox(controller.signal);
   assert.equal(requested, "/api/v1/workspaces/one%2Ftwo/knowledge/inbox");
-  assert.equal(signal, controller.signal);
+  assert.equal(signal?.aborted, false);
+  controller.abort();
+  assert.equal(signal?.aborted, true);
   assert.equal(inbox.pending_count, 7);
   assert.equal(
     knowledgeQuery({ view: "personal_history", status: "refused" }),
@@ -239,4 +243,49 @@ test("dedicated evidence presentation keeps evidence while technical identifiers
   assert.deepEqual((knowledgeProofs(relation) as any).evidence, {
     result: "Clés uniques observées",
   });
+});
+
+test("verification completion is independent from evidence qualification and certification", () => {
+  const completed = {
+    operation_id: "op",
+    session_id: "session",
+    status: "completed",
+  };
+  assert.equal(
+    knowledgeVerificationLabel(completed),
+    "Résultat de vérification non qualifié",
+  );
+  assert.equal(
+    knowledgeVerificationLabel({ ...completed, available: false }),
+    "Conversation de vérification indisponible",
+  );
+  for (const [status, label] of [
+    ["blocked", "Vérification bloquée"],
+    ["partial", "Vérification partielle ou non concluante"],
+    ["performed", "Contrôles réalisés"],
+    ["contradicted", "Contrôles réalisés — écarts constatés"],
+    ["interrupted", "Vérification interrompue"],
+    ["unqualified", "Résultat de vérification non qualifié"],
+  ] as const) {
+    const outcome = { schema_version: 1 as const, status };
+    assert.equal(knowledgeVerificationLabel({ ...completed, outcome }), label);
+    assert.equal(
+      knowledgeVerificationLabel({ ...completed, status: "running", outcome }),
+      "Vérification en cours",
+    );
+  }
+});
+
+test("knowledge audiences distinguish no diffusion, space membership and restricted lists", () => {
+  assert.equal(knowledgeAudienceLabel(undefined), "Aucune diffusion");
+  assert.equal(knowledgeAudienceLabel([]), "Aucune diffusion");
+  assert.equal(knowledgeAudienceLabel(["*"]), "Membres autorisés de l’espace");
+  assert.equal(
+    knowledgeAudienceLabel(["private-id"]),
+    "Audience restreinte (1 compte)",
+  );
+  assert.equal(
+    knowledgeAudienceLabel(["private-id", "private-id2"]),
+    "Audience restreinte (2 comptes)",
+  );
 });

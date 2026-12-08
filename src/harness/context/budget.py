@@ -187,6 +187,7 @@ class DeliveryBudget:
     components: dict[str,int]
     reservation_id: str | None = None
     exhausted: bool = False
+    observation_revision: int = 0
 
 
 class ContextBudgetError(ValueError):
@@ -202,6 +203,9 @@ class TurnBudget:
         self.total=total;self.counter=counter or BudgetCounter()
         self._lock=RLock();self._components={};self._reservations={};self._committed={}
         self._compaction_commits=set()
+        self._compaction_marked=False
+        self._last_observed=None
+        self.observation_revision=0
         self._input_floor=None
 
     def _count(self,value):
@@ -248,7 +252,7 @@ class TurnBudget:
             bool(active) and all(item.exact for item in active),
             {key:value.value for key,value in self._components.items()}|{'delivered_tools':sum(item.value for item in committed)}
                 |({'native_input_floor':floor.value} if floor is not None else {}),
-            reservation_id,available==0 if available is not None else False)
+            reservation_id,available==0 if available is not None else False,self.observation_revision)
 
     def snapshot(self):
         with self._lock:return self._snapshot()
@@ -285,13 +289,18 @@ class TurnBudget:
             self._input_floor=None
             self._committed.clear()
             self._compaction_commits.clear()
+            self._compaction_marked=False
+            self._last_observed=None
+            self.observation_revision+=1
             self._trim_reservations()
             return self._snapshot()
 
     def mark_compaction(self):
         """Mark only receipts preceding the native compaction boundary."""
         with self._lock:
-            self._compaction_commits=set(self._committed)
+            if not self._compaction_marked:
+                self._compaction_commits=set(self._committed)
+                self._compaction_marked=True
 
     def observe(self,used_tokens,*,total=None,after_compaction=False):
         """Keep unacknowledged MCP receipts in addition to a native observation.
@@ -305,11 +314,20 @@ class TurnBudget:
         if type(after_compaction) is not bool:raise ValueError('Compaction completion must be explicit')
         with self._lock:
             if total is not None:self.total=total
+            compacted=after_compaction and self._compaction_marked
+            # The first SDK count replaces our conservative estimate. Later
+            # lower counts need an explicit compaction or complete-request
+            # boundary; a delayed observation cannot free model capacity.
+            if self._last_observed is not None and not compacted:
+                used_tokens=max(used_tokens,self._last_observed)
+            self._last_observed=used_tokens
             self._components={'input':TokenEstimate(used_tokens,'provider-reported-context',True)}
             self._input_floor=None
-            if after_compaction:
+            if compacted:
                 for identity in self._compaction_commits:self._committed.pop(identity,None)
                 self._compaction_commits.clear()
+                self._compaction_marked=False
+            self.observation_revision+=1
             self._trim_reservations()
             return self._snapshot()
 

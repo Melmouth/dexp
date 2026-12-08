@@ -151,6 +151,31 @@ en arrière-plan ; cela ne change pas l’attribution locale du tour conversatio
 
 ## 2. Construire le contexte du tour
 
+`context/contracts.py` définit la projection des contrats réellement présentés
+au modèle : nom, description et schéma d’entrée. Les schémas de sortie et les
+métadonnées MCP restent disponibles sur le transport, sans être comptés comme
+entrée LLM. Le calcul conserve une estimation prudente quand le moteur n’a pas
+encore fourni de mesure. Les réservations pour les résultats restent distinctes.
+
+Les observations natives de consommation portent tâche, binding, modèle,
+génération et séquence ; une observation étrangère ou tardive ne libère pas de
+réserve. Ces identifiants de contrôle sont retirés de la projection utilisateur.
+Pour une ancienne liaison sans sélection explicite, `effective_context_model_id`
+provient du profil résolu par le serveur, jamais de l’observation reçue. Après
+la première observation qualifiée, une valeur inférieure ne libère de place
+qu’après une frontière de compaction explicite ; un précontrôle API portant sur
+la requête complète peut également recalculer son propre budget.
+`context_recovery.py` autorise au plus une continuation par tâche après un refus
+de contexte prouvé antérieur à l’allocation/exécution et une observation plus
+récente ayant corrigé le budget. La capacité de livraison doit alors atteindre
+`MINIMUM_DELIVERY_TOKENS`, soit 4 096 tokens ; les réservations et la marge du
+modèle restent déduites. Le reçu `internal.context.recovery` consomme
+durablement cette possibilité, y compris après redémarrage. L’action conserve
+ses arguments, son run et sa clé d’idempotence. Aucun appel SDK bloquant n’est
+attendu à l’intérieur du MCP, aucun effet exécuté n’est rejoué et aucun modèle
+n’est substitué. L’interface présente ce refus comme un incident, sans l’ajouter
+au compteur des consultations exécutées.
+
 `TurnExecutor.run()` appelle `_execute()` puis ferme le MCP de la tâche dans son
 `finally`. Avant l’envoi au modèle, `_execute()` réalise les opérations suivantes.
 

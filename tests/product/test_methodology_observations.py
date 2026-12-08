@@ -1,13 +1,14 @@
 """Real local catalogue → typed checks → measured proposal, with no read-side KM write."""
 from copy import deepcopy
 from dataclasses import replace
-from datetime import datetime,timedelta,timezone
+from datetime import datetime, timedelta
 import json
 import sqlite3
 from types import SimpleNamespace
 
 import pytest
 
+from harness.connectors import sql as sql_connector
 from harness.core import Capability, Registry, Result
 from harness.graph import Edge, GraphSnapshot, Node, Provenance
 from harness.knowledge import KnowledgeError,knowledge_scope
@@ -66,7 +67,9 @@ def buyer_system(system):
         for item in inputs:
             edges.append(Edge('urn:reads:'+label+':'+item,'data://business/main/'+item,uri,'reads',provenance=provenance))
         if output:edges.append(Edge('urn:writes:'+label,uri,'data://business/main/'+output,'writes',provenance=provenance))
-    observed_at=(datetime.now(timezone.utc)+timedelta(seconds=1)).isoformat()
+    # The parent fixture controls this clock for SQL snapshots too. Mixing it
+    # with the host wall clock makes valid fixture updates fail after WSL sync.
+    observed_at=sql_connector.utc_now()
     data.ingest(GraphSnapshot('business','methodology-fixture',observed_at,
         tuple(nodes),tuple(edges),complete=False).to_dict())
     registry=Registry()
@@ -76,6 +79,30 @@ def buyer_system(system):
     runtime=SimpleNamespace(data_service=data,registry=registry)
     authority.bridge.runtime=lambda workspace:runtime
     return authority,store,data,binding,operations
+
+
+@pytest.mark.parametrize('clock_shift', [-120, 120])
+def test_fixture_observations_share_one_clock_despite_host_adjustments(system, request, monkeypatch, clock_shift):
+    host_datetime = datetime
+
+    class AdjustedClock(host_datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return host_datetime.now(tz) + timedelta(seconds=clock_shift)
+
+    # SQL's controlled sequence is already installed by system. Move the host
+    # clock before constructing the dependent graph fixture, in either direction.
+    monkeypatch.setattr(__name__ + '.datetime', AdjustedClock)
+    _, _, data, _, _ = request.getfixturevalue('buyer_system')
+    snapshot = data.graph_store.get_snapshot('business', 'methodology-fixture').to_dict()
+    previous = snapshot['observed_at']
+    snapshot['snapshot_id'] = 'subsequent-fixture-observation'
+    snapshot['observed_at'] = sql_connector.utc_now()
+    assert host_datetime.fromisoformat(snapshot['observed_at']) > host_datetime.fromisoformat(previous)
+    data.ingest(snapshot)
+    # A future-dated workaround would leave SQL unable to publish its next
+    # observation. Both producers must keep using the same increasing sequence.
+    data.refresh('business')
 
 
 def review(buyer_system,request,*,name='legacy.etl_get_sql',arguments=None,changes=None):
@@ -445,7 +472,7 @@ def test_large_existing_business_result_defers_whole_operations_without_truncati
     runtime.max_stored_result_bytes=1_000_000
     snapshot=data.graph_store.get_snapshot('business','methodology-fixture').to_dict()
     snapshot['snapshot_id']='large-operation-context'
-    snapshot['observed_at']=(datetime.now(timezone.utc)+timedelta(seconds=2)).isoformat()
+    snapshot['observed_at']=sql_connector.utc_now()
     literal='q'*35000
     for node in snapshot['nodes']:
         if node['id'].endswith('/operations/purchases'):

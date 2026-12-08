@@ -13,7 +13,9 @@ function project(state: ChatState) {
   return timelineRows(state).map((row) =>
     row.kind === "message"
       ? { kind: row.kind, id: row.message.id, text: row.message.text }
-      : { kind: row.kind, ids: row.activities.map((a) => a.id) },
+      : row.kind === "incident"
+        ? { kind: row.kind, ids: [row.activity.id] }
+        : { kind: row.kind, ids: row.activities.map((a) => a.id) },
   );
 }
 function stream() {
@@ -252,4 +254,90 @@ test("unavailable or oversized messages remain boundaries and final replacement 
   assert.equal(rows[1]?.id, before.id);
   assert.equal(rows[1]?.sequence, 2);
   assert.equal(rows[1]?.kind === "message" && rows[1].message.channel, "final");
+});
+
+test("pre-admission refusals survive replay as incidents without inflating operation groups", () => {
+  const s = stream();
+  s.push(1, "user.message", {
+    message_id: "user",
+    text: "Vérifie cette relation",
+  });
+  s.push(2, "tool.started", {
+    activity_id: "first",
+    group_id: "turn",
+    name: "schema",
+  });
+  s.push(3, "tool.completed", {
+    activity_id: "refusal",
+    group_id: "turn",
+    name: "harness_capabilities",
+    status: "failed",
+    counts_as_operation: false,
+    admission_refused: true,
+    handler_executed: false,
+    code: "context_result_budget_exceeded",
+  });
+  s.push(4, "tool.completed", {
+    activity_id: "internal",
+    group_id: "turn",
+    status: "completed",
+    counts_as_operation: false,
+  });
+  s.push(5, "tool.started", {
+    activity_id: "second",
+    group_id: "turn",
+    name: "lineage",
+  });
+  s.push(6, "assistant.final", {
+    message_id: "final",
+    text: "Contrôle partiel.",
+  });
+  assert.deepEqual(project(s.get()), [
+    { kind: "message", id: "user", text: "Vérifie cette relation" },
+    { kind: "work", ids: ["first"] },
+    { kind: "incident", ids: ["refusal"] },
+    { kind: "work", ids: ["second"] },
+    { kind: "message", id: "final", text: "Contrôle partiel." },
+  ]);
+  const history = mergeHistory(
+    { ...EMPTY_CHAT },
+    {
+      presentation_version: 2,
+      snapshot_sequence: 6,
+      has_more: false,
+      next_cursor: null,
+      items: [
+        ...s
+          .get()
+          .messages.map((m) => ({
+            ...m,
+            kind: "message" as const,
+            task_id: m.taskId,
+          })),
+        ...s.get().activities.map((a) => ({ ...a, kind: "activity" as const })),
+      ],
+    },
+  );
+  assert.deepEqual(project(history), project(s.get()));
+  assert.equal(
+    timelineRows(history)
+      .filter((row) => row.kind === "work")
+      .reduce(
+        (count, row) =>
+          count + (row.kind === "work" ? row.activities.length : 0),
+        0,
+      ),
+    2,
+  );
+});
+
+test("failed non-executed admission events do not require a duplicated status field", () => {
+  const s = stream();
+  s.push(1, "tool.failed", {
+    activity_id: "blocked",
+    counts_as_operation: false,
+    admission_refused: true,
+    handler_executed: false,
+  });
+  assert.deepEqual(project(s.get()), [{ kind: "incident", ids: ["blocked"] }]);
 });

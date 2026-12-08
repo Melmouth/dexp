@@ -36,6 +36,13 @@ export interface Identity {
   permissions?: string[];
   can_admin?: boolean;
   user_id: string;
+  tenant_id?: string;
+  username?: string;
+  authentication_method?: string;
+  password_change_required?: boolean;
+  credential_admin?: boolean;
+  status?: string;
+  revision?: number;
   expires_at?: number;
   name?: string;
   display_name?: string;
@@ -326,6 +333,8 @@ export interface ToolActivity extends ContentReference {
   late_result?: boolean;
   observed_status?: string;
   counts_as_operation?: boolean;
+  admission_refused?: boolean;
+  handler_executed?: boolean;
   first_sequence: number;
   last_sequence: number;
 }

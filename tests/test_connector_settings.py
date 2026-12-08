@@ -5,6 +5,8 @@ import pytest
 
 from harness.connectors import ConnectorRegistry, default_registry
 from harness.connectors.contracts import resolve_local_settings
+from harness.connectors.sql import SqlConnector
+from harness.data.sources import Source
 
 
 @pytest.mark.parametrize('settings,fields', [
@@ -47,3 +49,25 @@ def test_custom_resolver_preserves_driver_and_does_not_mutate_operator_input(tmp
     registry.register('invalid', lambda *a: None, resolve_settings=lambda value, root: {'driver': 'custom'})
     with pytest.raises(ValueError, match='preserve'):
         registry.resolve_settings('source', {'driver': 'invalid'}, tmp_path)
+
+
+@pytest.mark.parametrize('value', [None, 'true', 1, [], {}])
+def test_sql_view_definition_setting_requires_an_explicit_boolean(tmp_path, monkeypatch, value):
+    monkeypatch.setattr(Source, 'connect', lambda *a: pytest.fail('Settings validation contacted a source'))
+    with pytest.raises(ValueError, match='include_view_sql must be a boolean'):
+        default_registry().create('source', {'driver': 'postgres', 'location': 'DSN_REF',
+                                            'include_view_sql': value}, tmp_path)
+    with pytest.raises(ValueError, match='include_view_sql must be a boolean'):
+        SqlConnector(Source('source', 'postgres', 'DSN_REF'), include_view_sql=value)
+
+
+def test_deployed_view_sql_is_opt_in_and_postgresql_only(tmp_path):
+    registry = default_registry()
+    assert registry.create('source', {'driver': 'postgres', 'location': 'DSN_REF'}, tmp_path).include_view_sql is False
+    assert registry.create('source', {'driver': 'postgres', 'location': 'DSN_REF',
+                                     'include_view_sql': True}, tmp_path).include_view_sql is True
+    with pytest.raises(ValueError, match='only supported for PostgreSQL'):
+        registry.create('source', {'driver': 'sqlite', 'location': 'records.db',
+                                   'include_view_sql': True}, tmp_path)
+    with pytest.raises(ValueError, match='only supported for PostgreSQL'):
+        SqlConnector(Source('source', 'sqlite', 'records.db'), include_view_sql=True)

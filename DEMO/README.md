@@ -14,15 +14,40 @@ sources, utiliser le [guide de déploiement produit](../docs/INSTALLATION/DEPLOY
 
 ## Installer sur un nouveau poste
 
-Sur Windows, installer préalablement WSL2 avec Ubuntu et Docker Desktop avec
-son intégration Ubuntu. Terminer tout redémarrage demandé par ces logiciels.
-Décompresser la distribution reçue, puis lancer depuis PowerShell :
+Sur Windows x64, prévoir Git pour Windows, Ubuntu sous WSL2 avec Python 3 et
+Docker Desktop en mode conteneurs Linux avec l’intégration Ubuntu active.
+Un Docker Engine Linux accessible à l’utilisateur Ubuntu convient également.
+Docker héberge les trois bases et l’ETL. Le backend installé sous Ubuntu sert
+l’interface web, et le client Electron s’exécute sous Windows.
+
+Dans PowerShell, pour une première installation depuis GitHub :
+
+```powershell
+git clone https://github.com/Melmouth/dexp.git
+cd dexp
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\DEMO\install-from-git.ps1 -Qualification
+```
+
+Pour mettre à jour le même poste, fermer le client et terminer les analyses,
+puis exécuter depuis le clone :
+
+```powershell
+git pull --ff-only
+if ($LASTEXITCODE -eq 0) {
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\DEMO\install-from-git.ps1 -Qualification
+}
+```
+
+Le script récupère le ZIP associé à cette révision et vérifie son SHA-256 avant
+extraction. Pour installer hors ligne, ajouter `-Archive C:\livraison\data-explorer-demo-windows-x64.zip`
+après avoir transféré le clone et le ZIP correspondant. La distribution GitHub
+est un paquet de qualification. Pour une distribution éditeur signée, décompresser
+le paquet et lancer depuis sa racine :
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -PublicKey C:\cles\editeur-public.pem
 ```
 
-Une distribution de recette non signée exige explicitement `-Qualification`.
 Le client attend la revalidation des quatre catalogues. La progression affiche
 `0/4` à `4/4` ; cette admission attend au plus quinze minutes et refuse
 l'ouverture si les preuves restent absentes, anciennes ou incohérentes.
@@ -30,7 +55,32 @@ l'ouverture si les preuves restent absentes, anciennes ou incohérentes.
 copié et vérifié dans un répertoire Windows dédié ; `-DesktopExecutable` peut
 sélectionner explicitement un autre client compatible. Aucun compte natif n'est
 copié : connecter le fournisseur avec son parcours officiel, dans le profil
-isolé du produit. Le client bureau existant peut viser le nouveau serveur.
+isolé du produit. Sur un poste neuf, le ZIP public exige la configuration opérateur d’un fournisseur avant la première analyse avec un modèle. Voir le [guide des accès](../docs/INSTALLATION/ACCESS.md). Le client bureau existant peut viser le nouveau serveur.
+
+## Comptes de démonstration
+
+La première installation prépare ces comptes avec le mot de passe initial
+**1234**, réservé à cette démonstration locale :
+
+| Identifiant | Profils initiaux |
+|---|---|
+| `admin` | Admin + AI Steward ; administration globale des identités |
+| `user1` | User |
+| `user2` | User |
+| `viewer1` | Viewer, lecture seule |
+| `steward` | User + AI Steward |
+
+Se connecter avec un identifiant et son mot de passe. Pour changer de compte,
+se déconnecter puis saisir les autres identifiants. Chacun garde ses comptes
+modèles privés. Les utilisateurs historiques sont conservés : `user1` reprend
+l'identité interne de l'ancien utilisateur et `viewer1` celle de l'ancien lecteur.
+L'administrateur garde son identité, ses conversations et ses comptes natifs.
+
+Les logins, mots de passe, suspensions et droits modifiés sont conservés au
+redémarrage, à la réinstallation et au reset des conversations/KM. Le bootstrap
+n'est pas une commande de réinitialisation. La récupération d'un administrateur
+suit le [parcours opérateur](../docs/INSTALLATION/OPERATIONS.md#récupérer-un-administrateur-local).
+Ces comptes et ce mot de passe ne sont jamais créés dans une installation client.
 
 ## Dépôt source et installation
 
@@ -72,7 +122,7 @@ pipeline_ready: true
 catalog_ready: true
 ```
 
-Ouvrir ensuite le raccourci **Data Explorer** installé sur le bureau. L'adresse
+Le raccourci **Data Explorer (demo)** du bureau démarre également les services et ouvre Electron après les contrôles. L'adresse
 `backend_url` retournée par le contrôle est celle de cette instance ; l'interface
 web se trouve à cette adresse suivie de `/console/`. Ces contrôles vérifient les
 services et catalogues, sans tester un compte modèle par un appel payant.
@@ -89,7 +139,8 @@ cd ~/.local/share/data-explorer-demo
 
 La remise à zéro sauvegarde l'état sous `backups/reset-*`, vide les conversations,
 annotations et relations KM, puis redémarre le backend. Les trois bases métier,
-les vingt cycles, les comptes natifs et les documents partagés sont conservés.
+les vingt cycles, les comptes produit et leurs mots de passe/droits, les comptes
+natifs et les documents partagés sont conservés.
 Les pièces jointes propres à une conversation retirée ne constituent pas des
 documents partagés : ne pas compter sur leur accès depuis cette conversation
 après le reset. Aucune réinstallation ni reconstruction des bases n'est nécessaire.
@@ -116,9 +167,16 @@ traitement générique des erreurs de démarrage.
 ## Réinstallation et options opérateur
 
 Une installation répétée conserve les identités, les ports et les comptes.
+Avant migration d'un état existant, elle produit une sauvegarde complète sous
+`backups/identity-upgrade-*`, puis migre explicitement le schéma et vérifie le
+bootstrap idempotent. Une sauvegarde ou migration échouée bloque cette reprise.
+Le démarrage quotidien ne migre pas et ne réinitialise aucun compte.
 `install.py rollback --root
 <installation>` réactive les pointeurs de la précédente version admise sans
-modifier les bases ; il refuse lorsqu'aucune version précédente n'existe.
+modifier les bases ; il refuse avant d’arrêter le serveur lorsqu’aucune version
+précédente n’existe ou que sa révision Alembic diffère de celle des données.
+Après une migration incompatible avec l’ancien runtime, restaurer la sauvegarde
+vérifiée avec le runtime correspondant selon les [opérations](../docs/INSTALLATION/OPERATIONS.md).
 
 Pour une qualification Linux explicite, les mêmes opérations sont disponibles
 par `python3 install.py install --qualification --root <répertoire-neuf>`.

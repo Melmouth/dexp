@@ -89,19 +89,39 @@ une annotation. La lecture de SQL ou de statistiques de fichier ne garantit pas,
 |---|---|---|
 | Proposition | Dépôt par l’IA autorisée ou son parcours serveur | À valider ; aucune exploitation métier |
 | Personnelle | Acceptation de la révision exacte par le demandeur | Ce demandeur, dans ses conversations privées du même espace |
-| Certifiée | Certification de la révision acceptée par un steward | Selon la politique de consultation et d’exploitation de l’espace, les destinataires et leurs accès source |
+| Certifiée | Certification de la révision acceptée par un steward | Selon la politique de cette connaissance, les destinataires de l’espace et leurs accès source |
 | Historique non validée | Reprise sans preuve suffisante des décisions antérieures | Consultation et revue autorisées ; aucune exploitation implicite |
-| Refusée ou retirée | Décision humaine conservée dans l’historique | Aucune nouvelle exploitation de cette version |
+| Refusée ou retirée | Décision humaine conservée dans l’historique | Une proposition refusée n’est pas exploitable ; un retrait de certification ferme sa diffusion certifiée |
 
 La politique et son périmètre sont enregistrés avec la connaissance et modifiables
 par les acteurs autorisés. Certifier rend la version disponible à son audience
 autorisée ; cela n’ouvre ni source supplémentaire ni conversation privée. Un
 administrateur n’est pas automatiquement steward.
 
+Une certification exige une audience de consultation non vide. L’écran affiche
+séparément qui peut consulter et qui peut exploiter la connaissance avec l’IA.
+« Certifier pour cet espace » ouvre une fenêtre de confirmation au premier plan,
+avec cette audience. Seul « Confirmer la certification » enregistre la décision.
+Une erreur reste visible dans cette fenêtre ; une modification concurrente
+impose de revenir à la fiche et de relire sa version actuelle.
+Une audience d’exploitation vide rend la diffusion certifiée consultable sans
+usage par l’IA. La voie personnelle reste distincte : le demandeur peut exploiter
+sa version acceptée dans son fil privé s’il conserve les permissions correspondantes,
+même après retrait de la certification. L’audience `*`
+désigne les membres autorisés de cet espace ; elle ne contourne jamais leurs
+droits sur les sources. Choisir une audience pendant la certification exige
+aussi le droit de modifier les politiques. Le choix et la certification sont
+enregistrés dans une seule transaction ; un conflit ne publie rien.
+La politique par défaut de l’espace est copiée à la création de la connaissance.
+La modifier ne change pas les audiences déjà enregistrées.
+
 **Mes propositions** reste accessible indépendamment des conversations sources,
 même lorsqu’elles ont été supprimées. Les annotations et relations suivent le
 même cycle humain. La fiche KM affiche état, révision, périmètre et audience ;
 la version publiée reste distincte du dernier brouillon.
+La liste et la fiche se rafraîchissent sans écraser une saisie en cours ; un
+conflit demande de relire la version actuelle. Une version historique est
+réautorisée avant sa réouverture et pendant son affichage.
 
 Une modification de contenu crée une nouvelle révision à accepter puis certifier.
 Les contrôles de concurrence refusent une décision portant sur une révision
@@ -109,6 +129,19 @@ périmée. La loupe lance un réexamen privé de la version ciblée, avec un com
 actuellement autorisé. Elle ne change pas implicitement sa catégorie, sa portée,
 son demandeur ou son état d’acceptation. Si le fil de réexamen a été supprimé,
 un nouveau réexamen peut être ouvert sans changer de fournisseur implicitement.
+
+Le statut du réexamen distingue son exécution de son résultat : bloqué, partiel,
+contrôle réalisé, contradiction observée ou résultat non qualifié. Une ancienne
+tâche terminée sans reçu de vérification reste non qualifiée. Une mesure de
+cardinalité porte sur la population observée ; elle ne certifie pas une règle
+universelle. Les annotations en texte libre nécessitent toujours une revue de
+leurs affirmations, même si leur investigation a produit des observations.
+
+Un destinataire en lecture seule peut lire une conversation utilisant des
+connaissances certifiées qu’il est autorisé à consulter, sans permission
+d’exploitation par l’IA. Pour contribuer à cette conversation, il lui faut les
+droits d’exécution et d’exploitation correspondants. Les restrictions restent
+identiques que le partage précède ou suive l’utilisation des connaissances.
 
 Une connaissance personnelle employée dans une analyse limite sa diffusion :
 partage, exports, recherches et plans de jointure appliquent l’autorité courante.
@@ -134,6 +167,37 @@ Lorsque le contrôle le permet, il fournit une assistance liée à la définitio
 aux preuves, à l’acteur, au fil et à l’état source. `km_add` la revérifie avant le
 dépôt. Les différences de rôles, de conditions ou de temporalité ne sont pas
 supprimées pour faire disparaître un voisin de comparaison.
+
+### Cardinalité attendue et cardinalité observée
+
+La fiche d’une relation présente séparément :
+
+- **Attendue** : la règle déclarée dans cette version, ou « Non définie » pour
+  `unknown`. Une cardinalité inconnue n’empêche pas la découverte d’un chemin.
+- **Observée** : le résultat d’un contrôle enregistré par le serveur, avec sa
+  date, ses ressources, ses grains, ses conditions et ses populations mesurées.
+  Un texte de preuve fourni par le modèle ne suffit pas à produire cet affichage.
+- **Qualification** : absence de contrôle, résultat mesuré, contrôle non concluant,
+  contradiction ou contrôle d’une version antérieure. Une observation `1:1` est
+  compatible avec une règle `N:1` ; une observation `1:N` la contredit.
+
+Le contrôle porte sur les données visibles dans son instantané, pas sur les
+données futures. Il ne certifie pas la règle métier. Modifier la définition crée
+une autre version : une ancienne mesure reste historique et n’est pas transférée
+comme preuve de la nouvelle version.
+
+**Compléter la cardinalité** ouvre le réexamen privé existant pour le demandeur
+autorisé. Ce parcours est aussi disponible pour sa dernière relation déjà
+acceptée ou certifiée si la cardinalité reste inconnue. Pour compléter cette
+relation acceptée, l’IA conserve la définition, peut renseigner les grains encore
+absents, contrôle l’hypothèse avec `validate_join`, puis soumet l’assistance exacte
+à `km_add`. Aucune cardinalité n’est déduite automatiquement pour réécrire le KM.
+Si l’hypothèse n’est pas étayée, la relation peut rester non définie.
+
+La complétion crée une proposition du **même objet**, à accepter puis à certifier.
+Les versions personnelle et publiée précédentes restent utilisées jusqu’aux
+décisions humaines correspondantes. Les droits, la révision ciblée, les conflits
+de modification et les doubles clics sont contrôlés par le parcours de réexamen.
 
 Le plan déclaratif d’`execute_sql` référence les révisions exactes et recontrôle
 les relations dans l’instantané d’analyse. Une agrégation ambiguë ou multipliant

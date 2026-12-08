@@ -9,12 +9,18 @@ Row indices in provenance are zero based, excluding the header.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from collections.abc import Sequence
+from copy import deepcopy
 from datetime import date, datetime
 from decimal import Decimal, DecimalException, ROUND_HALF_EVEN, localcontext
 from functools import cmp_to_key
 import math
 import re
 from typing import Any
+
+from .provenance import (
+    SourceCellRow, ProvenanceLimitError, compact_unique, reference_count, select_cell_row,
+)
 
 
 class TabularError(ValueError):
@@ -63,14 +69,24 @@ class CellOrigin:
 class TabularResult:
     headers: list[str]
     rows: list[list[Any]]
-    row_origins: list[tuple[RowOrigin, ...]]
-    column_origins: dict[str, tuple[ColumnOrigin, ...]]
-    cell_origins: list[list[tuple[CellOrigin, ...]]]
+    row_origins: Sequence[Sequence[RowOrigin]]
+    column_origins: dict[str, Sequence[ColumnOrigin]]
+    cell_origins: Sequence[Sequence[Sequence[CellOrigin]]]
     report: dict
 
     def as_dict(self):
         """Python values remain typed, including Decimal and dates."""
-        return asdict(self)
+        return {
+            "headers": list(self.headers),
+            "rows": [[asdict(value) if isinstance(value, FormulaValue) else deepcopy(value) for value in row]
+                     for row in self.rows],
+            "row_origins": [tuple(asdict(value) for value in row) for row in self.row_origins],
+            "column_origins": {key: tuple(asdict(value) for value in origins)
+                               for key, origins in self.column_origins.items()},
+            "cell_origins": [[tuple(asdict(value) for value in cell) for cell in row]
+                             for row in self.cell_origins],
+            "report": deepcopy(self.report),
+        }
 
 
 OPERATIONS = frozenset(
@@ -360,9 +376,19 @@ class _Engine:
             self.rows.append([_scalar(value) for value in row])
         self.origins = [(RowOrigin(source, i),) for i in range(len(rows))]
         self.columns = {column: (ColumnOrigin(source, column),) for column in headers}
-        self.cells = [[(CellOrigin(source, i, column),) for column in headers] for i in range(len(rows))]
+        source_columns = tuple(headers)
+        self.cells = [SourceCellRow(source, i, source_columns, CellOrigin) for i in range(len(rows))]
         self.sources = {source: len(rows)}
         self.reports = []
+        self._adopted_values = False
+        self.check()
+
+    def adopt(self, result, sources):
+        """Resume an owned compatibility step without rematerializing its cells."""
+        self.headers, self.rows = result.headers, result.rows
+        self.origins, self.columns, self.cells = result.row_origins, result.column_origins, result.cell_origins
+        self.sources, self.reports = dict(sources), []
+        self._adopted_values = True
         self.check()
 
     def _headers(self, headers):
@@ -379,12 +405,20 @@ class _Engine:
         if len(self.rows) * len(self.headers) > self.limits["max_cells"]:
             _error("spreadsheet_limit_exceeded", "The table exceeds its cell limit.")
         refs = (
-            sum(len(cell) for row in self.cells for cell in row)
+            reference_count(self.cells)
             + sum(len(origin) for origin in self.origins)
             + sum(len(origin) for origin in self.columns.values())
         )
         if refs > self.limits["max_provenance_refs"]:
             _error("spreadsheet_limit_exceeded", "Cell provenance exceeds its declared limit.")
+
+    def _origins(self, values, *, remaining=None):
+        ceiling = self.limits["max_provenance_refs"]
+        maximum = ceiling if remaining is None else min(remaining, ceiling)
+        try:
+            return compact_unique(values, maximum=maximum)
+        except ProvenanceLimitError:
+            self.provenance_limit(ceiling + 1)
 
     def provenance_limit(self, count):
         if count > self.limits["max_provenance_refs"]:
@@ -619,7 +653,7 @@ class _Engine:
     def select(self, indices):
         self.headers = [self.headers[i] for i in indices]
         self.rows = [[row[i] for i in indices] for row in self.rows]
-        self.cells = [[row[i] for i in indices] for row in self.cells]
+        self.cells = [select_cell_row(row, indices) for row in self.cells]
         self.columns = {column: self.columns[column] for column in self.headers}
 
     def aggregate(self, rows, indices, function):
@@ -649,6 +683,17 @@ class _Engine:
         return list(groups.values())
 
     def apply(self, op):
+        if self._adopted_values:
+            # Compatibility edits can introduce values that the native typed
+            # engine rejects. Preserve its former input-validation boundary,
+            # including failures before a filter could hide an invalid cell.
+            self._headers(self.headers)
+            for index, row in enumerate(self.rows):
+                if len(row) != len(self.headers):
+                    _error("invalid_table", "Every row must match the complete header.", row=index)
+                for value in row:
+                    _scalar(value)
+            self._adopted_values = False
         kind = op.get("op") if isinstance(op, dict) else None
         if not isinstance(kind, str) or kind not in OPERATIONS:
             _error("invalid_operation", "This tabular operation is not supported.")
@@ -822,19 +867,19 @@ class _Engine:
             if name in self.headers:
                 _error("column_collision", "A derived column cannot overwrite an existing column.")
             fn, refs = self.expression(op.get("expression"))
-            provenance_count = sum(len(cell) for row in self.cells for cell in row)
+            provenance_count = reference_count(self.cells)
             for row_id, row in enumerate(self.rows):
                 traced = _TraceRow(row)
                 try:
                     result = _scalar(fn(traced))
                 except TabularError as error:
                     raise TabularError(error.code, error.message, row=row_id, column=name) from None
-                cell = _unique(ref for idx in traced.seen for ref in self.cells[row_id][idx])
+                cell = self._origins(ref for idx in traced.seen for ref in self.cells[row_id][idx])
                 provenance_count += len(cell)
                 self.provenance_limit(provenance_count)
                 self.cells[row_id].append(cell)
                 row.append(result)
-            self.columns[name] = _unique(ref for idx in refs for ref in self.columns[self.headers[idx]])
+            self.columns[name] = self._origins(ref for idx in refs for ref in self.columns[self.headers[idx]])
             self.headers.append(name)
             details["null_results"] = sum(row[-1] is None for row in self.rows)
         elif kind == "aggregate_rows":
@@ -886,12 +931,12 @@ class _Engine:
         provenance_count = 0
         for group in grouped:
             row = [self.rows[group[0]][i] for i in groups]
-            cell = [_unique(ref for r in group for ref in self.cells[r][i]) for i in groups]
+            cell = [self._origins(ref for r in group for ref in self.cells[r][i]) for i in groups]
             for idx, function, name in specs:
                 value, non_null = self.aggregate(group, idx, function)
                 row.append(value)
                 cell.append(
-                    _unique(
+                    self._origins(
                         ref
                         for r in group
                         for i in (range(len(self.headers)) if idx is None else [idx])
@@ -905,10 +950,10 @@ class _Engine:
             provenance_count += sum(len(refs) for refs in cell)
             rows.append(row)
             cells.append(cell)
-            origins.append(_unique(ref for r in group for ref in self.origins[r]))
+            origins.append(self._origins(ref for r in group for ref in self.origins[r]))
         columns = {name: self.columns[name] for name in by}
         for idx, _, name in specs:
-            columns[name] = _unique(
+            columns[name] = self._origins(
                 ref
                 for i in (range(len(self.headers)) if idx is None else [idx])
                 for ref in self.columns[self.headers[i]]
@@ -959,7 +1004,7 @@ class _Engine:
             for r in group:
                 buckets.setdefault(_typed_key(self.rows[r][category]), []).append(r)
             row = [self.rows[group[0]][i] for i in ids]
-            cells = [_unique(ref for r in group for ref in self.cells[r][i]) for i in ids]
+            cells = [self._origins(ref for r in group for ref in self.cells[r][i]) for i in ids]
             for key in categories:
                 members = buckets.get(key, [])
                 if function == "error" and len(members) > 1:
@@ -976,13 +1021,13 @@ class _Engine:
                     value, _ = self.aggregate(members, value_idx, function)
                 row.append(value)
                 cells.append(
-                    _unique(ref for r in members for i in (category, value_idx) for ref in self.cells[r][i])
+                    self._origins(ref for r in members for i in (category, value_idx) for ref in self.cells[r][i])
                 )
                 self.provenance_limit(provenance_count + sum(len(refs) for refs in cells))
             provenance_count += sum(len(refs) for refs in cells)
             result_rows.append(row)
             result_cells.append(cells)
-            result_origins.append(_unique(ref for r in group for ref in self.origins[r]))
+            result_origins.append(self._origins(ref for r in group for ref in self.origins[r]))
         columns = {name: self.columns[name] for name in index}
         for label in labels:
             columns[label] = _unique(
@@ -1031,7 +1076,7 @@ class _Engine:
                 cells.append(cell)
                 origins.append(self.origins[r])
         columns = {name: self.columns[name] for name in id_names}
-        columns[variable] = columns[output] = _unique(
+        columns[variable] = columns[output] = self._origins(
             ref for idx in values for ref in self.columns[self.headers[idx]]
         )
         self.headers, self.rows, self.cells, self.origins, self.columns = names, rows, cells, origins, columns
@@ -1071,8 +1116,8 @@ class _Engine:
             ):
                 _error("spreadsheet_limit_exceeded", "The append exceeds its row, column or cell limit.")
             self.provenance_limit(
-                sum(len(cell) for row in self.cells for cell in row)
-                + sum(len(cell) for row in other.cells for cell in row)
+                reference_count(self.cells)
+                + reference_count(other.cells)
             )
             for column in set(self.headers) & set(other.headers):
                 left, right = self.index(column), other.index(column)
@@ -1105,7 +1150,7 @@ class _Engine:
                 self.cells.append([cells[positions[c]] if c in positions else () for c in self.headers])
                 self.origins.append(origins)
             for column in other.headers:
-                self.columns[column] = _unique((*self.columns[column], *other.columns[column]))
+                self.columns[column] = self._origins((*self.columns[column], *other.columns[column]))
             self.sources.update(other.sources)
             added += len(other.rows)
             self.check()

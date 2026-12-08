@@ -3,7 +3,12 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from harness.graph.models import MAX_EDGES, MAX_NODES
+from harness.graph.models import MAX_EDGES, MAX_NODES, MAX_SNAPSHOT_BYTES
+from harness.graph.signals import validate_public_text
+
+
+MAX_VIEW_SQL_CHARACTERS = 1_000_000
+VIEW_DEFINITION_KEY = '_view_definition'
 
 
 SCHEMAS_SQL = """
@@ -69,6 +74,27 @@ WHERE view_ns.nspname = %s AND view_relation.relkind IN ('v', 'm')
 ORDER BY view_relation.relname, target_ns.nspname, target.relname
 """
 
+# Fetch one expression per relation, never once per column. One extra character
+# detects an oversized definition without returning an unbounded server value;
+# that sentinel is rejected below and is never published as truncated SQL. The
+# server also enforces the aggregate byte budget before libpq buffers results.
+VIEW_DEFINITIONS_SQL = f"""
+WITH definitions AS MATERIALIZED (
+    SELECT c.relname, c.relkind,
+           pg_catalog.left(pg_catalog.pg_get_viewdef(c.oid, false), {MAX_VIEW_SQL_CHARACTERS + 1}) AS expression
+    FROM pg_catalog.pg_class AS c
+    JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+    WHERE n.nspname = %s AND c.relkind IN ('v', 'm')
+      AND pg_catalog.has_schema_privilege(n.oid, 'USAGE')
+      AND pg_catalog.has_table_privilege(c.oid, 'SELECT')
+)
+SELECT relname, relkind,
+       CASE WHEN pg_catalog.sum(pg_catalog.octet_length(expression)) OVER () <= {MAX_SNAPSHOT_BYTES}
+            THEN expression ELSE NULL END
+FROM definitions
+ORDER BY relname
+"""
+
 
 def _rows(cursor, sql, namespace, limit):
     cursor.execute(sql, (namespace,))
@@ -78,17 +104,19 @@ def _rows(cursor, sql, namespace, limit):
     return rows
 
 
-def collect(source):
+def collect(source, *, include_view_sql=False):
     """Observe the primary namespace in one read-only source transaction."""
-    return collect_many(source, (source.namespace,))[source.namespace]
+    return collect_many(source, (source.namespace,), include_view_sql=include_view_sql)[source.namespace]
 
 
-def collect_many(source, namespaces):
+def collect_many(source, namespaces, *, include_view_sql=False):
     """Collect an allowlist, or all accessible application schemas when None.
 
     One repeatable-read transaction covers every schema. A missing/inaccessible
     requested schema fails the collection; no partial catalog is returned.
     """
+    if type(include_view_sql) is not bool:
+        raise ValueError('include_view_sql must be a boolean')
     collected = {}
     remaining_relations, remaining_edges = MAX_NODES, MAX_EDGES
     with source.connect() as connection:
@@ -112,6 +140,32 @@ def collect_many(source, namespaces):
                 view_dependencies = _rows(cursor, VIEW_DEPENDENCIES_SQL, namespace, remaining_edges)
                 remaining_edges -= len(view_dependencies)
                 collected[namespace] = _materialize(relation_rows, foreign_keys, view_dependencies)
+            if include_view_sql:
+                # Restrict deparsing after the other metadata reads so names in
+                # deployed SQL are qualified, without changing format_type above.
+                cursor.execute('SET LOCAL search_path = pg_catalog')
+                remaining_sql_bytes = MAX_SNAPSHOT_BYTES
+                for namespace, (relations, _, _) in collected.items():
+                    expected = {name: row['relation_type'] for name, row in relations.items()
+                                if row['relation_type'] in {'view', 'materialized_view'}}
+                    definitions = _rows(cursor, VIEW_DEFINITIONS_SQL, namespace, len(expected))
+                    seen = set()
+                    for name, kind, expression in definitions:
+                        if (name not in expected or name in seen
+                                or {'v': 'view', 'm': 'materialized_view'}.get(kind) != expected[name]):
+                            raise ValueError('PostgreSQL view definition does not match the observed relation')
+                        try:
+                            validate_public_text(expression, 'PostgreSQL deployed view SQL',
+                                                 maximum=MAX_VIEW_SQL_CHARACTERS)
+                        except (ValueError, TypeError):
+                            raise ValueError('PostgreSQL deployed view SQL is absent, unsafe or exceeds its bound') from None
+                        remaining_sql_bytes -= len(expression.encode('utf-8'))
+                        if remaining_sql_bytes < 0:
+                            raise ValueError('PostgreSQL view definitions exceed graph snapshot limits')
+                        relations[name][VIEW_DEFINITION_KEY] = expression
+                        seen.add(name)
+                    if seen != set(expected):
+                        raise ValueError('PostgreSQL did not return every observed view definition')
     return collected
 
 

@@ -11,7 +11,47 @@
  
  let coreLoad: Promise<PeleLoad> | null = null;
  // Each diagram type is its own chunk, so a chat with one flowchart loads only
-@@ -200,10 +202,10 @@
+@@ -153,23 +155,29 @@
+ 
+ let purifier: ReturnType<typeof DOMPurify> | null = null;
+ 
++function requireFragment(fragment: DocumentFragment | null): DocumentFragment {
++  if (!fragment) throw new Error("Le diagramme n’a pas pu être assaini.");
++  return fragment;
++}
++
+ // Diagrams can come from untrusted PR descriptions. Pele escapes labels and
+ // links and images are off, so this is defense in depth against anything that
+ // could navigate, run script, or fetch remote content.
+ function sanitizeDiagramSvg(svg: string): Node {
+   purifier ??= DOMPurify(window);
+-  return purifier.sanitize(svg, {
++  const fragment = purifier.sanitize(svg, {
+     FORBID_ATTR: ["href", "xlink:href", "src", "srcset"],
+     FORBID_TAGS: ["a", "image", "foreignObject", "style"],
+     USE_PROFILES: { svg: true, svgFilters: true },
+     RETURN_DOM_FRAGMENT: true,
+   });
++  return requireFragment(fragment);
+ }
+ 
+ // Pele puts MathML labels in a <foreignObject> with an HTML <div> around them.
+ function sanitizeMathDiagramSvg(svg: string): Node {
+   purifier ??= DOMPurify(window);
+-  return purifier.sanitize(svg, {
++  const fragment = purifier.sanitize(svg, {
+     // DOMPurify still only accepts <math> under an HTML parent and checks every
+     // MathML child's namespace.
+     ADD_TAGS: ["foreignObject", ...KATEX_MATHML_TAGS],
+@@ -181,6 +189,7 @@
+     USE_PROFILES: { svg: true, svgFilters: true, html: true },
+     RETURN_DOM_FRAGMENT: true,
+   });
++  return requireFragment(fragment);
+ }
+ 
+ // Pele colors diagrams through these, which a standalone image cannot inherit.
+@@ -200,10 +209,10 @@
  let expandedImageUrl: string | null = null;
  
  /**
@@ -25,7 +65,7 @@
    const element = svg.cloneNode(true) as SVGSVGElement;
    const computed = getComputedStyle(svg);
    for (const name of PELE_COLOR_VARIABLES) {
-@@ -211,12 +213,15 @@
+@@ -211,12 +220,15 @@
      if (value) element.style.setProperty(name, value);
    }
    element.style.maxWidth = "none";
@@ -46,7 +86,7 @@
  }
  
  export function MermaidDiagram({
-@@ -224,14 +229,20 @@
+@@ -224,14 +236,20 @@
    onExpand,
  }: {
    source: string;
@@ -70,7 +110,7 @@
    const math = trimmedSource.includes("$$") ? use(loadMath()) : null;
  
    // Re-created, and so remounted, whenever the renderer, math support or source changes.
-@@ -243,11 +254,15 @@
+@@ -243,11 +261,15 @@
        zoom: false,
        // Keep the author's direction; a wide diagram scales down to fit instead of turning vertical.
        autoDirection: false,
@@ -88,7 +128,7 @@
          ),
      });
      return () => mounted.destroy();
-@@ -256,7 +271,7 @@
+@@ -256,7 +278,7 @@
    if (load.status === "failed") {
      return (
        <DiagramError
@@ -97,7 +137,7 @@
          source={source}
          onRetry={() => {
            if (core.status === "failed") coreLoad = null;
-@@ -273,17 +288,23 @@
+@@ -273,17 +295,23 @@
        data-markdown-mermaid=""
        data-markdown-copy={serializeCodeBlockToMarkdown(source, "mermaid")}
      >
@@ -124,7 +164,7 @@
          <span ref={mountDiagram} className="flex w-full justify-center" />
        </button>
      </div>
-@@ -302,10 +323,12 @@
+@@ -302,10 +330,12 @@
    return (
      <div>
        <div className="flex items-center justify-between gap-2">

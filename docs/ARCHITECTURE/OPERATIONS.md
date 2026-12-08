@@ -99,7 +99,7 @@ ordre concret :
 
 | Composition | Dépendance transmise |
 |---|---|
-| `OIDCAuthenticator` et `ProductStore` | Configuration d’identité et persistance scopée par `tenant_id`. |
+| `ProductStore`, `IdentityService` et authentificateur du mode admis | Configuration d’identité locale ou OIDC et persistance scopée par `tenant_id` ; aucun repli implicite entre modes. |
 | `ProviderManager.from_file()` | Fichier des fournisseurs et, en état partagé, registre des comptes dans le store. Sans fournisseur configuré, le serveur conserve un fournisseur indisponible ; il n’invente pas un moteur. |
 | `AdminService` | Store, configuration, authentificateur, fournisseurs et registre de connecteurs. Il devient l’autorité de résolution des espaces. |
 | `PresentationHistory`, `EventNotifications` | Store produit ; lecture/reconstruction de présentation et réveil des lecteurs. |
@@ -206,6 +206,16 @@ de `DEMO/environment` créent les événements déterministes ; les API, la coll
 et dbt alimentent les trois bases. `semantic/export_metadata.py` fournit le
 signal sémantique. Les générateurs et oracles ne sont pas des sources visibles
 pour le modèle du produit.
+
+La factory `product/demo.py` conserve la frontière loopback et son marqueur
+privé, puis compose le service d'identité local du produit. Elle n'offre ni
+connexion sans mot de passe ni commutateur de persona. L'installation appelle
+explicitement `bootstrap-demo-accounts` : cinq comptes sont préparés une seule
+fois. Les identités historiques `admin`, `user` et `viewer` gardent leur clé
+interne sous les logins `admin`, `user1` et `viewer1`. Démarrer ou remettre à zéro
+les conversations/KM ne recrée aucun compte et ne rétablit aucun droit.
+`product/identity_operator.py` porte la préparation, récupération et transition
+opérateur ; le serveur HTTP n'expose pas ce bootstrap.
 
 `DEMO/acceptance/run.py` appelle les parcours de recette explicitement autorisés.
 Il n’est ni un service permanent ni une étape implicite de `make check`. Les

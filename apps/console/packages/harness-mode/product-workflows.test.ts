@@ -113,7 +113,12 @@ test("knowledge commands bind exact version/state revision and stable operation 
     { consult: ["person"], exploit: ["person"] },
     "policy-key",
   );
-  assert.equal(JSON.parse(String(requests[1]!.init.body)).expected_revision, 4);
+  assert.deepEqual(JSON.parse(String(requests[1]!.init.body)), {
+    policy: { consult: ["person"], exploit: ["person"] },
+    version_id: "exact-version",
+    expected_revision: 4,
+    idempotency_key: "policy-key",
+  });
   await api.list({
     view: "proposals",
     session_id: "conversation",
@@ -259,4 +264,32 @@ test("object citations only intercept canonical same-server references", () => {
     ).get("created_before"),
     new Date("2026-11-09T23:59:59.999").toISOString(),
   );
+});
+
+test("certification can atomically bind its audience without changing the legacy request", async () => {
+  const bodies: unknown[] = [];
+  const fetcher = (async (_url, init) => {
+    bodies.push(JSON.parse(String(init?.body)));
+    return Response.json({ item: { id: "knowledge" } });
+  }) as typeof fetch;
+  const api = new KnowledgeClient(new ProductClient("", fetcher), "space");
+  const item = {
+    id: "knowledge",
+    version_id: "version",
+    state_revision: 9,
+  } as KnowledgeItem;
+  await api.mutate(item, "certify", "certify-audience", "Analyse relue", {
+    consult: ["*"],
+    exploit: [],
+  });
+  assert.deepEqual(bodies, [
+    {
+      action: "certify",
+      version_id: "version",
+      expected_revision: 9,
+      idempotency_key: "certify-audience",
+      reason: "Analyse relue",
+      policy: { consult: ["*"], exploit: [] },
+    },
+  ]);
 });

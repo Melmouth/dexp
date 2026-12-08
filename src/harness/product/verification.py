@@ -123,7 +123,17 @@ class ProductVerifications:
               'Examine les sources utiles, expose les faits, les écarts et les limites. '
               'Conserve exactement le type, la catégorie et la portée fournis ; correction décrit une action, pas une catégorie. '
               'Si les preuves restent insuffisantes, explique les limites sans déposer de contenu. '
-              'Ne valide ni ne certifie cette proposition : ces décisions appartiennent aux écrans humains.\n\n'
+              'Ne valide ni ne certifie cette proposition : ces décisions appartiennent aux écrans humains. '
+              + ('Distingue la cardinalité attendue de celle mesurée, avec sa date, sa population et ses conditions. '
+                 'Une observation ponctuelle ne définit pas une règle métier universelle. '
+                 'Pour compléter une cardinalité inconnue, conserve intégralement la définition, y compris '
+                 'nom, description et provenance ; modifie seulement la cardinalité et les grains manquants. '
+                 'Justifie la cardinalité attendue dans le résumé séparé de la proposition. '
+                 'Contrôle cette définition avec validate_join puis propose la révision avec '
+                 'km_add(assistance_id) issu de ce contrôle exact. Si la règle attendue reste inconnue, '
+                 'explique cette limite sans inventer une cardinalité. '
+                 if item['kind'] == 'relation' else '')
+              + '\n\n'
               +json.dumps(content,ensure_ascii=False,sort_keys=True))
         with self.store.db() as db:
             if getattr(db,'is_postgres',False):
@@ -155,7 +165,9 @@ class ProductVerifications:
             task,fresh=self.store.create_task(session,text,'verification:'+fingerprint([actor,key]),
                 per_user=self.config.max_concurrent_per_user,total=self.config.max_concurrent_total,
                 actor_user_id=actor,dispatch_context=admitted.get('dispatch_context'),
-                message_context={'verification':content},db=db)
+                message_context={'verification':content},
+                display_text='Vérifie cette relation et sa cardinalité.' if item['kind']=='relation'
+                    else 'Vérifie cette connaissance sur son périmètre.',db=db)
             identity=uuid4().hex
             db.execute('INSERT INTO knowledge_verifications VALUES(?,?,?,?,?,?,?,?,?,?,?)',
                 (identity,workspace_id,item_id,item['version_id'],actor,key,request,session['id'],task['id'],'queued',self.store.clock()))

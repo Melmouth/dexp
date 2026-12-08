@@ -196,18 +196,24 @@ export function applyEvent(state: ChatState, event: ProductEvent): ChatState {
     );
     const previous = state.candidates?.[event.task_id];
     const recoverableFragment =
-      (p.interrupted === true || p.candidate_state === "interrupted") && p.publication_ready === true;
+      (p.interrupted === true || p.candidate_state === "interrupted") &&
+      p.publication_ready === true;
     const restoringFragment = recoverableFragment && terminal && !previous;
     if (
       ((state.versions[key] ?? 0) >= event.sequence && !restoringFragment) ||
       finalPublished ||
-      (terminal && !recoverableFragment && event.type !== "assistant.candidate.discarded")
+      (terminal &&
+        !recoverableFragment &&
+        event.type !== "assistant.candidate.discarded")
     )
       return next;
     const id = typeof p.message_id === "string" ? p.message_id : "";
     if (id && state.versions["candidate-withdrawn:" + id]) return next;
     if (p.late_after_final === true) return next;
-    next.versions = { ...state.versions, [key]: Math.max(state.versions[key] ?? 0, event.sequence) };
+    next.versions = {
+      ...state.versions,
+      [key]: Math.max(state.versions[key] ?? 0, event.sequence),
+    };
     if (event.type === "assistant.candidate.discarded") {
       // Explicit withdrawal is authoritative (including a rights revocation).
       // Task interruption alone does not retract already delivered text.
@@ -331,7 +337,15 @@ export function applyEvent(state: ChatState, event: ProductEvent): ChatState {
         ),
       ]),
     ];
-  if (event.type.startsWith("tool.") && p.counts_as_operation === false)
+  if (
+    event.type.startsWith("tool.") &&
+    p.counts_as_operation === false &&
+    !(
+      p.admission_refused === true &&
+      p.handler_executed === false &&
+      (event.type === "tool.failed" || toolFailed(p))
+    )
+  )
     return next;
   if (event.type === "context.usage" || event.type === "context.compaction") {
     const context = contextFromEvent(event);
@@ -463,6 +477,13 @@ export function applyEvent(state: ChatState, event: ProductEvent): ChatState {
         p.label ?? previous?.label ?? "Consultation des informations",
       ),
       status,
+      counts_as_operation: p.counts_as_operation === false ? false : undefined,
+      admission_refused:
+        p.admission_refused === true && p.handler_executed === false,
+      handler_executed:
+        typeof p.handler_executed === "boolean"
+          ? p.handler_executed
+          : undefined,
       late_result: late,
       observed_status: late
         ? String(p.observed_status ?? requestedStatus ?? "unknown")
@@ -483,7 +504,9 @@ export function applyEvent(state: ChatState, event: ProductEvent): ChatState {
   }
   if (event.type === "tool.completed" && toolFailed(p) && currentTaskEvent)
     next.activity =
-      "Une consultation a échoué ; ses limites doivent être prises en compte";
+      p.counts_as_operation === false
+        ? "Un appel n’a pas pu être exécuté"
+        : "Une consultation a échoué ; ses limites doivent être prises en compte";
   if (event.type === "error" || event.type === "task.failed") {
     const previous = state.failures.find(
       (failure) => failure.taskId === event.task_id,
@@ -842,7 +865,14 @@ export function mergeHistory(state: ChatState, page: HistoryPage): ChatState {
         next.taskStatus = next.taskStates[message.taskId]?.status ?? "idle";
       }
     } else if (item.kind === "activity") {
-      if (item.counts_as_operation === false) {
+      if (
+        item.counts_as_operation === false &&
+        !(
+          item.admission_refused === true &&
+          item.handler_executed === false &&
+          item.status === "failed"
+        )
+      ) {
         next.activities = next.activities.filter(
           (activity) => activity.id !== item.id,
         );

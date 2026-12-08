@@ -312,8 +312,9 @@ class CollaborationMixin:
 
     def authorize_capability(self, workspace_id, user_id, capability, arguments=None, *, source_scope=None,
                              configured_sources=None, configured_policy_version=None):
+        industrial=None
         if hasattr(self,'admin'):
-            self.admin.require(user_id,workspace_id,'conversation.execute')
+            industrial=self.admin.require(user_id,workspace_id,'conversation.execute')
             self.admin.require(user_id,workspace_id,'connection.use')
             if capability.name.removeprefix('legacy.') in ('access.activate','access.deactivate','preprod_activate','preprod_deactivate'):
                 self.admin.require(user_id,workspace_id,'source.activate')
@@ -321,14 +322,20 @@ class CollaborationMixin:
                 self.admin.require(user_id,workspace_id,'workspace.manage')
         with self.db() as db:
             if self._workspace_row(db, workspace_id) is None:
-                return True
-            workspace, member = self._authorize_workspace(db, workspace_id, user_id, 'conversation.execute')
-            if configured_policy_version is not None and configured_policy_version != workspace['policy_version']:
+                if industrial is None:return True
+                configured=set(industrial['workspace'].sources)
+                allowed=configured & set(industrial['sources'])
+                policy_version=industrial['workspace'].policy_version
+            else:
+                workspace, member = self._authorize_workspace(db, workspace_id, user_id, 'conversation.execute')
+                if not capability_allowed(member['role'], capability):
+                    raise _error('capability_role_denied', 'Votre rôle ne permet pas cette action.')
+                configured = set(json.loads(workspace['sources_json']))
+                allowed = configured & set(json.loads(member['sources_json']))
+                if industrial is not None:allowed &= set(industrial['sources'])
+                policy_version=workspace['policy_version']
+            if configured_policy_version is not None and configured_policy_version != policy_version:
                 raise _error('workspace_configuration_conflict', 'Ce serveur utilise une ancienne politique de l’espace.', 409)
-            if not capability_allowed(member['role'], capability):
-                raise _error('capability_role_denied', 'Votre rôle ne permet pas cette action.')
-            configured = set(json.loads(workspace['sources_json']))
-            allowed = configured & set(json.loads(member['sources_json']))
             if configured_sources is not None:
                 # A rolling worker may still have a wider catalog/runtime than
                 # the latest declaration. Its source surface is also a bound.
@@ -505,16 +512,16 @@ class CollaborationMixin:
         return access.to_dict()
 
     def share_session(self, session_id, actor_user_id, user_id, role, *, expected_revision=0, active=True):
+        user_id = _identifier(user_id)
+        if not isinstance(role, str) or role not in SHARE_ROLES or type(active) is not bool:
+            raise _error('invalid_share', 'Droit de partage invalide.', 400)
         if hasattr(self,'admin'):
             with self.read_db() as scope_db:
                 scoped=scope_db.execute('SELECT workspace_id FROM sessions WHERE id=?',(session_id,)).fetchone()
             if scoped:
                 self.admin.require(actor_user_id,scoped['workspace_id'],'conversation.share')
             if active and hasattr(self,'knowledge_authority'):
-                self.knowledge_authority.authorize_share(session_id,actor_user_id,user_id)
-        user_id = _identifier(user_id)
-        if not isinstance(role, str) or role not in SHARE_ROLES or type(active) is not bool:
-            raise _error('invalid_share', 'Droit de partage invalide.', 400)
+                self.knowledge_authority.authorize_share(session_id,actor_user_id,user_id,role=role)
         expected_revision = _revision(expected_revision)
         with self.db() as db:
             row = db.execute("SELECT * FROM sessions WHERE id=? AND status='active'", (session_id,)).fetchone()

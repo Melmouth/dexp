@@ -123,6 +123,30 @@ def _envelopes(value):
                     if isinstance(item,dict):yield from _envelopes(item)
 
 
+def _refresh_cardinalities(authority, ctx, value, *, purpose):
+    """A cached DTO cannot retain an observation of a now-private ancestor.
+
+    Refresh only this authority-dependent projection in known server envelopes;
+    immutable source rows, definitions and the original runtime receipt stay intact.
+    """
+    if not isinstance(value, dict):
+        return value
+    result = dict(value)
+    if value.get('kind') == 'relation' and 'relation_cardinality' in value:
+        current = _canonical_item(authority, ctx, value, purpose=purpose)
+        if current['kind'] != 'relation':
+            raise StoreError('knowledge_delivery_invalid', 'La relation ne peut pas être vérifiée.')
+        result['relation_cardinality'] = current['relation_cardinality']
+    for key in _ENVELOPES:
+        nested = value.get(key)
+        if isinstance(nested, dict):
+            result[key] = _refresh_cardinalities(authority, ctx, nested, purpose=purpose)
+        elif isinstance(nested, list):
+            result[key] = [_refresh_cardinalities(authority, ctx, item, purpose=purpose)
+                if isinstance(item, dict) else item for item in nested]
+    return result
+
+
 def _embedded_dependencies(authority,binding,ctx,*values):
     references={}
     for value in values:
@@ -300,6 +324,8 @@ def project_intercept(authority, binding, name, arguments, data):
     ctx, discovery = _context(authority, binding, name, arguments)
     if name in {'legacy.km_add','data.relate'} and isinstance(data,dict) and data.get('kind')=='capitalization_decision':authority.bind_retention_validator(binding)
     data = _project(authority, ctx, name, data, discovery)
+    purpose = 'consult' if name in PROPOSAL_NAMES or discovery and not ctx.shared else 'exploit'
+    data = _refresh_cardinalities(authority, ctx, data, purpose=purpose)
     _recheck(authority, binding, name, arguments, ctx)
     return data
 
@@ -320,6 +346,10 @@ def project_delivery(authority, binding, name, arguments, result, *, presentatio
         elif not minimal and result.ok:
             data=_refresh_embedded_offers(authority,binding,ctx,data)
             methodology=_refresh_embedded_offers(authority,binding,ctx,methodology)
+        if result.ok:
+            purpose = 'consult' if name in PROPOSAL_NAMES or discovery and not ctx.shared else 'exploit'
+            data = _refresh_cardinalities(authority, ctx, data, purpose=purpose)
+            methodology = _refresh_cardinalities(authority, ctx, methodology, purpose=purpose)
         _recheck(authority, binding, name, arguments, ctx)
         if not minimal:
             return replace(result, data=data,methodology=methodology)

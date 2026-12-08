@@ -33,17 +33,22 @@ const server = http.createServer(async (req, res) => {
       status: "ready",
       deployment_mode: "private_local_demo",
       authentication: {
-        mode: "private_local_demo",
+        mode: "local",
         configured: true,
-        login_url: "/auth/demo/login",
+        login_url: "/auth/local/login",
       },
       providers: [
         { id: "codex", status: "private_local_demo" },
         { id: "claude", status: "disabled" },
       ],
     });
-  if (url.pathname === "/auth/demo/login" && req.method === "POST") {
+  if (url.pathname === "/auth/local/login" && req.method === "POST") {
     loginCalls++;
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    const credentials = JSON.parse(body);
+    if (credentials.username !== "demo" || credentials.password !== "1234")
+      return json({ detail: { code: "invalid_credentials", message: "Identifiant ou mot de passe incorrect." } }, 401);
     assert.equal(
       req.headers.origin,
       `http://127.0.0.1:${(server.address() as { port: number }).port}`,
@@ -59,7 +64,7 @@ const server = http.createServer(async (req, res) => {
       ? json({
           user_id: "demo-fixture",
           display_name: "Démo locale",
-          identity_mode: "private_local_demo",
+          identity_mode: "local",
           workspaces: [{ id: "demo", label: "Démonstration" }],
           accounts: [],
         })
@@ -112,7 +117,7 @@ try {
     `http://127.0.0.1:${(server.address() as { port: number }).port}/console/`,
   );
   await page
-    .getByRole("button", { name: "Ouvrir la démo locale", exact: true })
+    .getByRole("button", { name: "Se connecter", exact: true })
     .waitFor();
   assert.equal(loginCalls, 0);
   assert.equal(providerCalls, 0);
@@ -131,8 +136,10 @@ try {
     name: "explicit_local_mode_banner_without_enterprise_sso_or_automatic_login",
     status: "passed",
   });
+  await page.getByLabel("Identifiant", { exact: true }).fill("demo");
+  await page.getByLabel("Mot de passe", { exact: true }).fill("1234");
   await page
-    .getByRole("button", { name: "Ouvrir la démo locale", exact: true })
+    .getByRole("button", { name: "Se connecter", exact: true })
     .click();
   await page
     .getByRole("region", { name: "Accueil", exact: true })
@@ -151,13 +158,13 @@ try {
     .first()
     .click();
   const codex = page.getByRole("button", {
-    name: "Connecter Codex",
+    name: "Connecter mon compte Codex",
     exact: true,
   });
   assert.equal(await codex.isEnabled(), true);
   assert.equal(
     await page
-      .getByRole("button", { name: "Connecter Claude", exact: true })
+      .getByRole("button", { name: "Connecter mon compte Claude", exact: true })
       .isEnabled(),
     false,
   );

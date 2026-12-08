@@ -187,7 +187,8 @@ def call(name, arguments, workspace, query_executor=None):
             else:
                 text = execution.run(command, args["path"], flags, 60 if command == "join" else 30)
         if execution.failure:
-            return Result(ok=False, error=Failure(execution.failure["code"], execution.failure["message"]))
+            return Result(ok=False, error=Failure(execution.failure["code"], execution.failure["message"]),
+                backend_diagnostic=execution.backend_diagnostic)
         receipt = execution.result(text or "")
         if receipt is None:
             return Result(

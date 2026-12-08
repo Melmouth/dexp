@@ -28,11 +28,16 @@ class SqlConnector:
         "Metadata collection uses separate reads, not a transactional source snapshot."
     )
 
-    def __init__(self, source, *, schema_sources=None, schemas=None):
+    def __init__(self, source, *, schema_sources=None, schemas=None, include_view_sql=False):
         from harness.data.sources import Source
 
         if not isinstance(source, Source):
             raise ValueError("SqlConnector requires a Source")
+        if type(include_view_sql) is not bool:
+            raise ValueError('include_view_sql must be a boolean')
+        if include_view_sql and source.driver != 'postgres':
+            raise ValueError('include_view_sql is only supported for PostgreSQL')
+        self.include_view_sql = include_view_sql
         if schema_sources is not None and not isinstance(schema_sources, dict):
             raise ValueError("schema_sources must be a mapping")
         if schema_sources and source.driver != "postgres":
@@ -73,6 +78,11 @@ class SqlConnector:
                 "Cross-schema edges require schema_sources; unresolved dependencies remain "
                 "explicit metadata. No ETL SQL parsing or column lineage is inferred."
             )
+            if self.include_view_sql:
+                self.discovery_scope += (
+                    " Deployed view and materialized-view SQL definitions are observed in the "
+                    "same transaction; execution and refresh state are not observed."
+                )
 
     @property
     def metadata_contract(self):
@@ -171,9 +181,10 @@ class SqlConnector:
     def _discover_postgres(self):
         from .postgres import collect, collect_many
         from harness.graph import build_observation
-        observations = (collect_many(self.source, None) if self.discover_accessible_schemas else
-            {self.namespace: collect(self.source)} if len(self.namespaces) == 1
-            else collect_many(self.source, self.namespaces))
+        options = {'include_view_sql': self.include_view_sql}
+        observations = (collect_many(self.source, None, **options) if self.discover_accessible_schemas else
+            {self.namespace: collect(self.source, **options)} if len(self.namespaces) == 1
+            else collect_many(self.source, self.namespaces, **options))
         mappings = dict(self.schema_sources)
         if self.discover_accessible_schemas:
             mappings = {key:value for key,value in mappings.items() if value != self.name}
@@ -196,7 +207,10 @@ class SqlConnector:
     def _postgres_graph(self, namespace, relations, foreign_keys, view_dependencies, mappings):
         from harness.data.sources import resource_id
         from harness.graph import Edge, Node, Provenance
+        from harness.graph.signals import SIGNAL_KEY
+        from .postgres import VIEW_DEFINITION_KEY
         nodes, edges = {}, {}
+        view_operations = {}
 
         def dataset(schema, table, properties=None):
             alias = mappings.get(schema)
@@ -296,7 +310,34 @@ class SqlConnector:
                     )
                 )
         for table, properties in relations.items():
+            properties = dict(properties)
+            definition = properties.pop(VIEW_DEFINITION_KEY, None)
             parent = dataset(namespace, table, properties)
+            if definition is not None:
+                operation_id = 'etl://' + '/'.join(
+                    quote(value, safe='') for value in (self.name, 'views', namespace, table))
+                reference = 'pg_catalog.pg_get_viewdef:' + parent
+                unresolved = properties.get('unresolved_dependencies', ())
+                view_operations[parent] = operation_id
+                nodes[operation_id] = Node(operation_id, 'operation', table, namespace, {
+                    SIGNAL_KEY: {
+                        'version': 1,
+                        'operation': {
+                            'kind': 'view_definition',
+                            'implementation': ('PostgreSQL materialized view'
+                                               if properties['relation_type'] == 'materialized_view'
+                                               else 'PostgreSQL view'),
+                        },
+                        'coverage': {'complete': not unresolved, 'omitted': [],
+                                     'unsupported': ['missing_schema_source_mapping'] if unresolved else []},
+                    },
+                    'expressions': [{
+                        'name': 'deployed_definition', 'language': 'sql', 'expression': definition,
+                        'expression_sha256': hashlib.sha256(definition.encode('utf-8')).hexdigest(),
+                        'role': 'result', 'source_ref': reference,
+                    }],
+                }, Provenance(reference, 'observed'))
+                edge(operation_id, parent, 'writes', 'view_definition')
             for column in properties["columns"]:
                 column_id = "column://" + "/".join(
                     quote(value, safe="") for value in (self.name, namespace, table, column["name"])
@@ -328,6 +369,8 @@ class SqlConnector:
                     }
                 )
             edge(origin, target, kind, identity, **properties)
+            if kind == 'lineage' and target in view_operations:
+                edge(origin, view_operations[target], 'reads', 'view_dependency')
         return nodes, edges
 
     def query(self, sql: str, parameters=(), limit: int = 100) -> dict:

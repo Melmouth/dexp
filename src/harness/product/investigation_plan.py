@@ -16,7 +16,7 @@ CAPITALIZATION_KINDS = frozenset({
 })
 BUSINESS_KINDS = frozenset({
     "empirical", "population_control", "population_scope", "scope_claim",
-    "prior_evidence", "file_scope", "data_observation", "usage_observation",
+    "prior_evidence", "file_scope", "data_observation", "usage_observation", "verification_target",
 })
 
 

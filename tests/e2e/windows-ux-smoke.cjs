@@ -6,29 +6,33 @@ const { spawn } = require('node:child_process');
 const assert = require('node:assert/strict');
 (async () => {
   assert.equal(process.platform, 'win32', 'Run with native Windows Node');
-  const [qaArg, portableArg, playwrightArg] = process.argv.slice(2);
-  assert(qaArg && portableArg && playwrightArg, 'Pass new QA root, prepared portable and public playwright-core');
+  const [qaArg, portableArg, playwrightArg, expectedAsar, expectedVersion] = process.argv.slice(2);
+  assert(qaArg && portableArg && playwrightArg && expectedAsar && expectedVersion,
+    'Pass new QA root, prepared portable, public playwright-core, admitted ASAR SHA-256 and admitted product version');
+  assert.match(expectedAsar, /^[a-f0-9]{64}$/, 'Expected ASAR hash must come from the admitted distribution');
+  assert.match(expectedVersion, /^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$/, 'Expected product version is required');
   const qa = path.resolve(qaArg), portable = path.resolve(portableArg);
   const { chromium } = require(path.resolve(playwrightArg));
-  const expectedAsar = '841079af458ea06f4d0c0c253b8b69b85f0de66853c306760a3fbf41c9bd606f';
   const asar = await fs.readFile(path.join(portable, 'app/resources/app.asar'));
   assert.equal(crypto.createHash('sha256').update(asar).digest('hex'), expectedAsar);
   await fs.mkdir(qa); // Never adopt or copy an existing profile.
   const state = path.join(qa, 'state'); await fs.mkdir(state);
   await fs.writeFile(path.join(state, '.harness-qualification-state'), 'data-harness-qualification-state-v1\n');
   const profile = JSON.parse(await fs.readFile(path.join(portable, 'backend.json'), 'utf8'));
-  assert.equal(profile.server_url, 'http://127.0.0.1:18780');
+  assert.match(profile.server_url, /^http:\/\/127\.0\.0\.1:\d{1,5}$/, 'Only an explicit local qualification backend is allowed');
   const profilePath = path.join(qa, 'backend.json'); await fs.writeFile(profilePath, JSON.stringify(profile));
   const origin = profile.server_url;
   const initialStatus = await fetch(origin + '/api/v1/status');
-  assert.equal(initialStatus.status, 200); assert.equal((await initialStatus.json()).presentation_version, 2);
+  assert.equal(initialStatus.status, 200);
+  const serviceStatus = await initialStatus.json();
+  assert.equal(serviceStatus.presentation_version, 2); assert.equal(serviceStatus.version, expectedVersion);
   const env = { HARNESS_DESKTOP_PROFILE: profilePath, HARNESS_ALLOW_LOCAL_BACKEND: '1',
     HARNESS_DESKTOP_QUALIFICATION: '1', HARNESS_DESKTOP_QUALIFICATION_STATE: state,
     TEMP: path.join(qa, 'tmp'), TMP: path.join(qa, 'tmp') };
   await fs.mkdir(env.TEMP);
   for (const key of ['SystemRoot', 'SystemDrive', 'WINDIR', 'COMSPEC']) if (process.env[key]) env[key] = process.env[key];
   env.PATH = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
-  const receipt = { schema_version: 1, product_version: '0.5.0', status: 'not_run',
+  const receipt = { schema_version: 1, product_version: expectedVersion, status: 'not_run',
     scope: 'Packaged Windows login screen, read-only against local deployed backend',
     asar_sha256: expectedAsar, no_account_connected: true, no_message_sent: true,
     no_user_state_copied: true, existing_user_processes_touched: false, forced_cleanup: false, checks: [] };
@@ -69,9 +73,11 @@ const assert = require('node:assert/strict');
     const unsafeRequests = [], errors = [];
     page.on('pageerror', error => errors.push(error.name));
     page.on('request', request => { if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method())) unsafeRequests.push(request.method()); });
-    await page.getByRole('button', { name: 'Ouvrir la démo locale', exact: true }).waitFor({ timeout: 15000 });
+    await page.getByRole('button', { name: 'Se connecter dans le navigateur', exact: true }).waitFor({ timeout: 15000 });
+    assert.equal(await page.locator('input[type="password"]').count(), 0);
     assert.match(await page.title(), /mc2i/i);
-    const observation = await mainEvaluate("(()=>{const e=process.mainModule.require('electron');const w=e.BrowserWindow.getAllWindows()[0];const p=w.webContents.getLastWebPreferences();return {userData:e.app.getPath('userData'),title:w.getTitle(),sandbox:p.sandbox,contextIsolation:p.contextIsolation,nodeIntegration:p.nodeIntegration,webviewTag:p.webviewTag};})()");
+    const observation = await mainEvaluate("(()=>{const e=process.mainModule.require('electron');const w=e.BrowserWindow.getAllWindows()[0];const p=w.webContents.getLastWebPreferences();return {version:e.app.getVersion(),userData:e.app.getPath('userData'),title:w.getTitle(),sandbox:p.sandbox,contextIsolation:p.contextIsolation,nodeIntegration:p.nodeIntegration,webviewTag:p.webviewTag};})()");
+    assert.equal(observation.version, expectedVersion);
     assert.equal(path.resolve(observation.userData).toLowerCase(), state.toLowerCase());
     assert.match(observation.title, /mc2i/i);
     assert.equal(observation.sandbox, true); assert.equal(observation.contextIsolation, true);

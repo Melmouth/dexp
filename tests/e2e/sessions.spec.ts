@@ -523,7 +523,7 @@ try {
   authenticated = false;
   await page.reload();
   await page
-    .getByRole("button", { name: "Se connecter à mon espace" })
+    .getByRole("button", { name: "Se connecter avec mon compte entreprise" })
     .waitFor();
   assert.equal(
     await page
@@ -540,7 +540,7 @@ try {
   });
   await narrow.goto(origin + "/console/");
   await narrow
-    .getByRole("button", { name: "Se connecter à mon espace" })
+    .getByRole("button", { name: "Se connecter avec mon compte entreprise" })
     .waitFor();
   assert.ok(
     await narrow.evaluate(
@@ -567,7 +567,7 @@ try {
     true,
   );
   await onboarding
-    .getByRole("button", { name: "Connecter Codex", exact: true })
+    .getByRole("button", { name: "Connecter mon compte Codex", exact: true })
     .click();
   await onboarding.getByText("ABCD-1234", { exact: true }).waitFor();
   assert.equal(
@@ -594,9 +594,9 @@ try {
     .getByRole("button", { name: "Nouvelle conversation", exact: true })
     .first()
     .click();
-  await onboarding.getByText("Gérer les connexions", { exact: true }).click();
+  await onboarding.getByText("Comptes IA personnels", { exact: true }).click();
   await onboarding
-    .getByRole("button", { name: "Déconnecter ce compte", exact: true })
+    .getByRole("button", { name: "Déconnecter ce compte IA", exact: true })
     .click();
   await onboarding
     .getByText("Aucune connexion autorisée n’est disponible pour cet espace.", {

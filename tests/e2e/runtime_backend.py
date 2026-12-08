@@ -1,4 +1,4 @@
-"""Isolated real 0.8 HTTP/backend/worker fixture, with an explicit local provider double.
+"""Isolated HTTP/backend/worker fixture, with an explicit local provider double.
 
 No existing state, user credentials, external sources or model endpoints are used.
 The provider submits KM through KnowledgeService under the real authenticated task.
@@ -18,7 +18,8 @@ import time
 import sys
 from types import SimpleNamespace
 
-from harness.product.demo import DEMO_GROUP, DEMO_ISSUER, DEMO_MODE, create_demo_app, demo_subject
+from harness.product.demo import DEMO_GROUP, DEMO_ISSUER, DEMO_MODE, create_demo_app, demo_subject, bootstrap_demo_accounts
+from harness.product.auth import user_identifier
 from harness.product_admin import initialize_catalog
 from harness.knowledge import knowledge_scope
 
@@ -96,6 +97,7 @@ class LocalProviderFixture:
         workspace = app.state.config.workspace(binding['workspace_id'])
         ctx = authority.context(binding['user_id'], workspace.id, binding['session_id'], binding['task_id'], 'model')
         runtime = app.state.runtime_bridge.runtime(workspace)
+        attached=app.state.background_jobs.context(ctx.task_id).get('documents',[])
         def propose():
             with knowledge_scope(ctx), runtime.source_access_policy.actor_scope(
                     store=app.state.product_store, workspace_id=workspace.id, user_id=ctx.actor_id,
@@ -107,10 +109,19 @@ class LocalProviderFixture:
                     provenance={'kind': 'local_deterministic_provider_fixture', 'task_id': ctx.task_id,
                                 'source': 'Synthetic isolated SQLite table'},
                     idempotency_key='fixture-proposal-' + ctx.task_id, context=ctx)
+                if attached:
+                    # Repeating the certified fact above must deduplicate. A
+                    # distinct durable fixture fact exercises the private review
+                    # flow without assuming that duplicate proposals are allowed.
+                    item = authority.service(workspace.id).propose(kind='annotation',
+                        content='Le référentiel de recette identifie chaque fournisseur par une clé unique.',
+                        category='warning', scope={'resource': 'data://warehouse/main/fournisseurs'},
+                        provenance={'kind': 'local_deterministic_provider_fixture', 'task_id': ctx.task_id,
+                                    'source': 'Synthetic isolated SQLite primary key'},
+                        idempotency_key='fixture-distinct-proposal-' + ctx.task_id, context=ctx)
                 authority.flush(ctx)
                 return item
         item = await asyncio.to_thread(propose)
-        attached=app.state.background_jobs.context(ctx.task_id).get('documents',[])
         read_via_mcp=False
         if attached:
             from mcp import ClientSession
@@ -167,13 +178,14 @@ def main():
         '[harness.authorization]\nmode="required"\n'
         '[sources.warehouse]\ndriver="sqlite"\nlocation='+json.dumps(str(root/'source.sqlite3'))+'\n')
     config=root/'server.json'
-    config.write_text(json.dumps({'state':str(root/'product-state'),'host':'127.0.0.1','port':port,
+    config.write_text(json.dumps({'authentication_mode':'local','state':str(root/'product-state'),'host':'127.0.0.1','port':port,
         'issuer':DEMO_ISSUER,'allowed_hosts':['127.0.0.1','localhost'],
         'allowed_origins':[f'http://127.0.0.1:{port}'],
         'static_root':str(static_root),
         'workspaces':[{'id':'business','config_path':str(workspace),'groups':[DEMO_GROUP],
             'capabilities':['read','legacy','knowledge.propose'],'sources':['warehouse'],
-            'managed':True,'owner_users':[demo_subject()]}]}))
+            'managed':True,'owner_users':[user_identifier(DEMO_ISSUER,demo_subject())]}]}))
+    bootstrap_demo_accounts(config)
     initialize_catalog(config,'business',confirm_source_access=True,idempotency_key='isolated-fixture-bootstrap')
     provider=LocalProviderFixture(root)
     app=create_demo_app(config, provider_manager=provider)

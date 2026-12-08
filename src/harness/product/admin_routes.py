@@ -1,7 +1,7 @@
 """Human administration ports. No administrative action is a model tool."""
 from __future__ import annotations
 
-from fastapi import Depends
+from fastapi import Depends, Query
 from pydantic import BaseModel,ConfigDict,Field
 
 
@@ -30,7 +30,7 @@ class UserCommand(AssignmentCommand):
 
 
 class WorkspaceCommand(Command):
-    label:str=Field(min_length=1,max_length=100)
+    label:str=Field(min_length=1,max_length=256)
     template_workspace_id:str|None=Field(default=None,max_length=128)
     sources:list[str]=Field(max_length=1000)
     connections:list[str]=Field(max_length=1000)
@@ -62,6 +62,11 @@ def mount_admin_routes(app,service,principal):
     def state(user=Depends(principal)):
         return service.state(user)
 
+    @app.get('/api/v1/admin/users/lookup')
+    def lookup(workspace_id:str=Query(min_length=1,max_length=128),
+               query:str=Query(min_length=1,max_length=128),user=Depends(principal)):
+        return service.lookup_account(user,workspace_id,query)
+
     @app.put('/api/v1/admin/profiles/{profile_id}')
     def profile(profile_id:str,body:ProfileCommand,user=Depends(principal)):
         return state_after(user,service.mutate(user,'profile',profile_id,body.model_dump(exclude_unset=True)))
@@ -70,7 +75,7 @@ def mount_admin_routes(app,service,principal):
     def create_user(body:UserCommand,user=Depends(principal)):
         return state_after(user,service.mutate(user,'user','new',body.model_dump(exclude_unset=True)))
 
-    @app.put('/api/v1/admin/users/{user_id}/assignments')
+    @app.put('/api/v1/admin/users/{user_id:path}/assignments')
     def assignment(user_id:str,body:AssignmentCommand,user=Depends(principal)):
         return state_after(user,service.mutate(user,'assignment',user_id,body.model_dump(exclude_unset=True)))
 

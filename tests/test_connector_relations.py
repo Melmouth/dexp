@@ -322,7 +322,7 @@ def test_postgres_composite_fk_uses_complete_observed_definition(monkeypatch):
     monkeypatch.setattr(
         postgres,
         "collect",
-        lambda source: (
+        lambda source, *, include_view_sql=False: (
             {"orders": {"columns": []}},
             [
                 (

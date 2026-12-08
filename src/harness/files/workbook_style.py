@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from copy import copy
+
 from harness.reporting.style import THEMES, ZEBRA_BG, GRID, SIGNATURE, argb_of, hex_of
 from .errors import CliError
 
@@ -13,6 +15,7 @@ def _apply_style(ws, *, theme="bleu", title=None, freeze_header=True, zebra=True
             "INVALID_OPERATION", f"thème inconnu : {theme} — valeurs valides : {', '.join(THEMES)}"
         )
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.styles.cell_style import StyleArray
     from openpyxl.utils import get_column_letter
 
     colors = THEMES[theme]
@@ -23,27 +26,41 @@ def _apply_style(ws, *, theme="bleu", title=None, freeze_header=True, zebra=True
     zebra_fill = PatternFill(start_color=argb_of(ZEBRA_BG), end_color=argb_of(ZEBRA_BG), fill_type="solid")
     thin = Side(style="thin", color=argb_of(GRID))
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
-    if ws.max_row and ws.max_row >= 1:
-        for cell in next(ws.iter_rows(min_row=1, max_row=1)):
-            cell.fill = header_fill
-            cell.font = header_font
-            cell.alignment = Alignment(horizontal="center", vertical="center")
-            cell.border = border
-        if ws.max_row >= 2:
-            for r_idx, row in enumerate(ws.iter_rows(min_row=2, max_row=ws.max_row), start=2):
+    maximum_row, maximum_column = ws.max_row, ws.max_column
+    if maximum_row and maximum_row >= 1:
+        # Register shared immutable style components once. The public setters
+        # otherwise hash the same nested Border/Fill objects for every cell.
+        # Each cell keeps its own StyleArray: later formatting cannot mutate a
+        # neighbouring cell or the workbook's shared loaded style definitions.
+        book = ws.parent
+        header_fill_id = book._fills.add(header_fill)
+        header_font_id = book._fonts.add(header_font)
+        alignment_id = book._alignments.add(Alignment(horizontal="center", vertical="center"))
+        border_id = book._borders.add(border)
+        for cell in next(ws.iter_rows(min_row=1, max_row=1, max_col=maximum_column)):
+            style = copy(cell._style) if cell._style is not None else StyleArray()
+            style.fillId, style.fontId = header_fill_id, header_font_id
+            style.alignmentId, style.borderId = alignment_id, border_id
+            cell._style = style
+        zebra_fill_id = book._fills.add(zebra_fill) if zebra and maximum_row >= 3 else None
+        if maximum_row >= 2:
+            for r_idx, row in enumerate(ws.iter_rows(min_row=2, max_row=maximum_row,
+                                                   max_col=maximum_column), start=2):
                 is_odd_data_row = (r_idx - 2) % 2 == 1
                 use_zebra = zebra and is_odd_data_row
                 for cell in row:
-                    cell.border = border
+                    style = copy(cell._style) if cell._style is not None else StyleArray()
+                    style.borderId = border_id
                     if use_zebra:
-                        cell.fill = zebra_fill
+                        style.fillId = zebra_fill_id
+                    cell._style = style
     if freeze_header:
         ws.freeze_panes = "A2"
     if autofit:
         _AUTOFIT_SAMPLE_ROWS = 500
-        col_count = ws.max_column or 0
+        col_count = maximum_column or 0
         max_lengths = [0] * col_count
-        sample_max_row = min(ws.max_row or 1, 1 + _AUTOFIT_SAMPLE_ROWS)
+        sample_max_row = min(maximum_row or 1, 1 + _AUTOFIT_SAMPLE_ROWS)
         for row in ws.iter_rows(min_row=1, max_row=sample_max_row, values_only=True):
             for idx, value in enumerate(row):
                 if value is not None:

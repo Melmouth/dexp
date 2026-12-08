@@ -107,6 +107,8 @@ class CodexDriver:
         from .frontend_usage import codex_usage
         from .frontend_context import codex_context
         usage = params.get('tokenUsage')
+        if self.thread_id is not None and params.get('threadId')!=self.thread_id:
+            return []
         if not isinstance(usage, dict) or any(key in usage and not isinstance(usage[key], dict)
                                             for key in ('last', 'total')):
             raise ValueError('Invalid optional token-usage observation')
@@ -117,7 +119,13 @@ class CodexDriver:
             selected = self.binding.get('selection') or {}
             context['provider_instance_id'] = selected.get('provider_instance_id') or 'codex'
             context['acknowledged_delivery_ids']=self.receipt_tracker.observe(params)
-            events.append(('context.usage', context))
+            observation=self.receipt_tracker.context_observation(self.binding,self.profile.model)
+            if observation is not None:
+                context['context_observation']=observation
+            # Qualified duplicate/old generations cannot replace the visible
+            # context either. Unqualified protocols retain conservative charges.
+            if not self.receipt_tracker.qualified or observation is not None:
+                events.append(('context.usage', context))
         sample = codex_usage(params)
         if sample:
             sample['baseline_known'] = not bool(self.binding.get('native_session_id'))

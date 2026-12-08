@@ -123,8 +123,8 @@
     {
       "path": "apps/web/src/components/chat/MessagesTimeline.tsx",
       "upstream_sha256": "0bad5a6ab8c42eba1732d67cc5272a694ef25dca635048bbf03ef925e8451fad",
-      "product_sha256": "cf55cafc91dabc260d737caa0496a3dcaeffc6985a840097c2ce399119c39fd4",
-      "reason": "Retain chronological virtualized messages and tool groups, document links and source references. Display only the server-admitted final composition under a stable answer identity through streaming and publication; keep genuine commentary visible and mark interrupted fragments without claiming completion. Unreviewed provider candidates remain private.",
+      "product_sha256": "a9f3ccb128c13539d23ba4f2508af7db6d591666dcde33a7d8718333926c9851",
+      "reason": "Retain chronological virtualized messages and tool groups, document links and source references. Display only the server-admitted final composition under a stable answer identity through streaming and publication; keep genuine commentary visible and mark interrupted fragments without claiming completion. Unreviewed provider candidates remain private. Render confirmed pre-execution refusals as chronological incidents outside consultation counts.",
       "tests": [
         "tests/e2e/renderer.spec.ts",
         "tests/e2e/product-ux.spec.ts",
@@ -137,8 +137,8 @@
         "apps/console/packages/harness-mode/candidate-streaming.test.ts"
       ],
       "patch_file": "product-patches/apps__web__src__components__chat__MessagesTimeline.tsx.diff",
-      "reviewed_by": "/root/stable_answer_ux; reconstructed frozen upstream, typed protocol tests, Chromium streaming and reload fixture",
-      "review_date": "2026-11-13"
+      "reviewed_by": "/root/impl_km_diffusion; independent delta review, 142 unit tests and 36 browser KM checks",
+      "review_date": "2026-11-18"
     },
     {
       "path": "apps/web/src/components/ChatView.tsx",
@@ -223,14 +223,14 @@
     {
       "path": "apps/web/src/components/chat/MermaidDiagram.tsx",
       "upstream_sha256": "c0ca72e985f2cfb0f2020c9fe804f3f8154e12b7b8520c8f3bbae61a9e70c3d1",
-      "product_sha256": "079d2066cba0c446a84a998e50d570678dab4c7982b0ffd0d4d23351166318ca",
-      "reason": "Preserve the existing strict SVG sanitizer and Pele renderer; pass the sanitized snapshot Blob alongside its image URL for local PNG export without a fetch outside the backend CSP.",
+      "product_sha256": "b1e924c1c6c1b9d9af1fdfa5bbd9f77e41c2225e9129214e08f3586cbc987bab",
+      "reason": "Preserve the existing strict SVG sanitizer and Pele renderer; pass the sanitized snapshot Blob alongside its image URL for local PNG export without a fetch outside the backend CSP. Reject empty sanitizer results before rendering.",
       "tests": [
         "tests/e2e/renderer.spec.ts"
       ],
       "patch_file": "product-patches/apps__web__src__components__chat__MermaidDiagram.tsx.diff",
       "reviewed_by": "root; presentation-only source review, sanitized Blob lifecycle, keyboard/pointer/pinch controls and browser regression verification",
-      "review_date": "2026-11-09"
+      "review_date": "2026-12-08"
     },
     {
       "path": "apps/web/src/components/chat/MarkdownMermaidCodeBlock.tsx",

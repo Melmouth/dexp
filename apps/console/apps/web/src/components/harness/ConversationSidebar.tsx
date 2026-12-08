@@ -28,6 +28,7 @@ export function ConversationSidebar({
   onClose,
   onLogout,
   onProposals,
+  onAccount,
   proposalCount,
   authenticated,
   canCreate = true,
@@ -48,6 +49,7 @@ export function ConversationSidebar({
   onClose: () => void;
   onLogout: () => void;
   onProposals: () => void;
+  onAccount: () => void;
   proposalCount: number | null;
   authenticated: boolean;
   canCreate?: boolean;
@@ -233,6 +235,7 @@ export function ConversationSidebar({
               <ChevronDownIcon className="size-4" />
             </MenuTrigger>
             <MenuPopup align="start" side="top">
+              <MenuItem onClick={onAccount}>Mon compte</MenuItem>
               <MenuItem onClick={onProposals}>
                 <SaveIcon className="size-4" />
                 Mes propositions

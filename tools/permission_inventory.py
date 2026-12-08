@@ -21,6 +21,13 @@ def authority(path,method):
     if path.startswith('/api/v1/demo/'):
         return 'local_demo','loopback_demo_identity_only'
     if path=='/api/v1/me':return 'identity','identity.current'
+    if path=='/api/v1/me/password':return 'identity','identity.current AND local_authentication AND current_password'
+    if path.startswith('/api/v1/admin/identities'):
+        return 'human','credential_admin AND identity.current'+(' AND local_authentication' if method!='GET' else '')
+    if path=='/api/v1/admin/users/lookup':
+        return 'human','(product.admin AND identity.manage) (scoped) AND exact_identity_lookup'
+    if path=='/api/v1/admin/state':
+        return 'human','product.admin (scoped) OR credential_admin OR operator_group'
     if path.startswith('/api/v1/admin/'):
         if path.endswith('/revoke'):return 'operator','operator_group'
         permission=('knowledge.policy.manage' if path.endswith('/knowledge-policy') else
@@ -49,7 +56,8 @@ def authority(path,method):
         return 'human','document.extract' if path.endswith('/extract') else 'document.upload' if method=='POST' else 'document.read'
     if '/object-references' in path:
         return 'human','source.sample' if path.endswith('/sample') else 'source.inspect'
-    if '/providers/' in path:return 'human','connection.use AND own_account'
+    if '/providers/' in path:
+        return 'human','own_pending_login AND workspace.current_access' if path.endswith('/cancel') else 'connection.use AND own_account'
     if path in ('/api/v1/connections','/api/v1/model-catalog','/api/v1/usage'):
         return 'human','workspace.current_access AND own_connection_or_usage'
     if '/workspaces/' in path:
@@ -129,6 +137,7 @@ def inventory():
         'human_only_legacy_capabilities':sorted(HUMAN_ONLY_NAMES),
         'private_mcp':{'mount':'/internal','transport':'authenticated_loopback_per_binding','servers':['harness']},
         'additional_guards':['tenant','workspace','current_source_scope','identity_expiry','requester_or_steward',
+            'exclusive_authentication_mode','stable_identity','credential_revision','expected_actor_and_tenant',
             'exact_version','CAS','runtime_idempotency','dispatch_lease','private_event_audience','knowledge_dependencies'],
         'source_or_model_requests':0}
 

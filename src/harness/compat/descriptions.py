@@ -45,7 +45,7 @@ BUSINESS_DESCRIPTIONS = {
     'etl_search': 'Rechercher des opérations, flux et objets dans les métadonnées ETL disponibles.',
     'etl_inspect_flow': 'Inspecter les opérations et relations d’un flux identifié dans les métadonnées disponibles.',
     'etl_flow_status': 'Consulter le dernier état d’exécution disponible d’un flux, avec sa date et ses limites.',
-    'etl_get_sql': 'Consulter le SQL qui alimente une table : table attend son identifiant exact ou son nom qualifié du catalogue. Pour une opération retournée par etl_search, utiliser etl_inspect_processor.',
+    'etl_get_sql': 'Consulter le SQL d’une table ou vue : table attend son identifiant exact ou son nom qualifié du catalogue. Pour une opération retournée par etl_search, utiliser etl_inspect_processor.',
     'etl_inspect_processor': 'Inspecter une opération ETL : processor_id attend l’identifiant exact de l’opération renvoyé par etl_search ou etl_inspect_flow. SQL complet ou paginé ; sql_selection conserve l’observation et son empreinte.',
     'etl_search_sql': 'Rechercher du texte dans le SQL ETL disponible, sans exécuter les requêtes. Fournit jusqu’à trois extraits positionnés par opération, leurs limites et les références pour poursuivre la lecture exacte.',
     'etl_trace_column': 'Tracer les dépendances d’une colonne lorsque les métadonnées fournissent ce niveau de lignage.',

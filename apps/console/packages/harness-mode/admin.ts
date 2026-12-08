@@ -14,6 +14,13 @@ export interface AdminUser {
   assignments: AdminAssignment[];
 }
 export interface AdminWorkspace {
+  permissions?: string[];
+  actions?: {
+    manage_members: boolean;
+    manage_workspace: boolean;
+    manage_policy: boolean;
+    manage_verification: boolean;
+  };
   can_manage_policy?: boolean;
   id: string;
   label: string;
@@ -24,6 +31,7 @@ export interface AdminWorkspace {
   revision: number;
 }
 export interface AdminProfile {
+  can_manage?: boolean;
   id: string;
   label: string;
   permissions: string[];
@@ -40,6 +48,7 @@ export interface VerificationProfile {
   revision: number;
 }
 export interface AdminState {
+  actions?: { manage_profiles: boolean; create_workspace: boolean };
   revision: number;
   permissions: { id: string; label: string; description?: string }[];
   profiles: AdminProfile[];
@@ -60,4 +69,33 @@ export interface AdminState {
     provider: string;
     mode: string;
   }[];
+}
+
+export interface ProductIdentity {
+  user_id: string;
+  username?: string;
+  display_name?: string;
+  authentication_method: string;
+  password_change_required: boolean;
+  status: string;
+  credential_admin: boolean;
+  revision: number;
+}
+export interface IdentityAdministration {
+  mode: string;
+  can_manage_credentials: boolean;
+  users: ProductIdentity[];
+  revision: number;
+}
+
+/** No legacy fallback grants an administrative action absent from the server. */
+export function adminWorkspaceAction(
+  state: AdminState | null,
+  workspaceId: string,
+  action: keyof NonNullable<AdminWorkspace["actions"]>,
+): boolean {
+  return (
+    state?.workspaces.find((workspace) => workspace.id === workspaceId)
+      ?.actions?.[action] === true
+  );
 }

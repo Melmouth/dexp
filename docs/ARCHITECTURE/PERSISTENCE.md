@@ -47,6 +47,7 @@ fournit pas les identifiants de base au worker appelant.
 | Autorité | Modules et objets principaux | Frontière de conservation |
 |---|---|---|
 | Produit | `ProductStore` : `sessions`, `bindings`, `tasks`, `events`, décisions, connexions et partage | Identité de session, droits, tâches et journal durable. |
+| Identités produit | `IdentityService` : mode admis, comptes locaux, hashes, liens OIDC, sessions et journal | Identité interne stable ; administration globale distincte des droits par espace. Aucun credential transmis aux workers modèles. |
 | Runtime | `core/store.py` : exécutions, étapes, preuves et reçus | Trace des capacités ; le statut d'un message UI n'est pas le statut d'une preuve. |
 | Catalogue/graphe | `GraphStore`, `DataService`, `catalog_runtime_state` | Générations, projections, provenance et horloges de contrôle. |
 | KM | `KnowledgeService` et tables `knowledge_*` | Versions de contenu, décisions, audiences et dépendances. |

@@ -135,3 +135,73 @@ def test_bridge_ignores_untrusted_or_malformed_native_increment_metadata(change)
     before = deepcopy(budget.snapshot())
     broker.update_context_budget(binding, 'internal.context', {**payload(), **change})
     assert budget.snapshot() == before
+
+
+def ordered_payload(sequence=1, count=100, used=1000, **changes):
+    value={'source':'codex.native.last','model_id':'fixture-model','used_tokens':used,'max_tokens':258400,
+        'context_observation':{'task_id':'task','binding_id':'binding','provider':'codex',
+            'model_id':'fixture-model','sequence':sequence,'generation':str(count),
+            'thread_id':'thread','cumulative_input_tokens':count}}
+    value['context_observation'].update(changes)
+    return value
+
+
+@pytest.mark.parametrize('change',[{'task_id':'foreign'},{'binding_id':'foreign'},{'provider':'claude'},
+    {'model_id':'foreign'},{'sequence':True},{'sequence':1},{'generation':'100'},
+    {'thread_id':'foreign'},{'cumulative_input_tokens':99}])
+def test_ordered_native_observations_ignore_foreign_duplicate_and_late_counts_without_releasing_receipts(change):
+    binding,budget,broker=rig()
+    binding['selection']={'model_id':'fixture-model'}
+    broker.update_context_budget(binding,'context.usage',ordered_payload())
+    budget.reserve('a'*32,1000);budget.commit('a'*32,estimated(500))
+    before=budget.snapshot()
+    stale=ordered_payload(2,200,100)
+    stale['context_observation'].update(change)
+    stale['acknowledged_delivery_ids']=['a'*32]
+    broker.update_context_budget(binding,'context.usage',stale)
+    assert budget.snapshot()==before
+    current=ordered_payload(2,200,2000)
+    current['acknowledged_delivery_ids']=['a'*32]
+    broker.update_context_budget(binding,'context.usage',current)
+    assert budget.snapshot().used==2000 and budget.snapshot().components['delivered_tools']==0
+
+
+def test_late_count_cannot_free_capacity_without_qualified_compaction_boundary():
+    binding,budget,broker=rig()
+    binding['selection']={'model_id':'fixture-model'}
+    broker.update_context_budget(binding,'context.usage',ordered_payload(1,100,5000))
+    broker.update_context_budget(binding,'context.usage',ordered_payload(2,200,1000))
+    assert budget.snapshot().used==5000
+    budget.reserve('a'*32,1000);budget.commit('a'*32,estimated(500))
+    broker.update_context_budget(binding,'context.compaction',{'status':'compacting'})
+    budget.reserve('b'*32,1000);budget.commit('b'*32,estimated(700))
+    broker.update_context_budget(binding,'context.compaction',{'status':'compacting'})
+    broker.update_context_budget(binding,'context.compaction',{'status':'awaiting_update'})
+    broker.update_context_budget(binding,'context.usage',ordered_payload(2,200,100))
+    assert budget.snapshot().used==6200
+    broker.update_context_budget(binding,'context.usage',ordered_payload(3,300,2000))
+    assert budget.snapshot().used==2700
+    assert budget.snapshot().components['delivered_tools']==700
+
+
+def test_unqualified_native_protocol_cannot_clear_estimated_floor_or_retire_receipts():
+    binding,budget,broker=rig()
+    budget.raise_input_floor(estimated(10000))
+    budget.reserve('a'*32,1000);budget.commit('a'*32,estimated(500))
+    broker.update_context_budget(binding,'context.usage',{'source':'codex.native.last',
+        'used_tokens':1000,'acknowledged_delivery_ids':['a'*32]})
+    assert budget.snapshot().used==10500
+    assert budget.snapshot().components['delivered_tools']==500
+
+
+def test_old_native_binding_uses_only_the_profile_model_resolved_by_the_server():
+    binding,budget,broker=rig()
+    budget.raise_input_floor(estimated(10000))
+    broker.update_context_budget(binding,'context.usage',ordered_payload())
+    assert budget.snapshot().used==10000
+    binding['effective_context_model_id']='fixture-model'
+    broker.update_context_budget(binding,'context.usage',ordered_payload())
+    assert budget.snapshot().used==1000
+    foreign=ordered_payload(2,200,10,model_id='foreign-model')
+    broker.update_context_budget(binding,'context.usage',foreign)
+    assert budget.snapshot().used==1000

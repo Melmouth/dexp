@@ -1,5 +1,5 @@
 export type ProductRoute = {
-  page: "home" | "chat" | "knowledge" | "proposals" | "admin";
+  page: "home" | "chat" | "knowledge" | "proposals" | "admin" | "account";
   sessionId?: string;
   workspaceId?: string;
 };
@@ -14,7 +14,12 @@ export function readProductRoute(hash: string): ProductRoute {
       return { page: "home" };
     }
   }
-  if (page === "knowledge" || page === "proposals" || page === "admin")
+  if (
+    page === "knowledge" ||
+    page === "proposals" ||
+    page === "admin" ||
+    page === "account"
+  )
     return { page, workspaceId };
   return { page: "home", workspaceId };
 }

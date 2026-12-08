@@ -116,6 +116,34 @@
       "implementation": "src/harness/product/app.py:about"
     },
     {
+      "method": "GET",
+      "path": "/api/v1/admin/identities",
+      "boundary": "human",
+      "authority": "credential_admin AND identity.current",
+      "implementation": "src/harness/product/identity_routes.py:identities"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/identities",
+      "boundary": "human",
+      "authority": "credential_admin AND identity.current AND local_authentication",
+      "implementation": "src/harness/product/identity_routes.py:create"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/identities/{user_id:path}",
+      "boundary": "human",
+      "authority": "credential_admin AND identity.current AND local_authentication",
+      "implementation": "src/harness/product/identity_routes.py:update"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/identities/{user_id:path}/password",
+      "boundary": "human",
+      "authority": "credential_admin AND identity.current AND local_authentication",
+      "implementation": "src/harness/product/identity_routes.py:reset"
+    },
+    {
       "method": "PUT",
       "path": "/api/v1/admin/profiles/{profile_id}",
       "boundary": "human",
@@ -133,7 +161,7 @@
       "method": "GET",
       "path": "/api/v1/admin/state",
       "boundary": "human",
-      "authority": "product.admin (scoped) OR operator_group",
+      "authority": "product.admin (scoped) OR credential_admin OR operator_group",
       "implementation": "src/harness/product/admin_routes.py:state"
     },
     {
@@ -144,8 +172,15 @@
       "implementation": "src/harness/product/admin_routes.py:create_user"
     },
     {
+      "method": "GET",
+      "path": "/api/v1/admin/users/lookup",
+      "boundary": "human",
+      "authority": "(product.admin AND identity.manage) (scoped) AND exact_identity_lookup",
+      "implementation": "src/harness/product/admin_routes.py:lookup"
+    },
+    {
       "method": "PUT",
-      "path": "/api/v1/admin/users/{user_id}/assignments",
+      "path": "/api/v1/admin/users/{user_id:path}/assignments",
       "boundary": "human",
       "authority": "(product.admin AND identity.manage) (scoped) OR operator_group",
       "implementation": "src/harness/product/admin_routes.py:assignment"
@@ -201,20 +236,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/v1/demo/identities",
-      "boundary": "local_demo",
-      "authority": "loopback_demo_identity_only",
-      "implementation": "src/harness/product/demo.py:demo_identities"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/demo/identity",
-      "boundary": "local_demo",
-      "authority": "loopback_demo_identity_only",
-      "implementation": "src/harness/product/demo.py:demo_identity"
-    },
-    {
-      "method": "GET",
       "path": "/api/v1/document-formats",
       "boundary": "identity",
       "authority": "identity.current",
@@ -256,6 +277,13 @@
       "implementation": "src/harness/product/app.py:me"
     },
     {
+      "method": "POST",
+      "path": "/api/v1/me/password",
+      "boundary": "identity",
+      "authority": "identity.current AND local_authentication AND current_password",
+      "implementation": "src/harness/product/identity_routes.py:change"
+    },
+    {
       "method": "GET",
       "path": "/api/v1/model-catalog",
       "boundary": "human",
@@ -294,7 +322,7 @@
       "method": "POST",
       "path": "/api/v1/providers/{provider}/login/{login_id}/cancel",
       "boundary": "human",
-      "authority": "connection.use AND own_account",
+      "authority": "own_pending_login AND workspace.current_access",
       "implementation": "src/harness/product/provider_routes.py:cancel"
     },
     {
@@ -397,14 +425,14 @@
     },
     {
       "method": "DELETE",
-      "path": "/api/v1/sessions/{session_id}/participants/{user_id}",
+      "path": "/api/v1/sessions/{session_id}/participants/{user_id:path}",
       "boundary": "human",
       "authority": "conversation.share AND owner AND recipient_current_rights",
       "implementation": "src/harness/product/collaboration_routes.py:participant_delete"
     },
     {
       "method": "PUT",
-      "path": "/api/v1/sessions/{session_id}/participants/{user_id}",
+      "path": "/api/v1/sessions/{session_id}/participants/{user_id:path}",
       "boundary": "human",
       "authority": "conversation.share AND owner AND recipient_current_rights AND (removal OR non_verification_scope)",
       "implementation": "src/harness/product/collaboration_routes.py:participant_update"
@@ -558,7 +586,7 @@
     },
     {
       "method": "PUT",
-      "path": "/api/v1/workspaces/{workspace_id}/members/{user_id}",
+      "path": "/api/v1/workspaces/{workspace_id}/members/{user_id:path}",
       "boundary": "retired",
       "authority": "admin_profile_assignment_route_required",
       "implementation": "src/harness/product/collaboration_routes.py:membership"
@@ -592,18 +620,11 @@
       "implementation": "src/harness/product/login.py:callback"
     },
     {
-      "method": "POST",
-      "path": "/auth/demo/login",
+      "method": "GET",
+      "path": "/auth/config",
       "boundary": "identity",
       "authority": "identity.proof_and_csrf",
-      "implementation": "src/harness/product/demo.py:local_login"
-    },
-    {
-      "method": "POST",
-      "path": "/auth/demo/renew",
-      "boundary": "identity",
-      "authority": "identity.proof_and_csrf",
-      "implementation": "src/harness/product/demo.py:local_renew"
+      "implementation": "src/harness/product/login.py:authentication_config"
     },
     {
       "method": "POST",
@@ -627,11 +648,25 @@
       "implementation": "src/harness/product/login.py:desktop_start"
     },
     {
+      "method": "POST",
+      "path": "/auth/local/form",
+      "boundary": "identity",
+      "authority": "identity.proof_and_csrf",
+      "implementation": "src/harness/product/local_login.py:local_form"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/local/login",
+      "boundary": "identity",
+      "authority": "identity.proof_and_csrf",
+      "implementation": "src/harness/product/local_login.py:local_login"
+    },
+    {
       "method": "GET",
       "path": "/auth/login",
       "boundary": "identity",
       "authority": "identity.proof_and_csrf",
-      "implementation": "src/harness/product/demo.py:local_page"
+      "implementation": "src/harness/product/local_login.py:login"
     },
     {
       "method": "GET",
@@ -645,7 +680,7 @@
       "path": "/auth/logout",
       "boundary": "identity",
       "authority": "identity.proof_and_csrf",
-      "implementation": "src/harness/product/demo.py:local_logout"
+      "implementation": "src/harness/product/local_login.py:logout"
     },
     {
       "method": "POST",
@@ -1239,6 +1274,10 @@
     "current_source_scope",
     "identity_expiry",
     "requester_or_steward",
+    "exclusive_authentication_mode",
+    "stable_identity",
+    "credential_revision",
+    "expected_actor_and_tenant",
     "exact_version",
     "CAS",
     "runtime_idempotency",

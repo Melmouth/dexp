@@ -12,6 +12,25 @@ from harness.persistence.connection import MigrationRequired
 from harness.persistence.revisions import HEAD, baseline_inventory
 
 
+def test_identity_import_refuses_rekey_before_opening_target(tmp_path):
+    from types import SimpleNamespace
+    from harness.persistence.migrations import plan_sqlite_import,import_sqlite
+    from harness.product.store import ProductStore
+    store=ProductStore(tmp_path/'source')
+    with store.db() as db:
+        db.execute("INSERT INTO authz_users VALUES('stable-user','Local user','active')")
+    store.close()
+    source=tmp_path/'source'/'product.sqlite3'
+    target=SimpleNamespace(settings=SimpleNamespace(mode='postgres'),schema='no_target_connection')
+    before=hashlib.sha256(source.read_bytes()).hexdigest()
+    with pytest.raises(ValueError,match='retain their user_id'):
+        import_sqlite(source,target,actor_mapping={'stable-user':'another-user'})
+    assert hashlib.sha256(source.read_bytes()).hexdigest()==before
+    plan=plan_sqlite_import(source,target,actor_mapping={'stable-user':'stable-user'})
+    assert plan['actors']==['stable-user'] and plan['unmapped_actors']==[]
+    assert not plan['writes_performed']
+
+
 def historical_runtime(path):
     with sqlite3.connect(path) as database:
         for item in baseline_inventory()['schemas']['runtime.db']:
@@ -163,7 +182,7 @@ def test_packaged_alembic_graph_retains_all_concrete_revisions():
     directory = ScriptDirectory.from_config(configuration)
     assert directory.get_heads() == [HEAD]
     assert [revision.revision for revision in directory.walk_revisions()] == [
-        HEAD, '0006_module_synergy', '0005_conversation_artifacts', '0004_catalog_maintenance', '0003_product_industrialization',
+        HEAD, '0007_knowledge_retention', '0006_module_synergy', '0005_conversation_artifacts', '0004_catalog_maintenance', '0003_product_industrialization',
         '0002_state_contracts', '0001_state_baseline']
     inventory = baseline_inventory()
     assert inventory['seed_rows_excluded'] is True and inventory['row_data_included'] is False

@@ -342,7 +342,8 @@ def download_artifacts(client, session_id, directory, previous=()):
 
 
 def run(client, document, output, *, base, workspace, account_id, provider_instance_id,
-        timeout=900, persona=None, resume=False, receipt=None, sleep=time.sleep, monotonic=time.monotonic):
+        timeout=900, persona=None, resume=False, receipt=None, sleep=time.sleep, monotonic=time.monotonic,
+        login_username='admin',login_password='1234'):
     output=Path(output).absolute()
     require(not output.resolve().is_relative_to(Path(__file__).resolve().parents[2]),'report_must_be_outside_repository')
     require(all(not ancestor.is_symlink() for ancestor in (output,*output.parents)),'output_symlink_refused')
@@ -382,9 +383,9 @@ def run(client, document, output, *, base, workspace, account_id, provider_insta
         atomic_json(report_path,report)
     save()
     try:
-        client.post('/auth/demo/login',json={}).raise_for_status()
         status=client.get('/api/v1/status');status.raise_for_status()
         require(status.json().get('deployment_mode')=='private_local_demo','private_demo_backend_required')
+        client.post('/auth/local/login',json={'username':login_username,'password':login_password}).raise_for_status()
         report['backend_status']=status.json()
         about=client.get('/api/v1/about');about.raise_for_status()
         report['backend_manifest']=about.json()
@@ -484,6 +485,8 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base-url',default='http://127.0.0.1:8799')
     parser.add_argument('--workspace',default='atelier-achats')
+    parser.add_argument('--login-username',default='admin')
+    parser.add_argument('--login-input-file',type=Path,help='Private JSON containing password; default is the initial demo password')
     parser.add_argument('--account-id',required=True)
     parser.add_argument('--provider-instance-id',required=True)
     parser.add_argument('--scenarios',type=Path,default=Path(__file__).with_name('scenarios.json'))
@@ -504,10 +507,16 @@ def main(argv=None):
                           'requires':'--run','output':str(args.output)},ensure_ascii=False))
         return 0
     receipt=load(args.operator_receipt) if args.operator_receipt else None
+    login_password='1234'
+    if args.login_input_file:
+        from harness.product.identity_operator import read_private_input
+        credentials=read_private_input(args.login_input_file)
+        require(isinstance(credentials,dict) and set(credentials)=={'password'} and isinstance(credentials['password'],str),'login_input_invalid')
+        login_password=credentials['password']
     with httpx.Client(base_url=base,timeout=30,trust_env=False,follow_redirects=False,headers={'Origin':base}) as client:
         report=run(client,document,args.output,base=base,workspace=args.workspace,account_id=args.account_id,
                    provider_instance_id=args.provider_instance_id,timeout=args.timeout_seconds,persona=args.persona,
-                   resume=args.resume,receipt=receipt)
+                   resume=args.resume,receipt=receipt,login_username=args.login_username,login_password=login_password)
     return 0 if report['automated_behavior_pass'] else 1
 
 

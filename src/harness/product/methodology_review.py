@@ -206,8 +206,13 @@ class MethodologyReview:
     """An event-backed progress guard; identical for native and API execution."""
     def __init__(self, store, binding, user_request):
         self.store, self.binding = store, binding
+        from .verification_contract import VerificationContract
+        contract = binding.get('_verification_contract')
+        self.verification = contract if isinstance(contract, VerificationContract) else None
+        if self.verification:
+            user_request = self.verification.request
         self.user_request = user_request
-        self.intent = classify_intent(user_request)
+        self.intent = self.verification.intent() if self.verification else classify_intent(user_request)
         from .methodology_intent import normalized
         self._request_words=set(re.findall(r'\b[a-z][a-z0-9_]*\b',normalized(user_request)))
         self._lock = RLock()
@@ -915,6 +920,10 @@ class MethodologyReview:
         elif global_required and not populations:
             add('population_scope','global_scope','Préciser le périmètre du flux global avant de conclure sur toute sa population.',
                 tools=sql_read_tools,reasons=['global_population_scope_not_established'])
+        if self.verification:
+            verification_work = self.verification.pending(records, available)
+            if verification_work:
+                pending.append(verification_work)
         from .investigation_plan import partition_work,capitalization_state,build_plan
         def relation_still_required(item):
             found=endpoints(selected.get(item['key'],{}))

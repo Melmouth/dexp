@@ -416,7 +416,7 @@ class ProductStore(CollaborationMixin, DurableTaskMixin, NativeLoginDispatchMixi
         return self.session(session['id'], actor)
 
     def create_task(self, session, text, key, *, per_user, total, actor_user_id=None, dispatch_context=None,
-                    message_context=None, db=None):
+                    message_context=None, display_text=None, db=None):
         actor = actor_user_id or session['user_id']
         now, tid = self.clock(), uuid4().hex
         value = {'text': text, 'binding_id': session['binding_id']}
@@ -457,7 +457,7 @@ class ProductStore(CollaborationMixin, DurableTaskMixin, NativeLoginDispatchMixi
             if message_context:
                 db.execute('INSERT INTO product_task_context VALUES(?,?,?,?,?,?)',
                     (tid,'model',encode(message_context),actor,session['id'],now))
-            message_sequence = self._event(db, session['id'], 'user.message', {'text': text, 'message_id':'user:'+tid, 'channel':'user',
+            message_sequence = self._event(db, session['id'], 'user.message', {'text': display_text if display_text is not None else text, 'message_id':'user:'+tid, 'channel':'user',
                 **({'documents':message_context['documents']} if message_context and message_context.get('documents') else {})}, tid)
             self._auto_title(db, session['id'], text, 'user:'+tid)
             self._event(db, session['id'], 'task.queued', {}, tid)

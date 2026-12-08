@@ -259,11 +259,15 @@ class ClaudeDriver:
                     if type(incoming) is int and incoming>=0 and type(outgoing) is int and outgoing>=0:
                         extras=[usage.get(key,0) for key in ('cache_read_input_tokens','cache_creation_input_tokens')]
                         if all(type(value) is int and value>=0 for value in extras):
-                            await emit('context.usage',{'source':'claude.native.message','scope':'conversation',
-                                'status':'reported','used_tokens':incoming+outgoing+sum(extras),
-                                'max_tokens':binding.get('model_context_limit'),
-                                'model_id':self.profile.model,
-                                'acknowledged_delivery_ids':self.receipt_tracker.observe_generation(native_id)})
+                            acknowledged=self.receipt_tracker.observe_generation(native_id)
+                            observation=self.receipt_tracker.context_observation(binding,self.profile.model)
+                            if observation is not None:
+                                await emit('context.usage',{'source':'claude.native.message','scope':'conversation',
+                                    'status':'reported','used_tokens':incoming+outgoing+sum(extras),
+                                    'max_tokens':binding.get('model_context_limit'),
+                                    'model_id':self.profile.model,
+                                    'context_observation':observation,
+                                    'acknowledged_delivery_ids':acknowledged})
             elif kind=='user':
                 # Claude carries tool replies and coordinator controls in user
                 # protocol frames. Neither is an authenticated user.message.

@@ -876,6 +876,8 @@ def main():
     parser.add_argument("--oracle-file", type=Path)
     parser.add_argument("--prompts-file", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--login-username", default="admin")
+    parser.add_argument("--login-input-file", type=Path)
     parser.add_argument("--timeout-seconds", type=int, default=480)
     parser.add_argument(
         "--collect-all-turns",
@@ -916,7 +918,17 @@ def main():
     with httpx.Client(
         base_url=receipt["base_url"], timeout=30, trust_env=False, headers={"Origin": receipt["base_url"]}
     ) as client:
-        response = client.post("/auth/demo/login", json={})
+        status = client.get("/api/v1/status")
+        status.raise_for_status()
+        require(status.json().get("deployment_mode") == "private_local_demo", "private_demo_backend_required")
+        password = "1234"
+        if args.login_input_file:
+            from harness.product.identity_operator import read_private_input
+            credentials = read_private_input(args.login_input_file)
+            require(isinstance(credentials, dict) and set(credentials) == {"password"}
+                    and isinstance(credentials["password"], str), "login_input_invalid")
+            password = credentials["password"]
+        response = client.post("/auth/local/login", json={"username": args.login_username, "password": password})
         response.raise_for_status()
         try:
             result = run(

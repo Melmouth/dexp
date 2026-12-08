@@ -224,13 +224,18 @@ def test_generic_result_envelope_keeps_old_shape_until_a_methodology_is_attached
     assert Result.from_dict(current.to_dict()).methodology['schema_version']==1
 
 
-def test_expired_offer_recovers_committed_write_but_never_allows_a_new_write(observed):
-    import time
+def test_expired_offer_recovers_committed_write_but_never_allows_a_new_write(observed, monkeypatch):
+    from datetime import datetime, timedelta, timezone
     authority,_,data,_binding,ctx,report=observed
     service=authority.service('space')
     offer=prepare(service,report,call_id='expires-soon',context=ctx,ttl_seconds=1)
     first=service.propose_assisted(offer['assistance_id'],idempotency_key='committed',context=ctx)
-    time.sleep(1.1)
+    expired_at = datetime.fromisoformat(offer['expires_at']) + timedelta(seconds=1)
+    class ExpiredClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return expired_at.astimezone(tz or timezone.utc)
+    monkeypatch.setattr('harness.knowledge.assistance.datetime', ExpiredClock)
     replay=service.propose_assisted(offer['assistance_id'],idempotency_key='committed',context=ctx)
     assert replay['replayed'] and replay['id']==first['id']
     assert '_harness_assisted_receipt' not in json.dumps(replay)

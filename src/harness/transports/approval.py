@@ -117,6 +117,8 @@ class MCPActionGate:
             # claim is reached if a useful receipt cannot fit at admission.
             if service is not None and callable(getattr(service,'begin',None)):
                 token=service.begin()
+                started=getattr(service,'admission_started',None)
+                if callable(started):started()
             result = await self._execute(capability, arguments, context,
                 run_id=run_id, idempotency_key=idempotency_key)
             observer = getattr(self, 'result_observer', None)
@@ -140,6 +142,9 @@ class MCPActionGate:
                 # adapters can display it without waiting for a core call event.
                 delivered.delivery={'schema_version':1,'mode':'admission_refused','complete':True,
                     'handler_executed':False,'receipt_available':False,'call_allocated':False}
+                refused=getattr(service,'admission_refused',None)
+                if callable(refused):
+                    refused(capability,arguments,error,run_id=run_id,idempotency_key=idempotency_key)
         except Exception:
             # No unprojected fallback or exception text can cross this boundary.
             delivered=self._delivery_failure('delivery_projection_failed',

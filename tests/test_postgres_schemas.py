@@ -8,7 +8,7 @@ from harness.data.sources import Source
 from harness.graph import GraphStore
 
 
-def catalog(monkeypatch, *, absent=None, fail=None):
+def catalog(monkeypatch, *, absent=None, fail=None, include_views=False, missing_definition=None):
     queries = []
     class Cursor:
         def __enter__(self): return self
@@ -21,9 +21,14 @@ def catalog(monkeypatch, *, absent=None, fail=None):
         def fetchmany(self, limit):
             schema=self.parameters[0]
             if self.statement==postgres.RELATIONS_SQL:
-                return [('records','r','id','integer',False,True,1,schema+' records',None)]
+                return [('records','r','id','integer',False,True,1,schema+' records',None)] + (
+                    [('report','v','id','integer',True,False,None,None,None)] if include_views else [])
             if self.statement==postgres.FOREIGN_KEYS_SQL and schema=='work':
                 return [('records_fk','records','business','records',['id'],['id'],True,'s','a','a')]
+            if include_views and self.statement == postgres.VIEW_DEPENDENCIES_SQL:
+                return [('report', 'work' if schema == 'business' else 'business', 'records')]
+            if include_views and self.statement == postgres.VIEW_DEFINITIONS_SQL and schema != missing_definition:
+                return [('report', 'v', 'SELECT id FROM ' + ('work' if schema == 'business' else 'business') + '.records;')]
             return []
     class Connection:
         def cursor(self): return Cursor()
@@ -49,6 +54,38 @@ def test_two_schemas_are_one_source_and_one_repeatable_read_snapshot(monkeypatch
     assert relation.source=='data://warehouse/work/records'
     assert relation.target=='data://warehouse/business/records'
     assert GraphStore(tmp_path/'graph.sqlite3').ingest(snapshot)
+
+
+def test_multischema_deployed_sql_is_observed_after_metadata_in_the_same_transaction(monkeypatch):
+    queries = catalog(monkeypatch, include_views=True)
+    connector = SqlConnector(Source('warehouse', 'postgres', 'READER_DSN', 'business'),
+                             schemas=['work', 'business'], include_view_sql=True)
+    snapshot = connector.discover()
+    search_path_index = next(i for i, (query, _) in enumerate(queries)
+                             if query == 'SET LOCAL search_path = pg_catalog')
+    assert all(i < search_path_index for i, (query, _) in enumerate(queries)
+               if query in {postgres.RELATIONS_SQL, postgres.FOREIGN_KEYS_SQL, postgres.VIEW_DEPENDENCIES_SQL})
+    assert queries[search_path_index + 1:] == [(postgres.VIEW_DEFINITIONS_SQL, ('work',)),
+                                              (postgres.VIEW_DEFINITIONS_SQL, ('business',))]
+    assert sum(query == 'CONNECT' for query, _ in queries) == 1
+    assert {node.id for node in snapshot.nodes if node.kind == 'operation'} == {
+        'etl://warehouse/views/business/report', 'etl://warehouse/views/work/report'}
+    assert {(edge.source, edge.target) for edge in snapshot.edges if edge.kind == 'reads'} == {
+        ('data://warehouse/work/records', 'etl://warehouse/views/business/report'),
+        ('data://warehouse/business/records', 'etl://warehouse/views/work/report')}
+
+
+def test_missing_definition_in_later_schema_preserves_previous_complete_catalog(monkeypatch, tmp_path):
+    catalog(monkeypatch, include_views=True)
+    connector = SqlConnector(Source('warehouse', 'postgres', 'READER_DSN', 'business'),
+                             schemas=['work', 'business'], include_view_sql=True)
+    store = GraphStore(tmp_path / 'graph.sqlite3')
+    first = connector.discover()
+    store.ingest(first)
+    catalog(monkeypatch, include_views=True, missing_definition='business')
+    with pytest.raises(ValueError, match='every observed view definition'):
+        store.ingest(connector.discover())
+    assert len(store.snapshots()) == 1
 
 
 @pytest.mark.parametrize('failure',['absent','failing'])

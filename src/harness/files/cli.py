@@ -18,15 +18,19 @@ _MAX_PROCESS_MEMORY_BYTES = 512 * 1024 * 1024
 
 def _apply_resource_limits():
     if resource is None:
-        return
+        return None
     try:
         soft, hard = resource.getrlimit(resource.RLIMIT_AS)
         new_soft = _MAX_PROCESS_MEMORY_BYTES
+        if soft != resource.RLIM_INFINITY:
+            new_soft = min(new_soft, soft)
         if hard != resource.RLIM_INFINITY:
             new_soft = min(new_soft, hard)
         resource.setrlimit(resource.RLIMIT_AS, (new_soft, hard))
-    except Exception:
-        pass
+        return new_soft
+    except (OSError, ValueError):
+        raise CliError("FILE_RESOURCE_GUARD_UNAVAILABLE",
+            "La limite de ressources du moteur de documents ne peut pas être appliquée.") from None
 
 
 def build_parser():
@@ -100,18 +104,31 @@ def build_parser():
 def main():
     parser = build_parser()
     args = parser.parse_args()
-    if args.command != "export":
-        _apply_resource_limits()
     path_for_error = getattr(args, "path", None)
+    # A small reserve keeps a typed failure writable after a resource refusal.
+    # It is released before allocating the error envelope; no data is retried.
+    reserve = None
+    memory_limit = None
     try:
+        reserve = bytearray(256 * 1024)
+        memory_limit = _apply_resource_limits()
         result = _COMMANDS[args.command](args)
         print(json.dumps(result, ensure_ascii=False, default=str))
         sys.exit(0 if result.get("ok") else 1)
+    except MemoryError:
+        reserve = None
+        result = _err(args.command, path_for_error, "FILE_MEMORY_LIMIT",
+            "Le traitement du document dépasse la mémoire disponible du moteur.")
+        result['_worker_diagnostic'] = {'exception_type': 'MemoryError', 'memory_limit_bytes': memory_limit}
+        print(json.dumps(result, ensure_ascii=False))
+        sys.exit(1)
     except CliError as exc:
         print(json.dumps(_err(args.command, path_for_error, exc.code, exc.message), ensure_ascii=False))
         sys.exit(1)
     except Exception as exc:
-        print(json.dumps(_err(args.command, path_for_error, "INTERNAL", str(exc)), ensure_ascii=False))
+        result = _err(args.command, path_for_error, "INTERNAL", "Le moteur de documents a rencontré une erreur interne.")
+        result['_worker_diagnostic'] = {'exception_type': type(exc).__name__, 'memory_limit_bytes': memory_limit}
+        print(json.dumps(result, ensure_ascii=False))
         sys.exit(1)
 
 

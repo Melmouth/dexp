@@ -6,6 +6,8 @@ def api_schema():
     from .models import (SessionCreate,MessageCreate,DecisionCreate,SessionRevision,
                          ConversationRename,RevokeUser,RuntimeToolCall)
     from .login import DesktopStart,DesktopExchange
+    from .local_login import LocalLogin
+    from .identity_routes import LocalIdentityCreate,LocalIdentityUpdate,LocalPasswordReset,PersonalPasswordChange
     from .provider_routes import ProviderLoginStart,ProviderLogout
     from .collaboration_routes import MembershipChange,ParticipantChange,ParticipantCreate,SourceActivation
     from .document_routes import ExtractionRetry
@@ -18,7 +20,8 @@ def api_schema():
             DesktopStart,DesktopExchange,ProviderLoginStart,ProviderLogout,RevokeUser,RuntimeToolCall,
             MembershipChange,ParticipantChange,ParticipantCreate,SourceActivation,ExtractionRetry,SampleRequest,
             VersionCommand,DecisionCommand,CertificationCommand,CorrectionCommand,ProfileCommand,
-            AssignmentCommand,UserCommand,WorkspaceCommand,VerificationCommand)
+            AssignmentCommand,UserCommand,WorkspaceCommand,VerificationCommand,
+            LocalLogin,LocalIdentityCreate,LocalIdentityUpdate,LocalPasswordReset,PersonalPasswordChange)
     definitions={model.__name__:model.model_json_schema() for model in models}
     definitions['KnowledgePolicyCommand']=KnowledgePolicyCommand.model_json_schema()
     definitions['WorkspaceKnowledgePolicyCommand']=WorkspaceKnowledgePolicyCommand.model_json_schema()

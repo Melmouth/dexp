@@ -86,6 +86,23 @@ def test_claude_requires_distinct_qualified_assistant_message_generations():
     assert t.observe_generation('msg-next') == []
 
 
+@pytest.mark.parametrize('provider',['codex','claude'])
+def test_context_observation_is_bound_to_a_distinct_qualified_generation(provider):
+    t=tracker(provider)
+    binding={'binding_id':'binding','task_id':'task'}
+    assert t.context_observation(binding,'model') is None
+    def observe(index):
+        return t.observe(observation(index*100)) if provider=='codex' else t.observe_generation('message-'+str(index))
+    observe(1)
+    first=t.context_observation(binding,'model')
+    assert first['sequence']==1 and first['provider']==provider
+    assert first['model_id']=='model' and first['task_id']=='task' and first['binding_id']=='binding'
+    observe(1)
+    assert t.context_observation(binding,'model') is None
+    observe(2)
+    assert t.context_observation(binding,'model')['sequence']==2
+
+
 def test_replayed_canonical_results_have_distinct_ephemeral_receipts_and_stable_views():
     registry = Registry()
     registry.register(Capability('fixture.read', 'Retained result', lambda args, ctx: {'sql': 'x' * 20000}))

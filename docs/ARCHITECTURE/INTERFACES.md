@@ -15,6 +15,16 @@ et la projection sont partagés entre web et bureau. L’identité provient de l
 session authentifiée ; une propriété JSON envoyée par le navigateur ne lui donne
 pas le rôle d’un autre utilisateur.
 
+`IdentityService` possède le mode admis, les credentials locaux et les liens
+OIDC vers les identifiants internes. Le login local et le login OIDC convergent
+vers la même identité produit et les mêmes contrôles métier. Un changement de
+nom de login ne change pas `user_id`. L'administration des credentials est
+globale et exige une autorité distincte de l'administration d'un espace.
+Les sessions locales sont opaques et révocables ; aucun hash ni secret n'est
+renvoyé aux clients ou transmis aux workers modèles. Le handoff bureau conserve
+sa preuve à usage unique. Les routes historiques `/auth/demo/login` et
+`/api/v1/demo/identity` ne permettent plus d'ouvrir ou changer une identité.
+
 | Route | Entrée et effet | Contrôle important |
 |---|---|---|
 | `POST /api/v1/sessions/{id}/messages` | Texte, `idempotency_key`, `document_ids` ; retourne HTTP 202 avec `task_id`, `status`, `replayed`. | Accès conversation, connexion admise, pièces jointes visibles, concurrence ; voir le déroulé [Exécution](EXECUTION.md). |

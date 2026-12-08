@@ -309,7 +309,9 @@ class ProductKnowledge:
                     'Cette conversation utilise une connaissance qui n’est plus autorisée.', 403) from None
         return {'authorized': True, 'dependency_count': len(dependencies)}
 
-    def authorize_share(self, sid, actor, target):
+    def authorize_share(self, sid, actor, target, *, role='reader'):
+        if role not in ('reader', 'contributor'):
+            raise ProductError('invalid_share', 'Droit de partage invalide.', 400)
         actor_id = getattr(actor, 'user_id', actor)
         target_id = getattr(target, 'user_id', target)
         session, dependencies = self._conversation_dependencies(sid, actor_id)
@@ -320,10 +322,13 @@ class ProductKnowledge:
         target_context = self.context(target_id, session['workspace_id'])
         if 'conversation.read' not in target_context.permissions:
             raise ProductError('conversation_share_denied', 'Le destinataire ne peut pas consulter cette conversation.', 403)
+        if role == 'contributor' and 'conversation.execute' not in target_context.permissions:
+            raise ProductError('conversation_share_denied', 'Le destinataire ne peut pas contribuer à cette conversation.', 403)
+        purpose = 'exploit' if role == 'contributor' else 'history'
         for dependency in dependencies:
             try:
                 item = self.service(target_context.workspace_id).get(dependency['object_id'],
-                    version_id=dependency['version_id'], purpose='exploit', context=target_context)
+                    version_id=dependency['version_id'], purpose=purpose, context=target_context)
                 if item['status'] != 'certified' or item['heads']['certified'] != dependency['version_id']:
                     raise KnowledgeError('knowledge_not_found', 'Only the published certified version may be shared.', 404)
             except KnowledgeError:
@@ -491,7 +496,7 @@ class ProductKnowledge:
         # The canonical item was admitted first. Bounded service metadata can
         # identify an unavailable review without reopening its conversation.
         with state_scope(service=True), self.store.read_db() as db:
-            row = db.execute('''SELECT v.id AS operation_id,v.session_id,t.status,s.status AS session_status
+            row = db.execute('''SELECT v.id AS operation_id,v.session_id,t.id AS task_id,t.status,s.status AS session_status
                 FROM knowledge_verifications v LEFT JOIN tasks t ON t.session_id=v.session_id
                 LEFT JOIN sessions s ON s.id=v.session_id
                 WHERE v.workspace_id=? AND v.actor_id=? AND v.object_id=?
@@ -508,6 +513,24 @@ class ProductKnowledge:
             result['verification'] = {'operation_id': row['operation_id'], 'session_id': row['session_id'],
                 'status': row['status'] if available else 'unavailable', 'available': available,
                 'relaunch_required': not available}
+            if available:
+                with self.store.read_db() as db:
+                    receipt = db.execute('''SELECT payload FROM events WHERE session_id=? AND task_id=?
+                        AND type='assistant.final' ORDER BY sequence DESC LIMIT 1''',
+                        (row['session_id'], row['task_id'])).fetchone()
+                outcome = json.loads(receipt['payload']).get('verification_outcome') if receipt else None
+                if isinstance(outcome, dict) and outcome.get('object_id') == item['id']:
+                    if outcome.get('version_id') == item['version_id']:
+                        result['verification']['outcome'] = outcome
+                    else:
+                        result['verification']['outcome'] = {'schema_version': 1, 'status': 'unqualified',
+                            'reason': 'target_version_changed', 'checks': [], 'evidence_ids': []}
+                elif row['status'] in ('completed', 'failed', 'interrupted', 'cancelled'):
+                    result['verification']['outcome'] = {'schema_version': 1,
+                        'status': 'unqualified' if row['status'] == 'completed' else 'interrupted',
+                        'reason': 'verification_receipt_unavailable', 'checks': [], 'evidence_ids': []}
             if available and row['status'] in ('queued', 'running', 'waiting', 'finalizing'):
                 result['capabilities']['can_verify'] = False
+                if result.get('relation_cardinality'):
+                    result['relation_cardinality'] = dict(result['relation_cardinality'], can_complete=False)
         return result

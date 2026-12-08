@@ -2,6 +2,20 @@
 
 [Documentation](../README.md) · [Architecture](../ARCHITECTURE/README.md)
 
+## Se connecter au produit
+
+Le serveur propose le mode choisi par l'organisation : identifiant et mot de
+passe locaux, ou connexion SSO. Le même compte retrouve ses droits et son
+historique dans le navigateur et le client bureau. Le compte du modèle se
+connecte séparément, après l'accès au produit.
+
+En mode local, remplacer un mot de passe temporaire lorsqu'il est demandé.
+Le profil permet de changer son propre mot de passe ; une réinitialisation
+administrateur impose un nouveau remplacement. Changer de login conserve
+l'historique. Pour utiliser un autre compte, se déconnecter puis se reconnecter
+avec ses identifiants. Une suspension retire l'accès, sans supprimer le travail.
+En SSO, suivre le parcours de l'organisation pour les moyens de connexion.
+
 ## Espaces et conversations
 
 Choisir un espace autorisé, une connexion disponible et un modèle, puis créer une

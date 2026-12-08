@@ -4,7 +4,7 @@
 
 Index généré depuis le code par `python3 tools/documentation_inventory.py`. Le contrôle `--check` détecte un ajout, une suppression ou une modification de script.
 
-628 scripts inventoriés ; bsh : 8, cjs : 1, js : 1, make : 1, mjs : 3, ps1 : 3, py : 444, sh : 2, sql : 74, ts : 46, tsx : 45.
+650 scripts inventoriés ; bsh : 8, cjs : 1, js : 1, make : 1, mjs : 3, ps1 : 5, py : 459, sh : 2, sql : 74, ts : 48, tsx : 48.
 
 Les imports Python sont lus par AST ; les appels indiqués sont uniquement ceux dont le nom provient directement d’un import résolu. Les imports TypeScript/JavaScript relatifs et `@/` sont résolus vers les fichiers locaux. Un import ne prouve pas une exécution. Les appels de méthodes sur des instances, callbacks, registres, chargements variables et communications réseau ne constituent pas un graphe d’appels statique complet : leurs contrats sont détaillés dans [Interfaces](INTERFACES.md), [Exécution](EXECUTION.md) et [Exploitation](OPERATIONS.md).
 
@@ -15,13 +15,13 @@ Les scripts shell, PowerShell, Make et SQL sont recensés avec leur empreinte ; 
 <a id="script-ad7591a19c9e6bda"></a>
 ### `DEMO/acceptance/run.py`
 
-Provenance : environnement. Empreinte : `8d60014d9ba778378ac26b94b65c7d4825e3cb9d0deb51df9ed94c231819d5a1`.
+Provenance : environnement. Empreinte : `fdefb92204c3008c0600d006e92139e79ddbc33062df65d93e6dd61fb30b87eb`.
 
-Imports locaux : [src/harness/clients/discovery.py](#script-a3ec3872e62ac638).
+Imports locaux : [src/harness/clients/discovery.py](#script-a3ec3872e62ac638)<br>[src/harness/product/identity_operator.py](#script-1191cf892c171456).
 
-Appels via imports résolus : [src/harness/clients/discovery.py](#script-a3ec3872e62ac638).
+Appels via imports résolus : [src/harness/clients/discovery.py](#script-a3ec3872e62ac638)<br>[src/harness/product/identity_operator.py](#script-1191cf892c171456).
 
-Frontières à résoudre à l’exécution : `httpx.Client` (ligne 507).
+Frontières à résoudre à l’exécution : `httpx.Client` (ligne 516).
 
 <a id="script-ddba48593605fc46"></a>
 ### `DEMO/deployment/__init__.py`
@@ -60,11 +60,11 @@ Frontières à résoudre à l’exécution : `subprocess.run` (ligne 26), `subpr
 <a id="script-193acc653c2852be"></a>
 ### `DEMO/deployment/manager.py`
 
-Provenance : environnement. Empreinte : `8b3ba2f8300cc826364b424915692616700b3d90b66e0983c31960381da0f35a`.
+Provenance : environnement. Empreinte : `3cbc553b60f32ccbe7882c12fba4c16b4755e49907c28e40e291be8b53276abd`.
 
 Imports locaux : —.
 
-Frontières à résoudre à l’exécution : `subprocess.run` (ligne 117), `socket.socket` (ligne 702), `subprocess.Popen` (ligne 721), `socket.socket` (ligne 1007), `__import__` (ligne 1152), `__import__` (ligne 1154), `__import__` (ligne 1158), `os.execve` (ligne 1168).
+Frontières à résoudre à l’exécution : `subprocess.run` (ligne 117), `socket.socket` (ligne 703), `subprocess.Popen` (ligne 722), `socket.socket` (ligne 1043), `__import__` (ligne 1188), `__import__` (ligne 1190), `__import__` (ligne 1194), `os.execve` (ligne 1204).
 
 <a id="script-744bbbcfe3a3eac8"></a>
 ### `DEMO/deployment/native_reuse.py`
@@ -74,6 +74,13 @@ Provenance : environnement. Empreinte : `d3855bd98abe6063b11b474843d60490dd93a97
 Imports locaux : [DEMO/deployment/manager.py](#script-193acc653c2852be)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/demo.py](#script-7d6bd50e77b621c8)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
 
 Appels via imports résolus : [DEMO/deployment/manager.py](#script-193acc653c2852be)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/demo.py](#script-7d6bd50e77b621c8)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
+
+<a id="script-76436fac1aac036c"></a>
+### `DEMO/docker-ready.ps1`
+
+Provenance : environnement. Empreinte : `22e2492a5cecf590548e75bdef0a084a78685629d771a56a4497d734350abf6f`.
+
+Imports locaux : —.
 
 <a id="script-23f14b2e6becceca"></a>
 ### `DEMO/environment/demo_environment/__init__.py`
@@ -785,6 +792,13 @@ Provenance : environnement. Empreinte : `a952a8109b8083d5d89e5ff135f27e02c28eebc
 
 Imports locaux : —.
 
+<a id="script-5ef4063a5a015ee6"></a>
+### `DEMO/install-from-git.ps1`
+
+Provenance : environnement. Empreinte : `4a67ee9464928b1a83ca228a489d416ef0531dc9ac93bf2d154f59ccae0141cf`.
+
+Imports locaux : —.
+
 <a id="script-6924ba02aaf4c7ec"></a>
 ### `DEMO/install.bsh`
 
@@ -795,7 +809,7 @@ Imports locaux : —.
 <a id="script-870fa1bcd2232077"></a>
 ### `DEMO/install.ps1`
 
-Provenance : environnement. Empreinte : `a77215c56b9cefdb0cbe5fd8599138db64d650a2e13e45a54923fcce3143035f`.
+Provenance : environnement. Empreinte : `8471d191969228d96655486e4a5a8cf73d8a16d8624fbcae7abbcc53acf7680f`.
 
 Imports locaux : —.
 
@@ -809,7 +823,7 @@ Imports locaux : —.
 <a id="script-ef007fb2acb3decf"></a>
 ### `DEMO/launch-desktop.ps1`
 
-Provenance : environnement. Empreinte : `40134e7631e8a4c09a8b9adfa2d1643de4c8a976c60035ec54029d493a2048b4`.
+Provenance : environnement. Empreinte : `4dc44652f32b51fdf2ef6a3c85412ffaa5a9be2ef92efed7c1e4035e8395eb31`.
 
 Imports locaux : —.
 
@@ -981,14 +995,14 @@ Imports locaux : [apps/console/apps/web/src/components/MorphIcon.tsx](#script-20
 <a id="script-e765c6d43389e01c"></a>
 ### `apps/console/apps/web/src/components/chat/MermaidDiagram.tsx`
 
-Provenance : T3 adapté. Empreinte : `079d2066cba0c446a84a998e50d570678dab4c7982b0ffd0d4d23351166318ca`.
+Provenance : T3 adapté. Empreinte : `b1e924c1c6c1b9d9af1fdfa5bbd9f77e41c2225e9129214e08f3586cbc987bab`.
 
 Imports locaux : [apps/console/apps/web/src/components/ui/button.tsx](#script-9d32a6d2df78cebe)<br>[apps/console/apps/web/src/markdown-clipboard.ts](#script-9c0daadc287323ad).
 
 <a id="script-8c044d8ed0401c5e"></a>
 ### `apps/console/apps/web/src/components/chat/MessagesTimeline.tsx`
 
-Provenance : T3 adapté. Empreinte : `cf55cafc91dabc260d737caa0496a3dcaeffc6985a840097c2ce399119c39fd4`.
+Provenance : T3 adapté. Empreinte : `a9f3ccb128c13539d23ba4f2508af7db6d591666dcde33a7d8718333926c9851`.
 
 Imports locaux : [apps/console/apps/web/src/components/ChatMarkdown.tsx](#script-32f463e3448785bf)<br>[apps/console/apps/web/src/components/chat/WorkLog.tsx](#script-b0e4a015aa3ccc8d)<br>[apps/console/apps/web/src/components/harness/ConversationArtifacts.tsx](#script-ab05782c8fa502d6)<br>[apps/console/apps/web/src/components/ui/button.tsx](#script-9d32a6d2df78cebe)<br>[apps/console/apps/web/src/hooks/useCopyToClipboard.ts](#script-2b43ca81134c6282)<br>[apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e)<br>[apps/console/packages/harness-mode/document-links.ts](#script-376b5d02812ed858)<br>[apps/console/packages/harness-mode/documents.ts](#script-e9b6912b7bfec801)<br>[apps/console/packages/harness-mode/object-references.ts](#script-2734432b5c6fa213)<br>[apps/console/packages/harness-mode/presentation.ts](#script-dbb421d6cdb21653)<br>[apps/console/packages/harness-mode/timeline.ts](#script-7248677909006fbc).
 
@@ -1048,12 +1062,19 @@ Provenance : produit. Empreinte : `ff8994690daa5cc810686070c79d6bd061d3e59217fe6
 
 Imports locaux : —.
 
+<a id="script-a32690236f631ffd"></a>
+### `apps/console/apps/web/src/components/harness/AccountPanel.tsx`
+
+Provenance : produit. Empreinte : `43709ec5e7fc1e498347b0e76e502a565aac896edaa18b74f739ef88f3b3140a`.
+
+Imports locaux : [apps/console/apps/web/src/components/ui/button.tsx](#script-9d32a6d2df78cebe)<br>[apps/console/packages/harness-mode/client.ts](#script-c9fab53ffea05bbf)<br>[apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e).
+
 <a id="script-8af62f4f233b1ac7"></a>
 ### `apps/console/apps/web/src/components/harness/AdminPage.tsx`
 
-Provenance : produit. Empreinte : `62881cc23a236c6f15c0acc03b3aefc090cb8fe57d4e2ef943a46be3c2ea9d52`.
+Provenance : produit. Empreinte : `360ccd00048c398cf5b6701649ccd07d30a774277c8042040fdaa08699f88639`.
 
-Imports locaux : [apps/console/apps/web/src/components/ui/button.tsx](#script-9d32a6d2df78cebe)<br>[apps/console/packages/harness-mode/admin.ts](#script-3c43c80225097741)<br>[apps/console/packages/harness-mode/client.ts](#script-c9fab53ffea05bbf).
+Imports locaux : [apps/console/apps/web/src/components/harness/LocalAccountsPanel.tsx](#script-25ec9c54d343f50e)<br>[apps/console/apps/web/src/components/ui/button.tsx](#script-9d32a6d2df78cebe)<br>[apps/console/packages/harness-mode/admin.ts](#script-3c43c80225097741)<br>[apps/console/packages/harness-mode/client.ts](#script-c9fab53ffea05bbf).
 
 <a id="script-9d793c3f7d4ee826"></a>
 ### `apps/console/apps/web/src/components/harness/CollaborationPanel.tsx`
@@ -1072,7 +1093,7 @@ Imports locaux : [apps/console/packages/harness-mode/client.ts](#script-c9fab53f
 <a id="script-3d65a8b7ad585e23"></a>
 ### `apps/console/apps/web/src/components/harness/ConversationSidebar.tsx`
 
-Provenance : produit. Empreinte : `9b75d69c72b65d10320fd1d508a56c43fef6bc055e3fa9f3021f91b51f00b4a0`.
+Provenance : produit. Empreinte : `eb2f55fa5f2d9db3c9aebf7afc3f6e5541fe22a05090a3e05dff9289bdf2283f`.
 
 Imports locaux : [apps/console/apps/web/src/components/harness/ProductBrand.tsx](#script-79da4315d43052e2)<br>[apps/console/apps/web/src/components/ui/button.tsx](#script-9d32a6d2df78cebe)<br>[apps/console/apps/web/src/components/ui/menu.tsx](#script-fc10771c4ab83e93)<br>[apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e).
 
@@ -1093,9 +1114,23 @@ Imports locaux : [apps/console/apps/web/src/components/ui/button.tsx](#script-9d
 <a id="script-ca961f5e5c56b7cc"></a>
 ### `apps/console/apps/web/src/components/harness/KnowledgePanel.tsx`
 
-Provenance : produit. Empreinte : `a3cbec162d1104b1d997e62f1f1f83309bdc3a1eca3e3b09be64bfc0842fcb1a`.
+Provenance : produit. Empreinte : `efce1ff4e443f3b8b651e232d4ebdc8b66d3029c3018eb4e08e52572952308b7`.
 
 Imports locaux : [apps/console/apps/web/src/components/ui/button.tsx](#script-9d32a6d2df78cebe)<br>[apps/console/apps/web/src/components/ui/dialog.tsx](#script-5721a2a5590dbb22)<br>[apps/console/packages/harness-mode/client.ts](#script-c9fab53ffea05bbf)<br>[apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e)<br>[apps/console/packages/harness-mode/knowledge.ts](#script-1e169156c1f82777)<br>[apps/console/packages/harness-mode/presentation.ts](#script-dbb421d6cdb21653).
+
+<a id="script-25ec9c54d343f50e"></a>
+### `apps/console/apps/web/src/components/harness/LocalAccountsPanel.tsx`
+
+Provenance : produit. Empreinte : `98c5ed51bdfb5120cfa1479fcb8f587c3349086c87e42b0e27fe3ceec0c8fd14`.
+
+Imports locaux : [apps/console/apps/web/src/components/ui/button.tsx](#script-9d32a6d2df78cebe)<br>[apps/console/packages/harness-mode/admin.ts](#script-3c43c80225097741)<br>[apps/console/packages/harness-mode/client.ts](#script-c9fab53ffea05bbf).
+
+<a id="script-fba6e6b2f206ac0a"></a>
+### `apps/console/apps/web/src/components/harness/LoginPanel.tsx`
+
+Provenance : produit. Empreinte : `c55a3da190a5a577cac11907c0debd8644de7cf96624760e4e6ee548cc02032f`.
+
+Imports locaux : [apps/console/apps/web/src/components/harness/ProductBrand.tsx](#script-79da4315d43052e2)<br>[apps/console/apps/web/src/components/ui/button.tsx](#script-9d32a6d2df78cebe)<br>[apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e).
 
 <a id="script-ef401fe3d491b9dc"></a>
 ### `apps/console/apps/web/src/components/harness/ObjectInspector.tsx`
@@ -1114,7 +1149,7 @@ Imports locaux : —.
 <a id="script-634dc00ee5a520ca"></a>
 ### `apps/console/apps/web/src/components/harness/useConversationDocuments.ts`
 
-Provenance : produit. Empreinte : `64dd67a08d7d2ad59d9271f1f0b63ec2cada765fd915507c4a8b58b028a26d89`.
+Provenance : produit. Empreinte : `d3373f66be453a2be26f555817e9c1527b6e01dd3a1c52e24e920e433ecd444f`.
 
 Imports locaux : [apps/console/packages/harness-mode/client.ts](#script-c9fab53ffea05bbf)<br>[apps/console/packages/harness-mode/documents.ts](#script-e9b6912b7bfec801).
 
@@ -1233,16 +1268,16 @@ Imports locaux : [apps/console/packages/harness-mode/contracts.ts](#script-38525
 <a id="script-a72c0e14266b782e"></a>
 ### `apps/console/apps/web/src/harness-mode/dialogs.tsx`
 
-Provenance : produit. Empreinte : `4112cd7cf05fc5df0403497ed61a6128450e73de7d504a853c79fd212dcbe725`.
+Provenance : produit. Empreinte : `344f6ec2de17223b39f70a9d5e7006e7cee41f4d58e9fe158e40769dba0877c9`.
 
 Imports locaux : [apps/console/apps/web/src/components/chat/ComposerModelEffort.tsx](#script-199739d24f83b9b1)<br>[apps/console/apps/web/src/components/chat/ProviderModelPicker.tsx](#script-ba4c77deb6135d92)<br>[apps/console/apps/web/src/components/ui/button.tsx](#script-9d32a6d2df78cebe)<br>[apps/console/apps/web/src/components/ui/dialog.tsx](#script-5721a2a5590dbb22)<br>[apps/console/apps/web/src/harness-mode/service.ts](#script-2a6692c441e11e60)<br>[apps/console/packages/harness-mode/client.ts](#script-c9fab53ffea05bbf)<br>[apps/console/packages/harness-mode/connections.ts](#script-d4479737d86c3f99)<br>[apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e)<br>[apps/console/packages/harness-mode/model-catalog.ts](#script-e6be6764762f94d4)<br>[apps/console/packages/harness-mode/model-choice.ts](#script-9ecf13c47b65e37d)<br>[apps/console/packages/harness-mode/presentation.ts](#script-dbb421d6cdb21653).
 
 <a id="script-a3d3154627a3732a"></a>
 ### `apps/console/apps/web/src/harness-mode/index.tsx`
 
-Provenance : produit. Empreinte : `6409d788c47ffdd7045d1a23ae4f553c42fa472c3a473020e854dccd49eaad21`.
+Provenance : produit. Empreinte : `340b77601634406dd819ccca4ee67855e3b1f4ba4e05c0cd3bf35504c2aff6bf`.
 
-Imports locaux : [apps/console/apps/web/src/components/ChatView.tsx](#script-ee5b7664d57e9994)<br>[apps/console/apps/web/src/components/CommandPalette.tsx](#script-a669f4e76e0e6636)<br>[apps/console/apps/web/src/components/harness/AdminPage.tsx](#script-8af62f4f233b1ac7)<br>[apps/console/apps/web/src/components/harness/CollaborationPanel.tsx](#script-9d793c3f7d4ee826)<br>[apps/console/apps/web/src/components/harness/ConversationArtifacts.tsx](#script-ab05782c8fa502d6)<br>[apps/console/apps/web/src/components/harness/ConversationSidebar.tsx](#script-3d65a8b7ad585e23)<br>[apps/console/apps/web/src/components/harness/DocumentsPanel.tsx](#script-8a9d93eaad4b464c)<br>[apps/console/apps/web/src/components/harness/HubPage.tsx](#script-58150f0a4705bdd7)<br>[apps/console/apps/web/src/components/harness/KnowledgePanel.tsx](#script-ca961f5e5c56b7cc)<br>[apps/console/apps/web/src/components/harness/ObjectInspector.tsx](#script-ef401fe3d491b9dc)<br>[apps/console/apps/web/src/components/harness/ProductBrand.tsx](#script-79da4315d43052e2)<br>[apps/console/apps/web/src/components/harness/useConversationDocuments.ts](#script-634dc00ee5a520ca)<br>[apps/console/apps/web/src/components/ui/badge.tsx](#script-90edc6067764bd96)<br>[apps/console/apps/web/src/components/ui/button.tsx](#script-9d32a6d2df78cebe)<br>[apps/console/apps/web/src/components/ui/dialog.tsx](#script-5721a2a5590dbb22)<br>[apps/console/apps/web/src/components/ui/menu.tsx](#script-fc10771c4ab83e93)<br>[apps/console/apps/web/src/components/ui/tooltip.tsx](#script-699d925b89c3c740)<br>[apps/console/apps/web/src/harness-mode/TaskFailures.tsx](#script-2a755289d9099efa)<br>[apps/console/apps/web/src/harness-mode/dialogs.tsx](#script-a72c0e14266b782e)<br>[apps/console/apps/web/src/harness-mode/service.ts](#script-2a6692c441e11e60)<br>[apps/console/packages/harness-mode/client.ts](#script-c9fab53ffea05bbf)<br>[apps/console/packages/harness-mode/connections.ts](#script-d4479737d86c3f99)<br>[apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e)<br>[apps/console/packages/harness-mode/document-mentions.ts](#script-b1baedbb34f75fe1)<br>[apps/console/packages/harness-mode/documents.ts](#script-e9b6912b7bfec801)<br>[apps/console/packages/harness-mode/knowledge.ts](#script-1e169156c1f82777)<br>[apps/console/packages/harness-mode/model-catalog.ts](#script-e6be6764762f94d4)<br>[apps/console/packages/harness-mode/model-choice.ts](#script-9ecf13c47b65e37d)<br>[apps/console/packages/harness-mode/navigation.ts](#script-ef533e695052618c)<br>[apps/console/packages/harness-mode/object-references.ts](#script-2734432b5c6fa213)<br>[apps/console/packages/harness-mode/permissions.ts](#script-075156a85d053cd8)<br>[apps/console/packages/harness-mode/presentation.ts](#script-dbb421d6cdb21653)<br>[apps/console/packages/harness-mode/sessions.ts](#script-d5b16f1745a5db16)<br>[apps/console/packages/harness-mode/stream-recovery.ts](#script-35e944293831c6d3).
+Imports locaux : [apps/console/apps/web/src/components/ChatView.tsx](#script-ee5b7664d57e9994)<br>[apps/console/apps/web/src/components/CommandPalette.tsx](#script-a669f4e76e0e6636)<br>[apps/console/apps/web/src/components/harness/AccountPanel.tsx](#script-a32690236f631ffd)<br>[apps/console/apps/web/src/components/harness/AdminPage.tsx](#script-8af62f4f233b1ac7)<br>[apps/console/apps/web/src/components/harness/CollaborationPanel.tsx](#script-9d793c3f7d4ee826)<br>[apps/console/apps/web/src/components/harness/ConversationArtifacts.tsx](#script-ab05782c8fa502d6)<br>[apps/console/apps/web/src/components/harness/ConversationSidebar.tsx](#script-3d65a8b7ad585e23)<br>[apps/console/apps/web/src/components/harness/DocumentsPanel.tsx](#script-8a9d93eaad4b464c)<br>[apps/console/apps/web/src/components/harness/HubPage.tsx](#script-58150f0a4705bdd7)<br>[apps/console/apps/web/src/components/harness/KnowledgePanel.tsx](#script-ca961f5e5c56b7cc)<br>[apps/console/apps/web/src/components/harness/LoginPanel.tsx](#script-fba6e6b2f206ac0a)<br>[apps/console/apps/web/src/components/harness/ObjectInspector.tsx](#script-ef401fe3d491b9dc)<br>[apps/console/apps/web/src/components/harness/ProductBrand.tsx](#script-79da4315d43052e2)<br>[apps/console/apps/web/src/components/harness/useConversationDocuments.ts](#script-634dc00ee5a520ca)<br>[apps/console/apps/web/src/components/ui/badge.tsx](#script-90edc6067764bd96)<br>[apps/console/apps/web/src/components/ui/button.tsx](#script-9d32a6d2df78cebe)<br>[apps/console/apps/web/src/components/ui/dialog.tsx](#script-5721a2a5590dbb22)<br>[apps/console/apps/web/src/components/ui/menu.tsx](#script-fc10771c4ab83e93)<br>[apps/console/apps/web/src/components/ui/tooltip.tsx](#script-699d925b89c3c740)<br>[apps/console/apps/web/src/harness-mode/TaskFailures.tsx](#script-2a755289d9099efa)<br>[apps/console/apps/web/src/harness-mode/dialogs.tsx](#script-a72c0e14266b782e)<br>[apps/console/apps/web/src/harness-mode/service.ts](#script-2a6692c441e11e60)<br>[apps/console/packages/harness-mode/client.ts](#script-c9fab53ffea05bbf)<br>[apps/console/packages/harness-mode/connections.ts](#script-d4479737d86c3f99)<br>[apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e)<br>[apps/console/packages/harness-mode/document-mentions.ts](#script-b1baedbb34f75fe1)<br>[apps/console/packages/harness-mode/documents.ts](#script-e9b6912b7bfec801)<br>[apps/console/packages/harness-mode/identity.ts](#script-c118b71ec5d9720b)<br>[apps/console/packages/harness-mode/knowledge.ts](#script-1e169156c1f82777)<br>[apps/console/packages/harness-mode/model-catalog.ts](#script-e6be6764762f94d4)<br>[apps/console/packages/harness-mode/model-choice.ts](#script-9ecf13c47b65e37d)<br>[apps/console/packages/harness-mode/navigation.ts](#script-ef533e695052618c)<br>[apps/console/packages/harness-mode/object-references.ts](#script-2734432b5c6fa213)<br>[apps/console/packages/harness-mode/permissions.ts](#script-075156a85d053cd8)<br>[apps/console/packages/harness-mode/presentation.ts](#script-dbb421d6cdb21653)<br>[apps/console/packages/harness-mode/sessions.ts](#script-d5b16f1745a5db16)<br>[apps/console/packages/harness-mode/stream-recovery.ts](#script-35e944293831c6d3).
 
 <a id="script-2a6692c441e11e60"></a>
 ### `apps/console/apps/web/src/harness-mode/service.ts`
@@ -1291,7 +1326,7 @@ Imports locaux : [apps/console/packages/harness-mode/contracts.ts](#script-38525
 <a id="script-3c43c80225097741"></a>
 ### `apps/console/packages/harness-mode/admin.ts`
 
-Provenance : produit. Empreinte : `47f6acc1e7faaceed800b30e598821995ef5b7fc58cbfa7b514fc3c6123ea4f6`.
+Provenance : produit. Empreinte : `eb8fe17eeaa32da8f2d90fc32ac286b4178c67cffb823b7ddd5d2755c6f4960e`.
 
 Imports locaux : —.
 
@@ -1305,7 +1340,7 @@ Imports locaux : —.
 <a id="script-c9fab53ffea05bbf"></a>
 ### `apps/console/packages/harness-mode/client.ts`
 
-Provenance : produit. Empreinte : `a172d8d1dafcf00a4aae311f720fe032d9558b67545ffa36ca19e586a5128702`.
+Provenance : produit. Empreinte : `43787c52c434b7addc6616a3e8eb8fb15ee6821c80a32d4acf62890fc69ec6d8`.
 
 Imports locaux : [apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e).
 
@@ -1326,7 +1361,7 @@ Imports locaux : [apps/console/packages/harness-mode/contracts.ts](#script-38525
 <a id="script-3852574780eb527e"></a>
 ### `apps/console/packages/harness-mode/contracts.ts`
 
-Provenance : produit. Empreinte : `fda41e1f3ba5f68b10090c760e6b9a3c882e4a0fff9dcf4023d8a589e5b50007`.
+Provenance : produit. Empreinte : `604ebf45a548f3ca1bbda40f5bd00de5973c705ca9e605039bc2d089a22110a0`.
 
 Imports locaux : [apps/console/packages/harness-mode/documents.ts](#script-e9b6912b7bfec801).
 
@@ -1365,10 +1400,17 @@ Provenance : produit. Empreinte : `f4cde2211c25ee6fdf3396b68e6a33fc9203587d31069
 
 Imports locaux : [apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e).
 
+<a id="script-c118b71ec5d9720b"></a>
+### `apps/console/packages/harness-mode/identity.ts`
+
+Provenance : produit. Empreinte : `23e0735f9124d9eacf7a245bec7259a531da93f784e328709d122e754516e510`.
+
+Imports locaux : [apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e).
+
 <a id="script-1e169156c1f82777"></a>
 ### `apps/console/packages/harness-mode/knowledge.ts`
 
-Provenance : produit. Empreinte : `6dfff06efb0bd8124c1a92992e6a4642e3a08460b34a03fc6ace3f09324a17f5`.
+Provenance : produit. Empreinte : `53ba882dc3a49b47a779d929ce14e210fb7b4bf6aa5a4971af999f132a4487f3`.
 
 Imports locaux : [apps/console/packages/harness-mode/client.ts](#script-c9fab53ffea05bbf)<br>[apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e).
 
@@ -1389,7 +1431,7 @@ Imports locaux : [apps/console/packages/harness-mode/contracts.ts](#script-38525
 <a id="script-ef533e695052618c"></a>
 ### `apps/console/packages/harness-mode/navigation.ts`
 
-Provenance : produit. Empreinte : `2998bb740e88e70fa4490ce027ec8f0e6a9b40559588356e0b2dc6c512920b90`.
+Provenance : produit. Empreinte : `28b508025709bcff8017d9c051b86f49e947ec1623b538fbc6eff0a43c16bbcc`.
 
 Imports locaux : —.
 
@@ -1410,7 +1452,7 @@ Imports locaux : [apps/console/packages/harness-mode/contracts.ts](#script-38525
 <a id="script-dbb421d6cdb21653"></a>
 ### `apps/console/packages/harness-mode/presentation.ts`
 
-Provenance : produit. Empreinte : `aec81784697293ad5bdf53dbff4ecd36e492bbcabfd32ed969d3bbed17303c4f`.
+Provenance : produit. Empreinte : `5aaa1cafa96706b5fabfd64bebee9adb8cdd2bd203c45ace10d32706f8e888fd`.
 
 Imports locaux : [apps/console/packages/harness-mode/context-meter.ts](#script-e7fcae7fd39728bb)<br>[apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e)<br>[apps/console/packages/harness-mode/documents.ts](#script-e9b6912b7bfec801).
 
@@ -1431,7 +1473,7 @@ Imports locaux : [apps/console/packages/harness-mode/contracts.ts](#script-38525
 <a id="script-7248677909006fbc"></a>
 ### `apps/console/packages/harness-mode/timeline.ts`
 
-Provenance : produit. Empreinte : `ea7d4ca0c2906106898367750eb992128f1304367dfa55ba79032430faa93d83`.
+Provenance : produit. Empreinte : `9e96472be8e29f9bce33425f03918d713a84d1c348243089616b0dfb975714d1`.
 
 Imports locaux : [apps/console/packages/harness-mode/contracts.ts](#script-3852574780eb527e).
 
@@ -1513,6 +1555,13 @@ Imports locaux : —.
 Provenance : produit. Empreinte : `3101cf80b1142695cc2197377299049f9ea7a8a0989546cfb0a47a7722591117`.
 
 Imports locaux : —.
+
+<a id="script-de6e83e812edf658"></a>
+### `apps/console/scripts/knowledge-wire.ts`
+
+Provenance : produit. Empreinte : `2c76c4c7b0ed4f6cf5655c5fb6e9f8998a908d503b9a93006fb76ec95bd3973f`.
+
+Imports locaux : [apps/console/packages/harness-mode/client.ts](#script-c9fab53ffea05bbf)<br>[apps/console/packages/harness-mode/knowledge.ts](#script-1e169156c1f82777).
 
 <a id="script-42133651903c30b7"></a>
 ### `apps/console/scripts/sync-harness-version.mjs`
@@ -1890,7 +1939,7 @@ Appels via imports résolus : [src/harness/assessment/contracts.py](#script-97f1
 <a id="script-b0dea7b024080d6b"></a>
 ### `src/harness/clients/routing.py`
 
-Provenance : produit. Empreinte : `05e38788b0e7f5c4a4b7cb1543a39f14c81889d13e9c313b9f545115e5564697`.
+Provenance : produit. Empreinte : `a840f6fafd467e83627e2153786e79abcd0242d99bbacfa4fdeaafd257c2c664`.
 
 Imports locaux : —.
 
@@ -2012,7 +2061,7 @@ Appels via imports résolus : [src/harness/compat/relationships.py](#script-a9a3
 <a id="script-6fa74937eb338cc0"></a>
 ### `src/harness/compat/descriptions.py`
 
-Provenance : produit. Empreinte : `7a33f7a97a2f35ea88caa3349a38cdaf3e326956fd9375c597c5c5d1a3342f7a`.
+Provenance : produit. Empreinte : `c85a6870ba455f108e096a07c6d5041b01c09b9a5158a7e51e03db1608e30aaa`.
 
 Imports locaux : —.
 
@@ -2154,7 +2203,7 @@ Appels via imports résolus : [src/harness/access.py](#script-c2fcc60b8dbe5952)<
 <a id="script-cdeac9e8c81026b2"></a>
 ### `src/harness/connectors/__init__.py`
 
-Provenance : produit. Empreinte : `f02f7d68939af121dc32b492518c58b3b63ef811f6b0081a3f4d6e380c794a98`.
+Provenance : produit. Empreinte : `0bb6795cad63d18dbd0ff1c0b289cd3e281db708434368b53a25205ba1382748`.
 
 Imports locaux : [src/harness/connectors/base.py](#script-dbe9309cfb2f0b34)<br>[src/harness/connectors/composite.py](#script-acd216ea217a47bd)<br>[src/harness/connectors/contracts.py](#script-46af099eb10dc4ad)<br>[src/harness/connectors/dbt.py](#script-1252a49a5310e527)<br>[src/harness/connectors/identity.py](#script-68674019911140e4)<br>[src/harness/connectors/nifi.py](#script-cb7d32e6d17e1329)<br>[src/harness/connectors/powerbi.py](#script-68589b9963b5a1c1)<br>[src/harness/connectors/registry.py](#script-be64664c64f19943)<br>[src/harness/connectors/snapshot.py](#script-21bc0b376f7b5525)<br>[src/harness/connectors/sql.py](#script-8c5c1d101140b29c)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585).
 
@@ -2256,9 +2305,11 @@ Imports locaux : —.
 <a id="script-e1ad07ae9d295008"></a>
 ### `src/harness/connectors/postgres.py`
 
-Provenance : produit. Empreinte : `3fe246ffc1a2a9750392287fa0fc335117d848fe5579de3072264141aa7482f2`.
+Provenance : produit. Empreinte : `4074bcf0d6ee0d73fc5f70791da23f7a96513876964aad1b8261232f8cdea2fc`.
 
-Imports locaux : [src/harness/graph/models.py](#script-4a7e315b7cb90096).
+Imports locaux : [src/harness/graph/models.py](#script-4a7e315b7cb90096)<br>[src/harness/graph/signals.py](#script-2d09b38dd2f29221).
+
+Appels via imports résolus : [src/harness/graph/signals.py](#script-2d09b38dd2f29221).
 
 <a id="script-8458fbe9b2bafdd9"></a>
 ### `src/harness/connectors/postgres_analysis.py`
@@ -2326,9 +2377,9 @@ Appels via imports résolus : [src/harness/connectors/base.py](#script-dbe9309cf
 <a id="script-8c5c1d101140b29c"></a>
 ### `src/harness/connectors/sql.py`
 
-Provenance : produit. Empreinte : `f586e2a7c7d77c86786229b6ad527cb3b35f6ac7e8f70989883969c171c14159`.
+Provenance : produit. Empreinte : `fcd6aa422ee091c74c60243f20960bd6c491c37a0a324f68d9851d513b0f34fd`.
 
-Imports locaux : [src/harness/connectors/base.py](#script-dbe9309cfb2f0b34)<br>[src/harness/connectors/contracts.py](#script-46af099eb10dc4ad)<br>[src/harness/connectors/postgres.py](#script-e1ad07ae9d295008)<br>[src/harness/connectors/relation_observations.py](#script-c9e1dd24f26cd70a)<br>[src/harness/data/query_session.py](#script-409b926a50ed2bc1)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/graph/__init__.py](#script-2154e57fcca6e200)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f).
+Imports locaux : [src/harness/connectors/base.py](#script-dbe9309cfb2f0b34)<br>[src/harness/connectors/contracts.py](#script-46af099eb10dc4ad)<br>[src/harness/connectors/postgres.py](#script-e1ad07ae9d295008)<br>[src/harness/connectors/relation_observations.py](#script-c9e1dd24f26cd70a)<br>[src/harness/data/query_session.py](#script-409b926a50ed2bc1)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/graph/__init__.py](#script-2154e57fcca6e200)<br>[src/harness/graph/signals.py](#script-2d09b38dd2f29221)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f).
 
 Appels via imports résolus : [src/harness/connectors/base.py](#script-dbe9309cfb2f0b34)<br>[src/harness/connectors/contracts.py](#script-46af099eb10dc4ad)<br>[src/harness/connectors/postgres.py](#script-e1ad07ae9d295008)<br>[src/harness/connectors/relation_observations.py](#script-c9e1dd24f26cd70a)<br>[src/harness/data/query_session.py](#script-409b926a50ed2bc1)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/graph/__init__.py](#script-2154e57fcca6e200)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f).
 
@@ -2353,11 +2404,18 @@ Imports locaux : [src/harness/context/budget.py](#script-2519faed919c0a42)<br>[s
 <a id="script-2519faed919c0a42"></a>
 ### `src/harness/context/budget.py`
 
-Provenance : produit. Empreinte : `811e4679e992f9b5f13d7eca3797d1f77de31c9118bcfaa080d0279ad0522902`.
+Provenance : produit. Empreinte : `13a6aba141c60970b6b3d1d0f7a5f6046410b148c854e91513b46d003f96afd9`.
 
 Imports locaux : [src/harness/context/token_counting.py](#script-1fc85e04b8a85d4d).
 
 Appels via imports résolus : [src/harness/context/token_counting.py](#script-1fc85e04b8a85d4d).
+
+<a id="script-f50c7a8587ab03bf"></a>
+### `src/harness/context/contracts.py`
+
+Provenance : produit. Empreinte : `cdbd57485cbdcdc5b74bcae9f55b34ef2dc2a7da521e4f8d47ee52feaf887a5a`.
+
+Imports locaux : —.
 
 <a id="script-19002522683dc53e"></a>
 ### `src/harness/context/observations.py`
@@ -2371,7 +2429,7 @@ Appels via imports résolus : [src/harness/core/__init__.py](#script-89ebba7c5c9
 <a id="script-101a297ed96ddb62"></a>
 ### `src/harness/context/results.py`
 
-Provenance : produit. Empreinte : `9a5a04a5ea5c07c255670bfce2a900f287afe319615185380b2665f31bfa3f65`.
+Provenance : produit. Empreinte : `c51b2f3fefb4d5cf28b1b7c03778bc93918e2870f90cae706ba540e16c8eed4c`.
 
 Imports locaux : [src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/context/observations.py](#script-19002522683dc53e)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/core/store.py](#script-f52e82af0769c9c2)<br>[src/harness/transports/controls.py](#script-d86cfe1fd94f3926)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
 
@@ -2666,11 +2724,11 @@ Imports locaux : —.
 <a id="script-99856139cf6e1f57"></a>
 ### `src/harness/files/cli.py`
 
-Provenance : produit. Empreinte : `a4e3501b223578b20313c52957c4eacddaa1dcea5cb7f5fdfcb10ab8b9538c9d`.
+Provenance : produit. Empreinte : `6d9dff10684a5e434a9b9fa98543bfb22504e397db64e0375390ce369bfd3ee9`.
 
 Imports locaux : [src/harness/files/commands.py](#script-1f9129b130310220)<br>[src/harness/files/errors.py](#script-53681b4cb9310eb3).
 
-Appels via imports résolus : [src/harness/files/commands.py](#script-1f9129b130310220).
+Appels via imports résolus : [src/harness/files/commands.py](#script-1f9129b130310220)<br>[src/harness/files/errors.py](#script-53681b4cb9310eb3).
 
 <a id="script-1f9129b130310220"></a>
 ### `src/harness/files/commands.py`
@@ -2700,16 +2758,16 @@ Imports locaux : —.
 <a id="script-e296a9bdd31c430c"></a>
 ### `src/harness/files/execution.py`
 
-Provenance : produit. Empreinte : `9e279ffc2f7997c47451fa761b6bc8e60d22c8335e993e6e09f1da93a4d86cd6`.
+Provenance : produit. Empreinte : `a974ffd4967ce88efe055e9761f6071edb6db57d367d0f5813e8ba778f3c16ff`.
 
 Imports locaux : —.
 
-Frontières à résoudre à l’exécution : `subprocess.run` (ligne 84).
+Frontières à résoudre à l’exécution : `subprocess.run` (ligne 85).
 
 <a id="script-ebfe4e2bf7cd0b68"></a>
 ### `src/harness/files/io.py`
 
-Provenance : produit. Empreinte : `f6b217d4b61a5ab75aec59d83c1fef55fad818bbaa49b6067820e55de405af6c`.
+Provenance : produit. Empreinte : `4092a43f7786c8a1a1e0b4123872848f1a648121694f82ee708fc54fe6f1bd13`.
 
 Imports locaux : [src/harness/files/dependencies.py](#script-7a7f87bb4db82857)<br>[src/harness/files/errors.py](#script-53681b4cb9310eb3)<br>[src/harness/files/paths.py](#script-9b19cb3d45afa6b9)<br>[src/harness/files/tabular.py](#script-896097b16ce0e019)<br>[src/harness/files/workbook_style.py](#script-34947fd73708b2d8).
 
@@ -2725,7 +2783,7 @@ Imports locaux : [src/harness/files/errors.py](#script-53681b4cb9310eb3).
 <a id="script-75bf2355e5a2cd49"></a>
 ### `src/harness/files/service.py`
 
-Provenance : produit. Empreinte : `e5c9baa39df35a4ad16d32bb301f5f4ed11cc9943cb9a38e109f4f73fec0b286`.
+Provenance : produit. Empreinte : `7d875857e01772efa8343d029aa9f3362e46527b3f46b99686f5fc80b132575d`.
 
 Imports locaux : [src/harness/compat/query_broker.py](#script-92e8aba3a32f4562)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/files/errors.py](#script-53681b4cb9310eb3)<br>[src/harness/files/execution.py](#script-e296a9bdd31c430c)<br>[src/harness/files/io.py](#script-ebfe4e2bf7cd0b68)<br>[src/harness/files/paths.py](#script-9b19cb3d45afa6b9)<br>[src/harness/results/query_errors.py](#script-9a1889c7e66c44ab).
 
@@ -2743,7 +2801,7 @@ Appels via imports résolus : [src/harness/files/errors.py](#script-53681b4cb931
 <a id="script-34947fd73708b2d8"></a>
 ### `src/harness/files/workbook_style.py`
 
-Provenance : produit. Empreinte : `279b7cf16e3365df08a94a1f905f88a4610156813a045f75b1c768ca7400aacf`.
+Provenance : produit. Empreinte : `e33d67a0b49fdc59d2a6a0d83334ab10ca1a905c69cde0c513e78a72336cb913`.
 
 Imports locaux : [src/harness/files/errors.py](#script-53681b4cb9310eb3)<br>[src/harness/reporting/style.py](#script-33bd6f66bf944f8a).
 
@@ -2822,7 +2880,7 @@ Appels via imports résolus : [src/harness/data/search.py](#script-29e2afee66e0b
 <a id="script-d7426abb0182975f"></a>
 ### `src/harness/knowledge/assistance.py`
 
-Provenance : produit. Empreinte : `c7fc7335b390598a76c0f96f90d2e98e51df20eab956872fc66c071cadd1fe81`.
+Provenance : produit. Empreinte : `4c7c7b18165b7d47f35c27a52795331e3cc3937bb6d183ca613b4beb05437a19`.
 
 Imports locaux : [src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/knowledge/business_text.py](#script-bb9c5dfca2ef54c6)<br>[src/harness/knowledge/context.py](#script-e2296b9c960c3f8e)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f)<br>[src/harness/relations/models.py](#script-58eb82b50e434cf0).
 
@@ -2836,6 +2894,15 @@ Provenance : produit. Empreinte : `f4e02ef9c3340983478579579cbe19b63e76fddbf7f9c
 Imports locaux : [src/harness/core/store.py](#script-f52e82af0769c9c2)<br>[src/harness/knowledge/context.py](#script-e2296b9c960c3f8e).
 
 Appels via imports résolus : [src/harness/core/store.py](#script-f52e82af0769c9c2)<br>[src/harness/knowledge/context.py](#script-e2296b9c960c3f8e).
+
+<a id="script-22c2808d157185ff"></a>
+### `src/harness/knowledge/cardinality.py`
+
+Provenance : produit. Empreinte : `62649c1e2605c6e65dced88227ae221c8af40f96b7a5697b7d0a1600e8e54cce`.
+
+Imports locaux : [src/harness/knowledge/assistance.py](#script-d7426abb0182975f)<br>[src/harness/relations/models.py](#script-58eb82b50e434cf0).
+
+Appels via imports résolus : [src/harness/knowledge/assistance.py](#script-d7426abb0182975f)<br>[src/harness/relations/models.py](#script-58eb82b50e434cf0).
 
 <a id="script-ba29188ef1e2bd24"></a>
 ### `src/harness/knowledge/comparison.py`
@@ -2917,11 +2984,11 @@ Appels via imports résolus : [src/harness/data/sources.py](#script-a2f58e7b0766
 <a id="script-ba24d2db26fe214b"></a>
 ### `src/harness/knowledge/service.py`
 
-Provenance : produit. Empreinte : `ce07aaa4886e4bf90ee51c09ca3475000c69180d161ec99dbbc8584f599621cd`.
+Provenance : produit. Empreinte : `700a81fcdf948f9b5999c480945cef97dad17f8a8c11ddeae441c01e57524cb0`.
 
-Imports locaux : [src/harness/data/annotations.py](#script-bf4fa2715e129fc7)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/knowledge/assistance.py](#script-d7426abb0182975f)<br>[src/harness/knowledge/business_text.py](#script-bb9c5dfca2ef54c6)<br>[src/harness/knowledge/comparison.py](#script-ba29188ef1e2bd24)<br>[src/harness/knowledge/context.py](#script-e2296b9c960c3f8e)<br>[src/harness/knowledge/identity.py](#script-2d2da87dee9a268b)<br>[src/harness/knowledge/migration.py](#script-d12c92d21ec6014e)<br>[src/harness/knowledge/retention.py](#script-1311229f47970172)<br>[src/harness/knowledge/scopes.py](#script-2879c2be9e3c7887)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f)<br>[src/harness/relations/models.py](#script-58eb82b50e434cf0).
+Imports locaux : [src/harness/data/annotations.py](#script-bf4fa2715e129fc7)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/knowledge/assistance.py](#script-d7426abb0182975f)<br>[src/harness/knowledge/business_text.py](#script-bb9c5dfca2ef54c6)<br>[src/harness/knowledge/cardinality.py](#script-22c2808d157185ff)<br>[src/harness/knowledge/comparison.py](#script-ba29188ef1e2bd24)<br>[src/harness/knowledge/context.py](#script-e2296b9c960c3f8e)<br>[src/harness/knowledge/identity.py](#script-2d2da87dee9a268b)<br>[src/harness/knowledge/migration.py](#script-d12c92d21ec6014e)<br>[src/harness/knowledge/retention.py](#script-1311229f47970172)<br>[src/harness/knowledge/scopes.py](#script-2879c2be9e3c7887)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f)<br>[src/harness/relations/models.py](#script-58eb82b50e434cf0).
 
-Appels via imports résolus : [src/harness/data/annotations.py](#script-bf4fa2715e129fc7)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/knowledge/assistance.py](#script-d7426abb0182975f)<br>[src/harness/knowledge/business_text.py](#script-bb9c5dfca2ef54c6)<br>[src/harness/knowledge/comparison.py](#script-ba29188ef1e2bd24)<br>[src/harness/knowledge/context.py](#script-e2296b9c960c3f8e)<br>[src/harness/knowledge/identity.py](#script-2d2da87dee9a268b)<br>[src/harness/knowledge/migration.py](#script-d12c92d21ec6014e)<br>[src/harness/knowledge/retention.py](#script-1311229f47970172)<br>[src/harness/knowledge/scopes.py](#script-2879c2be9e3c7887)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f)<br>[src/harness/relations/models.py](#script-58eb82b50e434cf0).
+Appels via imports résolus : [src/harness/data/annotations.py](#script-bf4fa2715e129fc7)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/knowledge/assistance.py](#script-d7426abb0182975f)<br>[src/harness/knowledge/business_text.py](#script-bb9c5dfca2ef54c6)<br>[src/harness/knowledge/cardinality.py](#script-22c2808d157185ff)<br>[src/harness/knowledge/comparison.py](#script-ba29188ef1e2bd24)<br>[src/harness/knowledge/context.py](#script-e2296b9c960c3f8e)<br>[src/harness/knowledge/identity.py](#script-2d2da87dee9a268b)<br>[src/harness/knowledge/migration.py](#script-d12c92d21ec6014e)<br>[src/harness/knowledge/retention.py](#script-1311229f47970172)<br>[src/harness/knowledge/scopes.py](#script-2879c2be9e3c7887)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f)<br>[src/harness/relations/models.py](#script-58eb82b50e434cf0).
 
 ## src/harness/models
 
@@ -3024,12 +3091,28 @@ Provenance : produit. Empreinte : `d3fa1512d5131e772cac7555ae1362bbb874c4ea536b1
 
 Imports locaux : —.
 
+<a id="script-c43731def3053d77"></a>
+### `src/harness/persistence/alembic/fence_0008.py`
+
+Provenance : produit. Empreinte : `8acd8d538e79c850969b2a1ba07117cda2d20ae9c053db29681b97f1fd7a5e01`.
+
+Imports locaux : —.
+
 <a id="script-12c43277b5c1abe3"></a>
 ### `src/harness/persistence/alembic/functions_0001.py`
 
 Provenance : produit. Empreinte : `3e931ba3b6e9ad8e4e4858b5e9646fb9737f283819781c7cf6695508bf910e55`.
 
 Imports locaux : —.
+
+<a id="script-d40cc58cb1650971"></a>
+### `src/harness/persistence/alembic/identity_0008.py`
+
+Provenance : produit. Empreinte : `779f0de6c488f75c4786f1a1c853d89c633a0a5035ec062942c990178e9fafdd`.
+
+Imports locaux : [src/harness/persistence/alembic/fence_0008.py](#script-c43731def3053d77)<br>[src/harness/persistence/connection.py](#script-5d59b68625cec3e2)<br>[src/harness/persistence/revisions.py](#script-8d9f7cb52037fe41).
+
+Appels via imports résolus : [src/harness/persistence/alembic/fence_0008.py](#script-c43731def3053d77)<br>[src/harness/persistence/connection.py](#script-5d59b68625cec3e2)<br>[src/harness/persistence/revisions.py](#script-8d9f7cb52037fe41).
 
 <a id="script-9472b5f827312641"></a>
 ### `src/harness/persistence/alembic/industrialization_0003.py`
@@ -3146,6 +3229,15 @@ Imports locaux : [src/harness/persistence/alembic/retention_0007.py](#script-123
 
 Appels via imports résolus : [src/harness/persistence/alembic/retention_0007.py](#script-12369e7c023d443e).
 
+<a id="script-7c937ab6f7b8a7f9"></a>
+### `src/harness/persistence/alembic/versions/0008_product_identity.py`
+
+Provenance : produit. Empreinte : `5a6dae3a7b9036836704d51ce1eb65b0ffe4269f1002097bc666e2259ee7d480`.
+
+Imports locaux : [src/harness/persistence/alembic/identity_0008.py](#script-d40cc58cb1650971).
+
+Appels via imports résolus : [src/harness/persistence/alembic/identity_0008.py](#script-d40cc58cb1650971).
+
 <a id="script-b41a9e64613def33"></a>
 ### `src/harness/persistence/alembic/versions/__init__.py`
 
@@ -3156,13 +3248,13 @@ Imports locaux : —.
 <a id="script-3dc10106491317a7"></a>
 ### `src/harness/persistence/backup.py`
 
-Provenance : produit. Empreinte : `336f236dff6929c498c6648f339d305ea163f567dbc9c45389c36ed94814e447`.
+Provenance : produit. Empreinte : `d99ac44db87fbf761d8782191714d30690c93d1a2e1e9935cd90479f0c6d8da6`.
 
 Imports locaux : [src/harness/compat/file_actions.py](#script-d0273953c89217b1)<br>[src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/persistence/__init__.py](#script-9d67297dea3a47cd)<br>[src/harness/persistence/revisions.py](#script-8d9f7cb52037fe41)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/artifacts.py](#script-81826f6dffc94de2)<br>[src/harness/product/file_scope.py](#script-936e1be1d107fdd3)<br>[src/harness/product_release.py](#script-e2e0fc53c6754940).
 
 Appels via imports résolus : [src/harness/compat/file_actions.py](#script-d0273953c89217b1)<br>[src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/persistence/__init__.py](#script-9d67297dea3a47cd)<br>[src/harness/persistence/revisions.py](#script-8d9f7cb52037fe41)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/artifacts.py](#script-81826f6dffc94de2)<br>[src/harness/product/file_scope.py](#script-936e1be1d107fdd3)<br>[src/harness/product_release.py](#script-e2e0fc53c6754940).
 
-Frontières à résoudre à l’exécution : `subprocess.run` (ligne 524), `subprocess.run` (ligne 572), `subprocess.run` (ligne 875), `subprocess.run` (ligne 907).
+Frontières à résoudre à l’exécution : `subprocess.run` (ligne 524), `subprocess.run` (ligne 572), `subprocess.run` (ligne 878), `subprocess.run` (ligne 910).
 
 <a id="script-9f4f4d3a9ebfcca1"></a>
 ### `src/harness/persistence/broker.py`
@@ -3231,7 +3323,7 @@ Appels via imports résolus : [src/harness/persistence/__init__.py](#script-9d67
 <a id="script-50694997e40c1ec0"></a>
 ### `src/harness/persistence/migrations.py`
 
-Provenance : produit. Empreinte : `2e09a8d1011b26f42e73c9f212269cae9175901965889b523ec70e1217c33be2`.
+Provenance : produit. Empreinte : `91540e6e059995f61a7873f4f4596463ed797d21fb14a4133ca72d57d4bb7c3d`.
 
 Imports locaux : [src/harness/analysis/settings.py](#script-45511a87a18cf041)<br>[src/harness/app.py](#script-7a5267f3571fc562)<br>[src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/data/catalog_index.py](#script-026f7e08ea57dd2f)<br>[src/harness/knowledge/annotation_store.py](#script-4287d02cd509f545)<br>[src/harness/knowledge/join_store.py](#script-31546b7d9088ba5e)<br>[src/harness/persistence/__init__.py](#script-9d67297dea3a47cd)<br>[src/harness/persistence/etl_snapshot_schema.py](#script-a9b1377d12a53395)<br>[src/harness/persistence/revisions.py](#script-8d9f7cb52037fe41)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/presentation_history.py](#script-fd2f6cd94ea0cb6e)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/telemetry/cost_registry.py](#script-466a29c1adf10581)<br>[src/harness/telemetry/evidence_ledger.py](#script-1fb002fa24370ebd).
 
@@ -3247,7 +3339,7 @@ Imports locaux : —.
 <a id="script-8d9f7cb52037fe41"></a>
 ### `src/harness/persistence/revisions.py`
 
-Provenance : produit. Empreinte : `2268a43f18d00a89aa17ad8c47cacc1ca6b1491996d58e8708e3aa7d3651d27d`.
+Provenance : produit. Empreinte : `7b1c9f88a96d3410b3f2a353200dcfccf0316f09a78d586a61f2038246634880`.
 
 Imports locaux : [src/harness/persistence/alembic/functions_0001.py](#script-12c43277b5c1abe3)<br>[src/harness/persistence/alembic/maintenance_0004.py](#script-64324f0e5da5b8d8)<br>[src/harness/persistence/alembic/policies_0002.py](#script-6beb106908be1b97)<br>[src/harness/persistence/connection.py](#script-5d59b68625cec3e2)<br>[src/harness/persistence/industrialization.py](#script-f249549481d3bcaf).
 
@@ -3333,18 +3425,18 @@ Appels via imports résolus : [src/harness/product/read_evaluation.py](#script-7
 <a id="script-50b4ee01e2031273"></a>
 ### `src/harness/product/admin_routes.py`
 
-Provenance : produit. Empreinte : `292cea27dabc685c8aa9a93803f7ec998f85c41bd401cef14bdfbf9ffa3763a2`.
+Provenance : produit. Empreinte : `48ed04535a107f81d314a7ca8905742901ee3ce9c593ebb4f4f2f42e1c1d0d60`.
 
 Imports locaux : —.
 
 <a id="script-252f7437ea701eea"></a>
 ### `src/harness/product/admin_service.py`
 
-Provenance : produit. Empreinte : `bd50741f2921afda32b5b851c728be798c5dc391c1d679719685a2fffca6f691`.
+Provenance : produit. Empreinte : `4d168da6a1649f7e85b129e8f25b28585245bb215e3f2b3de066f2fb21428345`.
 
-Imports locaux : [src/harness/compat/file_actions.py](#script-d0273953c89217b1)<br>[src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/connectors/__init__.py](#script-cdeac9e8c81026b2)<br>[src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/access_evaluation.py](#script-3ca750e469fbf007)<br>[src/harness/product/artifacts.py](#script-81826f6dffc94de2)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/frontend_catalog.py](#script-5d2433177485c722)<br>[src/harness/product/industrial_permissions.py](#script-06031e6a8bc844e3)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
+Imports locaux : [src/harness/compat/file_actions.py](#script-d0273953c89217b1)<br>[src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/connectors/__init__.py](#script-cdeac9e8c81026b2)<br>[src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/access_evaluation.py](#script-3ca750e469fbf007)<br>[src/harness/product/artifacts.py](#script-81826f6dffc94de2)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/frontend_catalog.py](#script-5d2433177485c722)<br>[src/harness/product/identity.py](#script-10c751780736bdb0)<br>[src/harness/product/industrial_permissions.py](#script-06031e6a8bc844e3)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
 
-Appels via imports résolus : [src/harness/compat/file_actions.py](#script-d0273953c89217b1)<br>[src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/connectors/__init__.py](#script-cdeac9e8c81026b2)<br>[src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/access_evaluation.py](#script-3ca750e469fbf007)<br>[src/harness/product/artifacts.py](#script-81826f6dffc94de2)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/frontend_catalog.py](#script-5d2433177485c722)<br>[src/harness/product/industrial_permissions.py](#script-06031e6a8bc844e3)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
+Appels via imports résolus : [src/harness/compat/file_actions.py](#script-d0273953c89217b1)<br>[src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/connectors/__init__.py](#script-cdeac9e8c81026b2)<br>[src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/access_evaluation.py](#script-3ca750e469fbf007)<br>[src/harness/product/artifacts.py](#script-81826f6dffc94de2)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/frontend_catalog.py](#script-5d2433177485c722)<br>[src/harness/product/identity.py](#script-10c751780736bdb0)<br>[src/harness/product/industrial_permissions.py](#script-06031e6a8bc844e3)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
 
 <a id="script-dd9a3554840397c7"></a>
 ### `src/harness/product/analytical_contract.py`
@@ -3428,9 +3520,9 @@ Frontières à résoudre à l’exécution : `httpx.AsyncClient` (ligne 70), `ht
 <a id="script-39fa81ff610b3dd8"></a>
 ### `src/harness/product/api_schema.py`
 
-Provenance : produit. Empreinte : `375b06fde3527bc7957ee208b996b9aa88adbd9e89e4f4931cb6979ec791cbd4`.
+Provenance : produit. Empreinte : `2110ecd969fcb3047dd5bec39f3746c92efbd92cae0c1b9a7f424a5ccf0a06a2`.
 
-Imports locaux : [src/harness/product/admin_routes.py](#script-50b4ee01e2031273)<br>[src/harness/product/collaboration_routes.py](#script-34b7a98d60345380)<br>[src/harness/product/document_routes.py](#script-fac137f22a197d7e)<br>[src/harness/product/knowledge_routes.py](#script-6f224318d10fd275)<br>[src/harness/product/login.py](#script-8ce251ecb1d0b654)<br>[src/harness/product/models.py](#script-842373ac3a36986c)<br>[src/harness/product/object_reference_routes.py](#script-cb0a1f670d11f74f)<br>[src/harness/product/provider_routes.py](#script-58b22a12064f728a).
+Imports locaux : [src/harness/product/admin_routes.py](#script-50b4ee01e2031273)<br>[src/harness/product/collaboration_routes.py](#script-34b7a98d60345380)<br>[src/harness/product/document_routes.py](#script-fac137f22a197d7e)<br>[src/harness/product/identity_routes.py](#script-298ed49f89d8e33d)<br>[src/harness/product/knowledge_routes.py](#script-6f224318d10fd275)<br>[src/harness/product/local_login.py](#script-82091241eed5ae60)<br>[src/harness/product/login.py](#script-8ce251ecb1d0b654)<br>[src/harness/product/models.py](#script-842373ac3a36986c)<br>[src/harness/product/object_reference_routes.py](#script-cb0a1f670d11f74f)<br>[src/harness/product/provider_routes.py](#script-58b22a12064f728a).
 
 Appels via imports résolus : [src/harness/product/admin_routes.py](#script-50b4ee01e2031273)<br>[src/harness/product/knowledge_routes.py](#script-6f224318d10fd275).
 
@@ -3457,11 +3549,11 @@ Appels via imports résolus : [src/harness/product/native_policy.py](#script-9c9
 <a id="script-be92ec2907d59a9c"></a>
 ### `src/harness/product/app.py`
 
-Provenance : produit. Empreinte : `fab5ab86dbc46ec125b871fd9386f8113755ba98d1d7df57d5349376138573d4`.
+Provenance : produit. Empreinte : `2f40920e31c21c086835435427fde652b31b91d37beb387e206167b888074af9`.
 
-Imports locaux : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/connectors/__init__.py](#script-cdeac9e8c81026b2)<br>[src/harness/product/admin_routes.py](#script-50b4ee01e2031273)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/artifacts.py](#script-81826f6dffc94de2)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/auth_state.py](#script-f09aae85fefc874f)<br>[src/harness/product/background_jobs.py](#script-a90fefebe4a958fe)<br>[src/harness/product/catalog_maintenance.py](#script-765af7c6c0a2c385)<br>[src/harness/product/collaboration_routes.py](#script-34b7a98d60345380)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/dispatch.py](#script-ad1fd36c0618e5c9)<br>[src/harness/product/document_outputs.py](#script-a974f86fa337119a)<br>[src/harness/product/document_routes.py](#script-fac137f22a197d7e)<br>[src/harness/product/event_collection.py](#script-401c7932b55c6f85)<br>[src/harness/product/event_notifications.py](#script-6594d7a93ca089c7)<br>[src/harness/product/execution_errors.py](#script-63719220e7af2f5e)<br>[src/harness/product/frontend_catalog.py](#script-5d2433177485c722)<br>[src/harness/product/frontend_routes.py](#script-f4d698a3d09c8970)<br>[src/harness/product/http_security.py](#script-957eb68f576af5d5)<br>[src/harness/product/knowledge_authority.py](#script-ffd4eb374076f44e)<br>[src/harness/product/knowledge_capabilities.py](#script-a9e5751cfd300128)<br>[src/harness/product/knowledge_routes.py](#script-6f224318d10fd275)<br>[src/harness/product/lifecycle.py](#script-726cfc275b9cd924)<br>[src/harness/product/login.py](#script-8ce251ecb1d0b654)<br>[src/harness/product/models.py](#script-842373ac3a36986c)<br>[src/harness/product/native_auth_jobs.py](#script-5c3b0eb909e49b52)<br>[src/harness/product/object_reference_routes.py](#script-cb0a1f670d11f74f)<br>[src/harness/product/presentation_history.py](#script-fd2f6cd94ea0cb6e)<br>[src/harness/product/provider_routes.py](#script-58b22a12064f728a)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/source_identity.py](#script-081ac827aa2d5890)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/turn_authority.py](#script-de6447f4183da31a)<br>[src/harness/product/turn_execution.py](#script-6ef65e820f981fd6)<br>[src/harness/product/verification.py](#script-03c9467168e6dd0d)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
+Imports locaux : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/connectors/__init__.py](#script-cdeac9e8c81026b2)<br>[src/harness/product/admin_routes.py](#script-50b4ee01e2031273)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/artifacts.py](#script-81826f6dffc94de2)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/auth_state.py](#script-f09aae85fefc874f)<br>[src/harness/product/background_jobs.py](#script-a90fefebe4a958fe)<br>[src/harness/product/catalog_maintenance.py](#script-765af7c6c0a2c385)<br>[src/harness/product/collaboration_routes.py](#script-34b7a98d60345380)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/dispatch.py](#script-ad1fd36c0618e5c9)<br>[src/harness/product/document_outputs.py](#script-a974f86fa337119a)<br>[src/harness/product/document_routes.py](#script-fac137f22a197d7e)<br>[src/harness/product/event_collection.py](#script-401c7932b55c6f85)<br>[src/harness/product/event_notifications.py](#script-6594d7a93ca089c7)<br>[src/harness/product/execution_errors.py](#script-63719220e7af2f5e)<br>[src/harness/product/frontend_catalog.py](#script-5d2433177485c722)<br>[src/harness/product/frontend_routes.py](#script-f4d698a3d09c8970)<br>[src/harness/product/http_security.py](#script-957eb68f576af5d5)<br>[src/harness/product/identity.py](#script-10c751780736bdb0)<br>[src/harness/product/identity_routes.py](#script-298ed49f89d8e33d)<br>[src/harness/product/knowledge_authority.py](#script-ffd4eb374076f44e)<br>[src/harness/product/knowledge_capabilities.py](#script-a9e5751cfd300128)<br>[src/harness/product/knowledge_routes.py](#script-6f224318d10fd275)<br>[src/harness/product/lifecycle.py](#script-726cfc275b9cd924)<br>[src/harness/product/local_login.py](#script-82091241eed5ae60)<br>[src/harness/product/login.py](#script-8ce251ecb1d0b654)<br>[src/harness/product/models.py](#script-842373ac3a36986c)<br>[src/harness/product/native_auth_jobs.py](#script-5c3b0eb909e49b52)<br>[src/harness/product/object_reference_routes.py](#script-cb0a1f670d11f74f)<br>[src/harness/product/presentation_history.py](#script-fd2f6cd94ea0cb6e)<br>[src/harness/product/provider_routes.py](#script-58b22a12064f728a)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/source_identity.py](#script-081ac827aa2d5890)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/turn_authority.py](#script-de6447f4183da31a)<br>[src/harness/product/turn_execution.py](#script-6ef65e820f981fd6)<br>[src/harness/product/verification.py](#script-03c9467168e6dd0d)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
 
-Appels via imports résolus : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/connectors/__init__.py](#script-cdeac9e8c81026b2)<br>[src/harness/product/admin_routes.py](#script-50b4ee01e2031273)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/artifacts.py](#script-81826f6dffc94de2)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/auth_state.py](#script-f09aae85fefc874f)<br>[src/harness/product/background_jobs.py](#script-a90fefebe4a958fe)<br>[src/harness/product/catalog_maintenance.py](#script-765af7c6c0a2c385)<br>[src/harness/product/collaboration_routes.py](#script-34b7a98d60345380)<br>[src/harness/product/dispatch.py](#script-ad1fd36c0618e5c9)<br>[src/harness/product/document_outputs.py](#script-a974f86fa337119a)<br>[src/harness/product/document_routes.py](#script-fac137f22a197d7e)<br>[src/harness/product/event_collection.py](#script-401c7932b55c6f85)<br>[src/harness/product/event_notifications.py](#script-6594d7a93ca089c7)<br>[src/harness/product/execution_errors.py](#script-63719220e7af2f5e)<br>[src/harness/product/frontend_catalog.py](#script-5d2433177485c722)<br>[src/harness/product/frontend_routes.py](#script-f4d698a3d09c8970)<br>[src/harness/product/http_security.py](#script-957eb68f576af5d5)<br>[src/harness/product/knowledge_authority.py](#script-ffd4eb374076f44e)<br>[src/harness/product/knowledge_capabilities.py](#script-a9e5751cfd300128)<br>[src/harness/product/knowledge_routes.py](#script-6f224318d10fd275)<br>[src/harness/product/lifecycle.py](#script-726cfc275b9cd924)<br>[src/harness/product/native_auth_jobs.py](#script-5c3b0eb909e49b52)<br>[src/harness/product/object_reference_routes.py](#script-cb0a1f670d11f74f)<br>[src/harness/product/presentation_history.py](#script-fd2f6cd94ea0cb6e)<br>[src/harness/product/provider_routes.py](#script-58b22a12064f728a)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/source_identity.py](#script-081ac827aa2d5890)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/turn_execution.py](#script-6ef65e820f981fd6)<br>[src/harness/product/verification.py](#script-03c9467168e6dd0d)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
+Appels via imports résolus : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/connectors/__init__.py](#script-cdeac9e8c81026b2)<br>[src/harness/product/admin_routes.py](#script-50b4ee01e2031273)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/artifacts.py](#script-81826f6dffc94de2)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/auth_state.py](#script-f09aae85fefc874f)<br>[src/harness/product/background_jobs.py](#script-a90fefebe4a958fe)<br>[src/harness/product/catalog_maintenance.py](#script-765af7c6c0a2c385)<br>[src/harness/product/collaboration_routes.py](#script-34b7a98d60345380)<br>[src/harness/product/dispatch.py](#script-ad1fd36c0618e5c9)<br>[src/harness/product/document_outputs.py](#script-a974f86fa337119a)<br>[src/harness/product/document_routes.py](#script-fac137f22a197d7e)<br>[src/harness/product/event_collection.py](#script-401c7932b55c6f85)<br>[src/harness/product/event_notifications.py](#script-6594d7a93ca089c7)<br>[src/harness/product/execution_errors.py](#script-63719220e7af2f5e)<br>[src/harness/product/frontend_catalog.py](#script-5d2433177485c722)<br>[src/harness/product/frontend_routes.py](#script-f4d698a3d09c8970)<br>[src/harness/product/http_security.py](#script-957eb68f576af5d5)<br>[src/harness/product/identity.py](#script-10c751780736bdb0)<br>[src/harness/product/identity_routes.py](#script-298ed49f89d8e33d)<br>[src/harness/product/knowledge_authority.py](#script-ffd4eb374076f44e)<br>[src/harness/product/knowledge_capabilities.py](#script-a9e5751cfd300128)<br>[src/harness/product/knowledge_routes.py](#script-6f224318d10fd275)<br>[src/harness/product/lifecycle.py](#script-726cfc275b9cd924)<br>[src/harness/product/native_auth_jobs.py](#script-5c3b0eb909e49b52)<br>[src/harness/product/object_reference_routes.py](#script-cb0a1f670d11f74f)<br>[src/harness/product/presentation_history.py](#script-fd2f6cd94ea0cb6e)<br>[src/harness/product/provider_routes.py](#script-58b22a12064f728a)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/source_identity.py](#script-081ac827aa2d5890)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/turn_execution.py](#script-6ef65e820f981fd6)<br>[src/harness/product/verification.py](#script-03c9467168e6dd0d)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
 
 <a id="script-81826f6dffc94de2"></a>
 ### `src/harness/product/artifacts.py`
@@ -3475,7 +3567,7 @@ Appels via imports résolus : [src/harness/product/store.py](#script-f16c3bfaf11
 <a id="script-c269b32e648d56da"></a>
 ### `src/harness/product/auth.py`
 
-Provenance : produit. Empreinte : `faa1be43f0683507ca30a232b4ba029b65b5647b55f5e62509acd3c02f3781d8`.
+Provenance : produit. Empreinte : `aa439c06ee239ed9f02fef834d62084f9be3eae011f71738fc500afe1953fdf3`.
 
 Imports locaux : —.
 
@@ -3520,7 +3612,7 @@ Frontières à résoudre à l’exécution : `self.process_factory.Process` (lig
 <a id="script-5c3f1f6d69b28f31"></a>
 ### `src/harness/product/collaboration.py`
 
-Provenance : produit. Empreinte : `a8ee8840be1d68dbcdf3b820f6443b0d446bc9ffee3c187f2c370db537c87931`.
+Provenance : produit. Empreinte : `0f6024272b61440ff3f5e4c444ce9bc0f749ba670865dd8297c7828269630df5`.
 
 Imports locaux : [src/harness/product/permissions.py](#script-e7730dc912015398)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
 
@@ -3529,7 +3621,7 @@ Appels via imports résolus : [src/harness/product/permissions.py](#script-e7730
 <a id="script-34b7a98d60345380"></a>
 ### `src/harness/product/collaboration_routes.py`
 
-Provenance : produit. Empreinte : `179d57652c5d3b06dace32097550195f3ca38358609734b362ae3a0a7951dbc0`.
+Provenance : produit. Empreinte : `980478f7cc6f3fb93b913c474c742d6f1cfee3cfb7a9432acfb90432999d8b2a`.
 
 Imports locaux : [src/harness/product/models.py](#script-842373ac3a36986c)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
 
@@ -3538,7 +3630,7 @@ Appels via imports résolus : [src/harness/product/store.py](#script-f16c3bfaf11
 <a id="script-22c2678c8dd7f60a"></a>
 ### `src/harness/product/config.py`
 
-Provenance : produit. Empreinte : `e63569a93f9487d02a4fa111c3dd6cd608486991660e7f325cac41d49e2a9246`.
+Provenance : produit. Empreinte : `2172a8fe526ced26d07a9dde8e01fb6c337db33fe5f695d5ec04008154f9dfe7`.
 
 Imports locaux : [src/harness/connectors/base.py](#script-dbe9309cfb2f0b34)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/persistence/__init__.py](#script-9d67297dea3a47cd)<br>[src/harness/product/artifacts.py](#script-81826f6dffc94de2).
 
@@ -3556,11 +3648,20 @@ Appels via imports résolus : [src/harness/config.py](#script-b6826be6fc7f4175)<
 <a id="script-f5ae7a91168391af"></a>
 ### `src/harness/product/context_history.py`
 
-Provenance : produit. Empreinte : `8a6a6aa1c4ff4329e4e930eddb8d70d6a7da00e8109fbb773dc39e6f142f73a1`.
+Provenance : produit. Empreinte : `a260b5ca1948a265374707ea76789d3a6f97876fcd18470b583feec392f57311`.
 
-Imports locaux : [src/harness/clients/governed.py](#script-0986ede11d338b17)<br>[src/harness/clients/policy.py](#script-ae533c4fc561eff0)<br>[src/harness/clients/security.py](#script-51be9a37b7041988)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/product/native_events.py](#script-8f024e4b3d3d5438)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b).
+Imports locaux : [src/harness/clients/governed.py](#script-0986ede11d338b17)<br>[src/harness/clients/policy.py](#script-ae533c4fc561eff0)<br>[src/harness/clients/security.py](#script-51be9a37b7041988)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/context/contracts.py](#script-f50c7a8587ab03bf)<br>[src/harness/product/native_events.py](#script-8f024e4b3d3d5438)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b).
 
-Appels via imports résolus : [src/harness/clients/governed.py](#script-0986ede11d338b17)<br>[src/harness/clients/security.py](#script-51be9a37b7041988)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/product/native_events.py](#script-8f024e4b3d3d5438)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b).
+Appels via imports résolus : [src/harness/clients/governed.py](#script-0986ede11d338b17)<br>[src/harness/clients/security.py](#script-51be9a37b7041988)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/context/contracts.py](#script-f50c7a8587ab03bf)<br>[src/harness/product/native_events.py](#script-8f024e4b3d3d5438)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b).
+
+<a id="script-d06ed7993cc4da55"></a>
+### `src/harness/product/context_recovery.py`
+
+Provenance : produit. Empreinte : `b3637ef3041b9340b6f29da7d3e034ff0315a2bdfdc9078dfbb92f468aa9e136`.
+
+Imports locaux : [src/harness/context/results.py](#script-101a297ed96ddb62)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd).
+
+Appels via imports résolus : [src/harness/product/task_leases.py](#script-cec4cece999125dd).
 
 <a id="script-499fe308e60d1535"></a>
 ### `src/harness/product/conversation_titles.py`
@@ -3583,13 +3684,13 @@ Appels via imports résolus : [src/harness/product/native_policy.py](#script-9c9
 <a id="script-7d6bd50e77b621c8"></a>
 ### `src/harness/product/demo.py`
 
-Provenance : produit. Empreinte : `325dd2ec91faaf3273c9cd64db715c0f0dd453db7713f4ae2d9a6778c0742c55`.
+Provenance : produit. Empreinte : `4fe714b2b2546764ba8e77ff2d844decd724ff57749de12efe750de3ad2ba500`.
 
-Imports locaux : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/product/app.py](#script-be92ec2907d59a9c)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/industrial_permissions.py](#script-06031e6a8bc844e3)<br>[src/harness/product/login.py](#script-8ce251ecb1d0b654)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/server.py](#script-ddfb60c651bf6f64)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
+Imports locaux : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/app.py](#script-be92ec2907d59a9c)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/identity.py](#script-10c751780736bdb0)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/server.py](#script-ddfb60c651bf6f64)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
 
-Appels via imports résolus : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/product/app.py](#script-be92ec2907d59a9c)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/server.py](#script-ddfb60c651bf6f64)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
+Appels via imports résolus : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/app.py](#script-be92ec2907d59a9c)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/identity.py](#script-10c751780736bdb0)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/server.py](#script-ddfb60c651bf6f64)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
 
-Frontières à résoudre à l’exécution : `__import__` (ligne 436).
+Frontières à résoudre à l’exécution : `__import__` (ligne 215).
 
 <a id="script-ad1fd36c0618e5c9"></a>
 ### `src/harness/product/dispatch.py`
@@ -3788,6 +3889,31 @@ Provenance : produit. Empreinte : `3ffac43cb97330d071333566bb441c233be4fb6a3bdae
 
 Imports locaux : —.
 
+<a id="script-10c751780736bdb0"></a>
+### `src/harness/product/identity.py`
+
+Provenance : produit. Empreinte : `d25ab42cbd3c778e2b3d5629e59e6aad3e20875098c04ff910b3baba2f8a7f3f`.
+
+Imports locaux : [src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
+
+Appels via imports résolus : [src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
+
+<a id="script-1191cf892c171456"></a>
+### `src/harness/product/identity_operator.py`
+
+Provenance : produit. Empreinte : `8350d64db63c8a12ff48923586dc772a0d37b60a7cb6ce54edd2bc8006024139`.
+
+Imports locaux : [src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/demo.py](#script-7d6bd50e77b621c8)<br>[src/harness/product/identity.py](#script-10c751780736bdb0)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
+
+Appels via imports résolus : [src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/demo.py](#script-7d6bd50e77b621c8)<br>[src/harness/product/identity.py](#script-10c751780736bdb0)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
+
+<a id="script-298ed49f89d8e33d"></a>
+### `src/harness/product/identity_routes.py`
+
+Provenance : produit. Empreinte : `4ce3aa4cb3e1c8f5310bf0ade0b47e2f5e3017e76aac7d27dfae24d3ca7ba60c`.
+
+Imports locaux : [src/harness/product/models.py](#script-842373ac3a36986c).
+
 <a id="script-06031e6a8bc844e3"></a>
 ### `src/harness/product/industrial_permissions.py`
 
@@ -3816,7 +3942,7 @@ Appels via imports résolus : [src/harness/product/investigation_plan.py](#scrip
 <a id="script-ced28912eeb80e16"></a>
 ### `src/harness/product/investigation_plan.py`
 
-Provenance : produit. Empreinte : `0d5811402e36260930099edb0549a14cbaff0cf2f159381b196e71da7e110e48`.
+Provenance : produit. Empreinte : `bbbe44e4294fa1af1d946a57690c69e64acce535f51aafdd5fef6c247af7357c`.
 
 Imports locaux : [src/harness/product/investigation_deliverables.py](#script-63ea014f5db37f33).
 
@@ -3825,7 +3951,7 @@ Appels via imports résolus : [src/harness/product/investigation_deliverables.py
 <a id="script-ffd4eb374076f44e"></a>
 ### `src/harness/product/knowledge_authority.py`
 
-Provenance : produit. Empreinte : `d909ff57b26eedede9267a6999bd30c87c06f6ddd50162304a80522c099693f7`.
+Provenance : produit. Empreinte : `de1acd3ad876088909974949f0a085628ecb1cc9e278c4a6ec88d81a4079a117`.
 
 Imports locaux : [src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/knowledge/context.py](#script-e2296b9c960c3f8e)<br>[src/harness/persistence/__init__.py](#script-9d67297dea3a47cd)<br>[src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/access_evaluation.py](#script-3ca750e469fbf007)<br>[src/harness/product/knowledge_delivery.py](#script-06b0b9555f6bf92b)<br>[src/harness/product/read_evaluation.py](#script-7071d346c5b78212)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
 
@@ -3843,7 +3969,7 @@ Appels via imports résolus : [src/harness/compat/semantics.py](#script-c1f128d8
 <a id="script-06b0b9555f6bf92b"></a>
 ### `src/harness/product/knowledge_delivery.py`
 
-Provenance : produit. Empreinte : `b8c16edeb7c859d00f14b0d90045aea4162eb89b2c67e776a631aedff026190c`.
+Provenance : produit. Empreinte : `d689afec667e4b88dfd418ee3bcfe5f78eb047ef08fedae306f3baf19d7ae40b`.
 
 Imports locaux : [src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/knowledge/assistance.py](#script-d7426abb0182975f)<br>[src/harness/knowledge/scopes.py](#script-2879c2be9e3c7887)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
 
@@ -3857,6 +3983,15 @@ Provenance : produit. Empreinte : `7c9832f40056952e9f0703f9c972c9945ff190381243d
 Imports locaux : [src/harness/core/store.py](#script-f52e82af0769c9c2)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/workspace_resolution.py](#script-326cd61a17b58a81)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f).
 
 Appels via imports résolus : [src/harness/core/store.py](#script-f52e82af0769c9c2)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/workspace_resolution.py](#script-326cd61a17b58a81)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f).
+
+<a id="script-d9d19e38450bff79"></a>
+### `src/harness/product/knowledge_repair.py`
+
+Provenance : produit. Empreinte : `161737486988215c7fbc9ada1f96654cbb70753e6bac6201eab6eb7ad7ed1dad`.
+
+Imports locaux : [src/harness/core/store.py](#script-f52e82af0769c9c2)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/knowledge/service.py](#script-ba24d2db26fe214b)<br>[src/harness/persistence/backup.py](#script-3dc10106491317a7)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/knowledge_authority.py](#script-ffd4eb374076f44e)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product_release.py](#script-e2e0fc53c6754940).
+
+Appels via imports résolus : [src/harness/core/store.py](#script-f52e82af0769c9c2)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/knowledge/service.py](#script-ba24d2db26fe214b)<br>[src/harness/persistence/backup.py](#script-3dc10106491317a7)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/knowledge_authority.py](#script-ffd4eb374076f44e)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product_release.py](#script-e2e0fc53c6754940).
 
 <a id="script-ae8e530e14f5a97c"></a>
 ### `src/harness/product/knowledge_reset.py`
@@ -3879,7 +4014,7 @@ Appels via imports résolus : [src/harness/persistence/backup.py](#script-3dc101
 <a id="script-6f224318d10fd275"></a>
 ### `src/harness/product/knowledge_routes.py`
 
-Provenance : produit. Empreinte : `687e770cd12f68503ab38600d1aeabbfcd5e10d21b37fd97168842c7bf1e6b18`.
+Provenance : produit. Empreinte : `cf138dac898e6d136991837ee999c57ef59ecc1868941ab9204fbc87d0ed2196`.
 
 Imports locaux : [src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/product/models.py](#script-842373ac3a36986c).
 
@@ -3892,10 +4027,19 @@ Provenance : produit. Empreinte : `4dfa29fa784fbfbb0d2f0cd2f8c756f33b135c88c8dae
 
 Imports locaux : —.
 
+<a id="script-82091241eed5ae60"></a>
+### `src/harness/product/local_login.py`
+
+Provenance : produit. Empreinte : `265e327dcbdba96853049426d84e778747c57c79b384c84ea3a078c6b14e327e`.
+
+Imports locaux : [src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/login.py](#script-8ce251ecb1d0b654)<br>[src/harness/product/models.py](#script-842373ac3a36986c)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
+
+Appels via imports résolus : [src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/login.py](#script-8ce251ecb1d0b654).
+
 <a id="script-8ce251ecb1d0b654"></a>
 ### `src/harness/product/login.py`
 
-Provenance : produit. Empreinte : `1226f5009b946f9bb5e7b3932cf2089caf3442364023342e3ba5664ce633d202`.
+Provenance : produit. Empreinte : `75a3e5f15e05be0fea1f460885d9ee7823eea219571dffc97e561c122c3ec342`.
 
 Imports locaux : [src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/models.py](#script-842373ac3a36986c).
 
@@ -3949,11 +4093,11 @@ Appels via imports résolus : [src/harness/data/sources.py](#script-a2f58e7b0766
 <a id="script-637af7d0472ca864"></a>
 ### `src/harness/product/methodology_observations.py`
 
-Provenance : produit. Empreinte : `f9f6d9eba7a5cb87f08d0580122dce2e62249a285e8cc62e2ecb4a1a518192a8`.
+Provenance : produit. Empreinte : `769cd33da08ed451ddfb246cf9683dc2d8de4e81794099cf184cb918f0156a14`.
 
-Imports locaux : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/connectors/contracts.py](#script-46af099eb10dc4ad)<br>[src/harness/core/observations.py](#script-95bcf21afa7517bd)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/data/visibility.py](#script-56e2ff55331ac52e)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/product/analytical_contract.py](#script-dd9a3554840397c7)<br>[src/harness/product/methodology_annotations.py](#script-315172cf8a54fa0b)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/methodology_sql.py](#script-b2079d4096c0d6b0)<br>[src/harness/product/relational_opportunities.py](#script-a660efe7fd06ba6e)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f)<br>[src/harness/relations/analytical_use.py](#script-4aff71e50a41f19b)<br>[src/harness/relations/observations.py](#script-3bfb984794f258e5)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
+Imports locaux : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/connectors/contracts.py](#script-46af099eb10dc4ad)<br>[src/harness/core/observations.py](#script-95bcf21afa7517bd)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/data/visibility.py](#script-56e2ff55331ac52e)<br>[src/harness/graph/signals.py](#script-2d09b38dd2f29221)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/product/analytical_contract.py](#script-dd9a3554840397c7)<br>[src/harness/product/methodology_annotations.py](#script-315172cf8a54fa0b)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/methodology_sql.py](#script-b2079d4096c0d6b0)<br>[src/harness/product/relational_opportunities.py](#script-a660efe7fd06ba6e)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f)<br>[src/harness/relations/analytical_use.py](#script-4aff71e50a41f19b)<br>[src/harness/relations/observations.py](#script-3bfb984794f258e5)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
 
-Appels via imports résolus : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/connectors/contracts.py](#script-46af099eb10dc4ad)<br>[src/harness/core/observations.py](#script-95bcf21afa7517bd)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/data/visibility.py](#script-56e2ff55331ac52e)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/product/analytical_contract.py](#script-dd9a3554840397c7)<br>[src/harness/product/methodology_annotations.py](#script-315172cf8a54fa0b)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/methodology_sql.py](#script-b2079d4096c0d6b0)<br>[src/harness/product/relational_opportunities.py](#script-a660efe7fd06ba6e)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f)<br>[src/harness/relations/analytical_use.py](#script-4aff71e50a41f19b)<br>[src/harness/relations/observations.py](#script-3bfb984794f258e5)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
+Appels via imports résolus : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/connectors/contracts.py](#script-46af099eb10dc4ad)<br>[src/harness/core/observations.py](#script-95bcf21afa7517bd)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/data/visibility.py](#script-56e2ff55331ac52e)<br>[src/harness/graph/signals.py](#script-2d09b38dd2f29221)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/product/analytical_contract.py](#script-dd9a3554840397c7)<br>[src/harness/product/methodology_annotations.py](#script-315172cf8a54fa0b)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/methodology_sql.py](#script-b2079d4096c0d6b0)<br>[src/harness/product/relational_opportunities.py](#script-a660efe7fd06ba6e)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f)<br>[src/harness/relations/analytical_use.py](#script-4aff71e50a41f19b)<br>[src/harness/relations/observations.py](#script-3bfb984794f258e5)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
 
 <a id="script-48f64e9dadafefb5"></a>
 ### `src/harness/product/methodology_reuse.py`
@@ -3967,9 +4111,9 @@ Appels via imports résolus : [src/harness/compat/semantics.py](#script-c1f128d8
 <a id="script-94bc7d0af42875ee"></a>
 ### `src/harness/product/methodology_review.py`
 
-Provenance : produit. Empreinte : `a5dcd2f5f278c2523a90193eea0a5ab07964b4c5561842ffe60ba4268a5f6884`.
+Provenance : produit. Empreinte : `b7b0ba224df070c2ccea15c74e6a4fbf77be4d947e73d00121cc03aaac9b3695`.
 
-Imports locaux : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/core/observations.py](#script-95bcf21afa7517bd)<br>[src/harness/core/store.py](#script-f52e82af0769c9c2)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/product/analytical_contract.py](#script-dd9a3554840397c7)<br>[src/harness/product/file_relations.py](#script-0195ec9e202f60e0)<br>[src/harness/product/file_subjects.py](#script-2e8207e8a309a458)<br>[src/harness/product/investigation_plan.py](#script-ced28912eeb80e16)<br>[src/harness/product/methodology_annotations.py](#script-315172cf8a54fa0b)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/methodology_reuse.py](#script-48f64e9dadafefb5)<br>[src/harness/product/methodology_sql.py](#script-b2079d4096c0d6b0)<br>[src/harness/product/methodology_usage.py](#script-e687db997194dc1c)<br>[src/harness/product/relational_opportunities.py](#script-a660efe7fd06ba6e)<br>[src/harness/relations/analytical_use.py](#script-4aff71e50a41f19b)<br>[src/harness/relations/models.py](#script-58eb82b50e434cf0)<br>[src/harness/relations/observations.py](#script-3bfb984794f258e5).
+Imports locaux : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/core/observations.py](#script-95bcf21afa7517bd)<br>[src/harness/core/store.py](#script-f52e82af0769c9c2)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/product/analytical_contract.py](#script-dd9a3554840397c7)<br>[src/harness/product/file_relations.py](#script-0195ec9e202f60e0)<br>[src/harness/product/file_subjects.py](#script-2e8207e8a309a458)<br>[src/harness/product/investigation_plan.py](#script-ced28912eeb80e16)<br>[src/harness/product/methodology_annotations.py](#script-315172cf8a54fa0b)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/methodology_reuse.py](#script-48f64e9dadafefb5)<br>[src/harness/product/methodology_sql.py](#script-b2079d4096c0d6b0)<br>[src/harness/product/methodology_usage.py](#script-e687db997194dc1c)<br>[src/harness/product/relational_opportunities.py](#script-a660efe7fd06ba6e)<br>[src/harness/product/verification_contract.py](#script-ea0c3532e24c1ed5)<br>[src/harness/relations/analytical_use.py](#script-4aff71e50a41f19b)<br>[src/harness/relations/models.py](#script-58eb82b50e434cf0)<br>[src/harness/relations/observations.py](#script-3bfb984794f258e5).
 
 Appels via imports résolus : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/core/observations.py](#script-95bcf21afa7517bd)<br>[src/harness/core/store.py](#script-f52e82af0769c9c2)<br>[src/harness/data/sources.py](#script-a2f58e7b07668585)<br>[src/harness/product/analytical_contract.py](#script-dd9a3554840397c7)<br>[src/harness/product/file_relations.py](#script-0195ec9e202f60e0)<br>[src/harness/product/file_subjects.py](#script-2e8207e8a309a458)<br>[src/harness/product/investigation_plan.py](#script-ced28912eeb80e16)<br>[src/harness/product/methodology_annotations.py](#script-315172cf8a54fa0b)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/methodology_reuse.py](#script-48f64e9dadafefb5)<br>[src/harness/product/methodology_sql.py](#script-b2079d4096c0d6b0)<br>[src/harness/product/methodology_usage.py](#script-e687db997194dc1c)<br>[src/harness/product/relational_opportunities.py](#script-a660efe7fd06ba6e)<br>[src/harness/relations/analytical_use.py](#script-4aff71e50a41f19b)<br>[src/harness/relations/models.py](#script-58eb82b50e434cf0)<br>[src/harness/relations/observations.py](#script-3bfb984794f258e5).
 
@@ -4015,7 +4159,7 @@ Appels via imports résolus : [src/harness/product/lifecycle.py](#script-726cfc2
 <a id="script-5c3b0eb909e49b52"></a>
 ### `src/harness/product/native_auth_jobs.py`
 
-Provenance : produit. Empreinte : `2cca8f3fcbaa3008dd128b4c22329c8333bc6f1d78fa0ef104b05b2989d20dcf`.
+Provenance : produit. Empreinte : `fb35ba1671d14f96c575ad74ad2f8d6ebf41469b906d9d6ca8ec107acf9d9b58`.
 
 Imports locaux : [src/harness/product/native_login_dispatch.py](#script-95ce4cc7a2fd53e3)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77).
 
@@ -4033,7 +4177,7 @@ Appels via imports résolus : [src/harness/clients/governed.py](#script-0986ede1
 <a id="script-7323879ea44bec31"></a>
 ### `src/harness/product/native_claude.py`
 
-Provenance : produit. Empreinte : `e230544aa264921c2fb3a55bc899371bd172d0a85a6b489ecc8b4f629a2fd97f`.
+Provenance : produit. Empreinte : `fd634384cc482253b62110e8a13ed74da760652db37fcf9f3db2b84d680fe27a`.
 
 Imports locaux : [src/harness/clients/governed.py](#script-0986ede11d338b17)<br>[src/harness/clients/policy.py](#script-ae533c4fc561eff0)<br>[src/harness/clients/security.py](#script-51be9a37b7041988)<br>[src/harness/product/context_history.py](#script-f5ae7a91168391af)<br>[src/harness/product/delegation_continuation.py](#script-6499073f0607c207)<br>[src/harness/product/frontend_usage.py](#script-7e3a316b287824bb)<br>[src/harness/product/lifecycle.py](#script-726cfc275b9cd924)<br>[src/harness/product/methodology_continuation.py](#script-a634faa857b98dea)<br>[src/harness/product/native_catalog.py](#script-ad46aa6be6a48466)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b)<br>[src/harness/product/native_process.py](#script-b7b50c97d0fa319a)<br>[src/harness/product/native_receipts.py](#script-acd59be92196c2c1)<br>[src/harness/product/native_selection.py](#script-cd66a13b9041d404)<br>[src/harness/product/providers.py](#script-86997b5848f54b19).
 
@@ -4055,7 +4199,7 @@ Frontières à résoudre à l’exécution : `subprocess.run` (ligne 166).
 <a id="script-4a105c5440396efb"></a>
 ### `src/harness/product/native_codex.py`
 
-Provenance : produit. Empreinte : `de5e7b441830e9e767212c515392a80e1401428babc973073fc1182c0fb003c2`.
+Provenance : produit. Empreinte : `77552b8b83653fc4a27eea376f63a4daeaab0e60acde7150a247aabc49d890e7`.
 
 Imports locaux : [src/harness/clients/governed.py](#script-0986ede11d338b17)<br>[src/harness/clients/policy.py](#script-ae533c4fc561eff0)<br>[src/harness/clients/security.py](#script-51be9a37b7041988)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/product/context_history.py](#script-f5ae7a91168391af)<br>[src/harness/product/delegation_continuation.py](#script-6499073f0607c207)<br>[src/harness/product/execution_errors.py](#script-63719220e7af2f5e)<br>[src/harness/product/frontend_context.py](#script-0453f1b4e4dfd845)<br>[src/harness/product/frontend_usage.py](#script-7e3a316b287824bb)<br>[src/harness/product/methodology_continuation.py](#script-a634faa857b98dea)<br>[src/harness/product/native_catalog.py](#script-ad46aa6be6a48466)<br>[src/harness/product/native_events.py](#script-8f024e4b3d3d5438)<br>[src/harness/product/native_hooks.py](#script-4f1782a97a7ea5ce)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b)<br>[src/harness/product/native_process.py](#script-b7b50c97d0fa319a)<br>[src/harness/product/native_receipts.py](#script-acd59be92196c2c1)<br>[src/harness/product/native_selection.py](#script-cd66a13b9041d404)<br>[src/harness/product/native_versions.py](#script-077c9f03af137759)<br>[src/harness/product/providers.py](#script-86997b5848f54b19).
 
@@ -4131,7 +4275,7 @@ Frontières à résoudre à l’exécution : `subprocess.run` (ligne 55).
 <a id="script-acd59be92196c2c1"></a>
 ### `src/harness/product/native_receipts.py`
 
-Provenance : produit. Empreinte : `902244fd0d86588372cb8cdf3e24462d73de5a8e1a2fd3fbfd90847c472c890c`.
+Provenance : produit. Empreinte : `f925e081d9538a4c3039e826aaf311b86e5a721a38320185e09d6aac76d1f259`.
 
 Imports locaux : [src/harness/product/native_events.py](#script-8f024e4b3d3d5438).
 
@@ -4217,7 +4361,7 @@ Imports locaux : —.
 <a id="script-fd2f6cd94ea0cb6e"></a>
 ### `src/harness/product/presentation_history.py`
 
-Provenance : produit. Empreinte : `1fb7d8b83714dedfd43dcfe86a5640e236005689b99047278de371db50fdea9f`.
+Provenance : produit. Empreinte : `26c7f00be47183b30e916f7bc0e21a49481efe82a5db9b37483e9652e2bba711`.
 
 Imports locaux : [src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/projection.py](#script-5dabef4ea326a4b7)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/tool_labels.py](#script-6e8f0ec586821594)<br>[src/harness/product/transactions.py](#script-06f08974d853d339).
 
@@ -4253,7 +4397,7 @@ Appels via imports résolus : [src/harness/core/store.py](#script-f52e82af0769c9
 <a id="script-58b22a12064f728a"></a>
 ### `src/harness/product/provider_routes.py`
 
-Provenance : produit. Empreinte : `610ca7600638a13b284357fcb45c3471e6a0b31ad6230f98c5ba94a5a5deedfb`.
+Provenance : produit. Empreinte : `9a02fdff227cd28ec33cd9b4f8ef4e29b81cdee645deccddcbf4980c17c890c4`.
 
 Imports locaux : [src/harness/product/models.py](#script-842373ac3a36986c)<br>[src/harness/product/native_auth_jobs.py](#script-5c3b0eb909e49b52)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd).
 
@@ -4289,11 +4433,11 @@ Appels via imports résolus : [src/harness/data/catalog_freshness.py](#script-36
 <a id="script-09cba43e76791fbf"></a>
 ### `src/harness/product/runtime_bridge.py`
 
-Provenance : produit. Empreinte : `1772d3f20faf1b95fa5143db4b0a1956525088911d70735969582ad773f27862`.
+Provenance : produit. Empreinte : `6b54402172bd3b176a3dced6bfcd00ef3f2a847f758cd7417d639c0b928fed93`.
 
-Imports locaux : [src/harness/app.py](#script-7a5267f3571fc562)<br>[src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/connectors/__init__.py](#script-cdeac9e8c81026b2)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/context/results.py](#script-101a297ed96ddb62)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/persistence/inspection.py](#script-3a6cefce278d2b5b)<br>[src/harness/product/access_evaluation.py](#script-3ca750e469fbf007)<br>[src/harness/product/capability_pipeline.py](#script-56ed9c11506fe520)<br>[src/harness/product/document_outputs.py](#script-a974f86fa337119a)<br>[src/harness/product/documents.py](#script-02dc6bdb61026bf5)<br>[src/harness/product/file_scope.py](#script-936e1be1d107fdd3)<br>[src/harness/product/knowledge_capabilities.py](#script-a9e5751cfd300128)<br>[src/harness/product/knowledge_delivery.py](#script-06b0b9555f6bf92b)<br>[src/harness/product/lifecycle.py](#script-726cfc275b9cd924)<br>[src/harness/product/methodology_catalog_authority.py](#script-592b367773a843bd)<br>[src/harness/product/methodology_reuse.py](#script-48f64e9dadafefb5)<br>[src/harness/product/projection.py](#script-5dabef4ea326a4b7)<br>[src/harness/product/projection_delivery.py](#script-6a6cca087d0d7b78)<br>[src/harness/product/read_evaluation.py](#script-7071d346c5b78212)<br>[src/harness/product/source_identity.py](#script-081ac827aa2d5890)<br>[src/harness/product/sql_scope.py](#script-c6eb0026486fb808)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/turn_authority.py](#script-de6447f4183da31a)<br>[src/harness/product/usage_capabilities.py](#script-9aaf0f38c6db1131)<br>[src/harness/product/workspace_resolution.py](#script-326cd61a17b58a81)<br>[src/harness/transports/controls.py](#script-d86cfe1fd94f3926)<br>[src/harness/transports/mcp.py](#script-2ff62eaba8d95326)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
+Imports locaux : [src/harness/app.py](#script-7a5267f3571fc562)<br>[src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/connectors/__init__.py](#script-cdeac9e8c81026b2)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/context/contracts.py](#script-f50c7a8587ab03bf)<br>[src/harness/context/results.py](#script-101a297ed96ddb62)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/persistence/inspection.py](#script-3a6cefce278d2b5b)<br>[src/harness/product/access_evaluation.py](#script-3ca750e469fbf007)<br>[src/harness/product/capability_pipeline.py](#script-56ed9c11506fe520)<br>[src/harness/product/document_outputs.py](#script-a974f86fa337119a)<br>[src/harness/product/documents.py](#script-02dc6bdb61026bf5)<br>[src/harness/product/file_scope.py](#script-936e1be1d107fdd3)<br>[src/harness/product/knowledge_capabilities.py](#script-a9e5751cfd300128)<br>[src/harness/product/knowledge_delivery.py](#script-06b0b9555f6bf92b)<br>[src/harness/product/lifecycle.py](#script-726cfc275b9cd924)<br>[src/harness/product/methodology_catalog_authority.py](#script-592b367773a843bd)<br>[src/harness/product/methodology_reuse.py](#script-48f64e9dadafefb5)<br>[src/harness/product/native_receipts.py](#script-acd59be92196c2c1)<br>[src/harness/product/projection.py](#script-5dabef4ea326a4b7)<br>[src/harness/product/projection_delivery.py](#script-6a6cca087d0d7b78)<br>[src/harness/product/read_evaluation.py](#script-7071d346c5b78212)<br>[src/harness/product/source_identity.py](#script-081ac827aa2d5890)<br>[src/harness/product/sql_scope.py](#script-c6eb0026486fb808)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/turn_authority.py](#script-de6447f4183da31a)<br>[src/harness/product/usage_capabilities.py](#script-9aaf0f38c6db1131)<br>[src/harness/product/workspace_resolution.py](#script-326cd61a17b58a81)<br>[src/harness/transports/controls.py](#script-d86cfe1fd94f3926)<br>[src/harness/transports/mcp.py](#script-2ff62eaba8d95326)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
 
-Appels via imports résolus : [src/harness/app.py](#script-7a5267f3571fc562)<br>[src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/connectors/__init__.py](#script-cdeac9e8c81026b2)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/context/results.py](#script-101a297ed96ddb62)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/persistence/inspection.py](#script-3a6cefce278d2b5b)<br>[src/harness/product/access_evaluation.py](#script-3ca750e469fbf007)<br>[src/harness/product/capability_pipeline.py](#script-56ed9c11506fe520)<br>[src/harness/product/document_outputs.py](#script-a974f86fa337119a)<br>[src/harness/product/file_scope.py](#script-936e1be1d107fdd3)<br>[src/harness/product/knowledge_capabilities.py](#script-a9e5751cfd300128)<br>[src/harness/product/knowledge_delivery.py](#script-06b0b9555f6bf92b)<br>[src/harness/product/lifecycle.py](#script-726cfc275b9cd924)<br>[src/harness/product/methodology_catalog_authority.py](#script-592b367773a843bd)<br>[src/harness/product/projection.py](#script-5dabef4ea326a4b7)<br>[src/harness/product/projection_delivery.py](#script-6a6cca087d0d7b78)<br>[src/harness/product/read_evaluation.py](#script-7071d346c5b78212)<br>[src/harness/product/source_identity.py](#script-081ac827aa2d5890)<br>[src/harness/product/sql_scope.py](#script-c6eb0026486fb808)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/turn_authority.py](#script-de6447f4183da31a)<br>[src/harness/product/usage_capabilities.py](#script-9aaf0f38c6db1131)<br>[src/harness/product/workspace_resolution.py](#script-326cd61a17b58a81)<br>[src/harness/transports/mcp.py](#script-2ff62eaba8d95326)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
+Appels via imports résolus : [src/harness/app.py](#script-7a5267f3571fc562)<br>[src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/connectors/__init__.py](#script-cdeac9e8c81026b2)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/context/contracts.py](#script-f50c7a8587ab03bf)<br>[src/harness/context/results.py](#script-101a297ed96ddb62)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/persistence/inspection.py](#script-3a6cefce278d2b5b)<br>[src/harness/product/access_evaluation.py](#script-3ca750e469fbf007)<br>[src/harness/product/capability_pipeline.py](#script-56ed9c11506fe520)<br>[src/harness/product/document_outputs.py](#script-a974f86fa337119a)<br>[src/harness/product/file_scope.py](#script-936e1be1d107fdd3)<br>[src/harness/product/knowledge_capabilities.py](#script-a9e5751cfd300128)<br>[src/harness/product/knowledge_delivery.py](#script-06b0b9555f6bf92b)<br>[src/harness/product/lifecycle.py](#script-726cfc275b9cd924)<br>[src/harness/product/methodology_catalog_authority.py](#script-592b367773a843bd)<br>[src/harness/product/native_receipts.py](#script-acd59be92196c2c1)<br>[src/harness/product/projection.py](#script-5dabef4ea326a4b7)<br>[src/harness/product/projection_delivery.py](#script-6a6cca087d0d7b78)<br>[src/harness/product/read_evaluation.py](#script-7071d346c5b78212)<br>[src/harness/product/source_identity.py](#script-081ac827aa2d5890)<br>[src/harness/product/sql_scope.py](#script-c6eb0026486fb808)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/turn_authority.py](#script-de6447f4183da31a)<br>[src/harness/product/usage_capabilities.py](#script-9aaf0f38c6db1131)<br>[src/harness/product/workspace_resolution.py](#script-326cd61a17b58a81)<br>[src/harness/transports/controls.py](#script-d86cfe1fd94f3926)<br>[src/harness/transports/mcp.py](#script-2ff62eaba8d95326)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
 
 <a id="script-ddfb60c651bf6f64"></a>
 ### `src/harness/product/server.py`
@@ -4330,7 +4474,7 @@ Appels via imports résolus : [src/harness/product/store.py](#script-f16c3bfaf11
 <a id="script-f16c3bfaf11e8a77"></a>
 ### `src/harness/product/store.py`
 
-Provenance : produit. Empreinte : `6a9458bf61a60f472691bd01fca889ea0f544a5080874ffaba865e6ebdba709a`.
+Provenance : produit. Empreinte : `175cb0fb98e2b4505105fe5fcd39eb28780443305d073c4317ff9ab7eabbe791`.
 
 Imports locaux : [src/harness/persistence/__init__.py](#script-9d67297dea3a47cd)<br>[src/harness/product/artifacts.py](#script-81826f6dffc94de2)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/collaboration.py](#script-5c3f1f6d69b28f31)<br>[src/harness/product/conversation_titles.py](#script-499fe308e60d1535)<br>[src/harness/product/event_repository.py](#script-eddedd3286178620)<br>[src/harness/product/frontend_state.py](#script-b8bbb16508c5cbe4)<br>[src/harness/product/frontend_usage.py](#script-7e3a316b287824bb)<br>[src/harness/product/native_login_dispatch.py](#script-95ce4cc7a2fd53e3)<br>[src/harness/product/projection_delivery.py](#script-6a6cca087d0d7b78)<br>[src/harness/product/provider_registry.py](#script-d99d7821059d7566)<br>[src/harness/product/read_evaluation.py](#script-7071d346c5b78212)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/transactions.py](#script-06f08974d853d339).
 
@@ -4389,11 +4533,11 @@ Appels via imports résolus : [src/harness/product/auth.py](#script-c269b32e648d
 <a id="script-6ef65e820f981fd6"></a>
 ### `src/harness/product/turn_execution.py`
 
-Provenance : produit. Empreinte : `a97d84e270d2a169643c4d3810568acf6ab90b8cebbc0a14dc925f3ec9c81404`.
+Provenance : produit. Empreinte : `00c72b8f89ee57ff23a4bdae57e3f3c8bead5ec4248aba495f51039fe71cdebf`.
 
-Imports locaux : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/answer_publication.py](#script-1183a4cb9b0d08bc)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/background_jobs.py](#script-a90fefebe4a958fe)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/context_history.py](#script-f5ae7a91168391af)<br>[src/harness/product/documents.py](#script-02dc6bdb61026bf5)<br>[src/harness/product/execution_errors.py](#script-63719220e7af2f5e)<br>[src/harness/product/file_subjects.py](#script-2e8207e8a309a458)<br>[src/harness/product/investigation_execution.py](#script-c2cfc2eadb4fb243)<br>[src/harness/product/knowledge_authority.py](#script-ffd4eb374076f44e)<br>[src/harness/product/methodology_continuation.py](#script-a634faa857b98dea)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/methodology_review.py](#script-94bc7d0af42875ee)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b)<br>[src/harness/product/presentation_history.py](#script-fd2f6cd94ea0cb6e)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/turn_authority.py](#script-de6447f4183da31a)<br>[src/harness/product/welcome.py](#script-797ab2d6133ece5f).
+Imports locaux : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/admin_service.py](#script-252f7437ea701eea)<br>[src/harness/product/answer_publication.py](#script-1183a4cb9b0d08bc)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/background_jobs.py](#script-a90fefebe4a958fe)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/context_history.py](#script-f5ae7a91168391af)<br>[src/harness/product/context_recovery.py](#script-d06ed7993cc4da55)<br>[src/harness/product/documents.py](#script-02dc6bdb61026bf5)<br>[src/harness/product/execution_errors.py](#script-63719220e7af2f5e)<br>[src/harness/product/file_subjects.py](#script-2e8207e8a309a458)<br>[src/harness/product/investigation_execution.py](#script-c2cfc2eadb4fb243)<br>[src/harness/product/knowledge_authority.py](#script-ffd4eb374076f44e)<br>[src/harness/product/methodology_continuation.py](#script-a634faa857b98dea)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/methodology_review.py](#script-94bc7d0af42875ee)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b)<br>[src/harness/product/presentation_history.py](#script-fd2f6cd94ea0cb6e)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/turn_authority.py](#script-de6447f4183da31a)<br>[src/harness/product/verification_contract.py](#script-ea0c3532e24c1ed5)<br>[src/harness/product/welcome.py](#script-797ab2d6133ece5f).
 
-Appels via imports résolus : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/answer_publication.py](#script-1183a4cb9b0d08bc)<br>[src/harness/product/context_history.py](#script-f5ae7a91168391af)<br>[src/harness/product/execution_errors.py](#script-63719220e7af2f5e)<br>[src/harness/product/file_subjects.py](#script-2e8207e8a309a458)<br>[src/harness/product/investigation_execution.py](#script-c2cfc2eadb4fb243)<br>[src/harness/product/methodology_continuation.py](#script-a634faa857b98dea)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/methodology_review.py](#script-94bc7d0af42875ee)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b)<br>[src/harness/product/presentation_history.py](#script-fd2f6cd94ea0cb6e)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/turn_authority.py](#script-de6447f4183da31a).
+Appels via imports résolus : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/context/__init__.py](#script-4131be6a7fd69b4a)<br>[src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/answer_publication.py](#script-1183a4cb9b0d08bc)<br>[src/harness/product/context_history.py](#script-f5ae7a91168391af)<br>[src/harness/product/context_recovery.py](#script-d06ed7993cc4da55)<br>[src/harness/product/execution_errors.py](#script-63719220e7af2f5e)<br>[src/harness/product/file_subjects.py](#script-2e8207e8a309a458)<br>[src/harness/product/investigation_execution.py](#script-c2cfc2eadb4fb243)<br>[src/harness/product/methodology_continuation.py](#script-a634faa857b98dea)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/methodology_review.py](#script-94bc7d0af42875ee)<br>[src/harness/product/native_policy.py](#script-9c9b7dfd6023b51b)<br>[src/harness/product/presentation_history.py](#script-fd2f6cd94ea0cb6e)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/task_leases.py](#script-cec4cece999125dd)<br>[src/harness/product/turn_authority.py](#script-de6447f4183da31a).
 
 <a id="script-9aaf0f38c6db1131"></a>
 ### `src/harness/product/usage_capabilities.py`
@@ -4407,11 +4551,20 @@ Appels via imports résolus : [src/harness/core/__init__.py](#script-89ebba7c5c9
 <a id="script-03c9467168e6dd0d"></a>
 ### `src/harness/product/verification.py`
 
-Provenance : produit. Empreinte : `f839740f438ae059cb542d0af6aedfb0d18e99bf81ea900856c900ecb562bbde`.
+Provenance : produit. Empreinte : `c66d58afd0d93b8ffad05db3d7ec3de6fcea321651b3a5eaae26e5fcaadfba92`.
 
 Imports locaux : [src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/transactions.py](#script-06f08974d853d339).
 
 Appels via imports résolus : [src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/persistence/security.py](#script-9a35db558bc3b1b4)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product/transactions.py](#script-06f08974d853d339).
+
+<a id="script-ea0c3532e24c1ed5"></a>
+### `src/harness/product/verification_contract.py`
+
+Provenance : produit. Empreinte : `afcb8a73d7b125144c39bb8b025dd31fd23eb651dd83550d854d3bce24db2a23`.
+
+Imports locaux : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/knowledge/cardinality.py](#script-22c2808d157185ff)<br>[src/harness/product/analytical_contract.py](#script-dd9a3554840397c7)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/relations/models.py](#script-58eb82b50e434cf0).
+
+Appels via imports résolus : [src/harness/compat/semantics.py](#script-c1f128d8cd62465c)<br>[src/harness/knowledge/cardinality.py](#script-22c2808d157185ff)<br>[src/harness/product/analytical_contract.py](#script-dd9a3554840397c7)<br>[src/harness/product/methodology_intent.py](#script-9c5db529d60e7da6)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/relations/models.py](#script-58eb82b50e434cf0).
 
 <a id="script-797ab2d6133ece5f"></a>
 ### `src/harness/product/welcome.py`
@@ -4447,18 +4600,18 @@ Appels via imports résolus : [src/harness/config.py](#script-b6826be6fc7f4175)<
 <a id="script-d674a249c352c68f"></a>
 ### `src/harness/product_cli.py`
 
-Provenance : produit. Empreinte : `7c248e9e5be950364bf18d84dd6df9fff493f43ce1b96b904f7e0341f7c64b89`.
+Provenance : produit. Empreinte : `58d48b392c3bdbe7fb5d441dfdc913a1b5dae2a969f017aa94adc2f48790facc`.
 
-Imports locaux : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/persistence/backup.py](#script-3dc10106491317a7)<br>[src/harness/persistence/migrations.py](#script-50694997e40c1ec0)<br>[src/harness/product/app.py](#script-be92ec2907d59a9c)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/connector_templates.py](#script-07c3338c65540e10)<br>[src/harness/product/gateway.py](#script-c9c16eaf918ab289)<br>[src/harness/product/knowledge_operator.py](#script-bd88c29368e1186b)<br>[src/harness/product/knowledge_reset.py](#script-ae8e530e14f5a97c)<br>[src/harness/product/knowledge_reset_recovery.py](#script-90b37d81ae863538)<br>[src/harness/product/native_profile_cli.py](#script-32ae770803ccf11b)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/server.py](#script-ddfb60c651bf6f64)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product_admin.py](#script-17e7bfa08999d30d)<br>[src/harness/product_release.py](#script-e2e0fc53c6754940).
+Imports locaux : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/persistence/backup.py](#script-3dc10106491317a7)<br>[src/harness/persistence/migrations.py](#script-50694997e40c1ec0)<br>[src/harness/product/app.py](#script-be92ec2907d59a9c)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/connector_templates.py](#script-07c3338c65540e10)<br>[src/harness/product/gateway.py](#script-c9c16eaf918ab289)<br>[src/harness/product/identity_operator.py](#script-1191cf892c171456)<br>[src/harness/product/knowledge_operator.py](#script-bd88c29368e1186b)<br>[src/harness/product/knowledge_repair.py](#script-d9d19e38450bff79)<br>[src/harness/product/knowledge_reset.py](#script-ae8e530e14f5a97c)<br>[src/harness/product/knowledge_reset_recovery.py](#script-90b37d81ae863538)<br>[src/harness/product/native_profile_cli.py](#script-32ae770803ccf11b)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/server.py](#script-ddfb60c651bf6f64)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product_admin.py](#script-17e7bfa08999d30d)<br>[src/harness/product_release.py](#script-e2e0fc53c6754940).
 
-Appels via imports résolus : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/persistence/backup.py](#script-3dc10106491317a7)<br>[src/harness/persistence/migrations.py](#script-50694997e40c1ec0)<br>[src/harness/product/app.py](#script-be92ec2907d59a9c)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/connector_templates.py](#script-07c3338c65540e10)<br>[src/harness/product/gateway.py](#script-c9c16eaf918ab289)<br>[src/harness/product/knowledge_operator.py](#script-bd88c29368e1186b)<br>[src/harness/product/knowledge_reset.py](#script-ae8e530e14f5a97c)<br>[src/harness/product/knowledge_reset_recovery.py](#script-90b37d81ae863538)<br>[src/harness/product/native_profile_cli.py](#script-32ae770803ccf11b)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/server.py](#script-ddfb60c651bf6f64)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product_admin.py](#script-17e7bfa08999d30d)<br>[src/harness/product_release.py](#script-e2e0fc53c6754940).
+Appels via imports résolus : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/persistence/backup.py](#script-3dc10106491317a7)<br>[src/harness/persistence/migrations.py](#script-50694997e40c1ec0)<br>[src/harness/product/app.py](#script-be92ec2907d59a9c)<br>[src/harness/product/auth.py](#script-c269b32e648d56da)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a)<br>[src/harness/product/connector_templates.py](#script-07c3338c65540e10)<br>[src/harness/product/gateway.py](#script-c9c16eaf918ab289)<br>[src/harness/product/identity_operator.py](#script-1191cf892c171456)<br>[src/harness/product/knowledge_operator.py](#script-bd88c29368e1186b)<br>[src/harness/product/knowledge_repair.py](#script-d9d19e38450bff79)<br>[src/harness/product/knowledge_reset.py](#script-ae8e530e14f5a97c)<br>[src/harness/product/knowledge_reset_recovery.py](#script-90b37d81ae863538)<br>[src/harness/product/native_profile_cli.py](#script-32ae770803ccf11b)<br>[src/harness/product/providers.py](#script-86997b5848f54b19)<br>[src/harness/product/runtime_bridge.py](#script-09cba43e76791fbf)<br>[src/harness/product/server.py](#script-ddfb60c651bf6f64)<br>[src/harness/product/store.py](#script-f16c3bfaf11e8a77)<br>[src/harness/product_admin.py](#script-17e7bfa08999d30d)<br>[src/harness/product_release.py](#script-e2e0fc53c6754940).
 
 ## src/harness/product_release.py
 
 <a id="script-e2e0fc53c6754940"></a>
 ### `src/harness/product_release.py`
 
-Provenance : produit. Empreinte : `60680c6219138572deb271ff3b17edb1bd7045f6100c19c94525d22494961946`.
+Provenance : produit. Empreinte : `4a364462a6e46f2f996e67b68e147be88a622c913957baa3fe31baa4fa553be1`.
 
 Imports locaux : [src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/persistence/revisions.py](#script-8d9f7cb52037fe41)<br>[src/harness/product/config.py](#script-22c2678c8dd7f60a).
 
@@ -4678,11 +4831,11 @@ Imports locaux : —.
 <a id="script-7fc5a7ccd19d8510"></a>
 ### `src/harness/spreadsheets/__init__.py`
 
-Provenance : produit. Empreinte : `b564637720d1c85052c5c341107f3af21eee59541cf6459da9c2156d21486390`.
+Provenance : produit. Empreinte : `9c73a051ff33aafff54e0d56754925631c96960a9b6379f22665220c2a467fbb`.
 
-Imports locaux : [src/harness/files/errors.py](#script-53681b4cb9310eb3)<br>[src/harness/files/tabular.py](#script-896097b16ce0e019)<br>[src/harness/files/workbook_style.py](#script-34947fd73708b2d8)<br>[src/harness/spreadsheets/contracts.py](#script-b030ec5ff1edd793)<br>[src/harness/spreadsheets/tabular.py](#script-8723c4a07f6fc6cc)<br>[src/harness/spreadsheets/workbook.py](#script-461c89ceb8a988f9).
+Imports locaux : [src/harness/files/errors.py](#script-53681b4cb9310eb3)<br>[src/harness/files/tabular.py](#script-896097b16ce0e019)<br>[src/harness/files/workbook_style.py](#script-34947fd73708b2d8)<br>[src/harness/spreadsheets/contracts.py](#script-b030ec5ff1edd793)<br>[src/harness/spreadsheets/provenance.py](#script-7dff66a8fdb77961)<br>[src/harness/spreadsheets/tabular.py](#script-8723c4a07f6fc6cc)<br>[src/harness/spreadsheets/workbook.py](#script-461c89ceb8a988f9).
 
-Appels via imports résolus : [src/harness/files/tabular.py](#script-896097b16ce0e019)<br>[src/harness/files/workbook_style.py](#script-34947fd73708b2d8)<br>[src/harness/spreadsheets/contracts.py](#script-b030ec5ff1edd793)<br>[src/harness/spreadsheets/tabular.py](#script-8723c4a07f6fc6cc)<br>[src/harness/spreadsheets/workbook.py](#script-461c89ceb8a988f9).
+Appels via imports résolus : [src/harness/files/tabular.py](#script-896097b16ce0e019)<br>[src/harness/files/workbook_style.py](#script-34947fd73708b2d8)<br>[src/harness/spreadsheets/contracts.py](#script-b030ec5ff1edd793)<br>[src/harness/spreadsheets/provenance.py](#script-7dff66a8fdb77961)<br>[src/harness/spreadsheets/tabular.py](#script-8723c4a07f6fc6cc)<br>[src/harness/spreadsheets/workbook.py](#script-461c89ceb8a988f9).
 
 <a id="script-b030ec5ff1edd793"></a>
 ### `src/harness/spreadsheets/contracts.py`
@@ -4698,21 +4851,44 @@ Provenance : produit. Empreinte : `c93f970edb4d30a83f08054eb5a10278b90157f6a3a4e
 
 Imports locaux : [src/harness/results/file_relations.py](#script-3a480aca34078a65).
 
+<a id="script-e7bd19eb37c6e6d9"></a>
+### `src/harness/spreadsheets/planner.py`
+
+Provenance : produit. Empreinte : `269dd458a665662c66d743a11359c2529629a37e76272b8e32c7572213229dba`.
+
+Imports locaux : [src/harness/spreadsheets/contracts.py](#script-b030ec5ff1edd793).
+
+<a id="script-8f690b8e5e8e1ffd"></a>
+### `src/harness/spreadsheets/profiling.py`
+
+Provenance : produit. Empreinte : `00fc98ce574be36ae8cb143a7914bbaa964ebf04cf14d769e28c387306f6d0a1`.
+
+Imports locaux : —.
+
+<a id="script-7dff66a8fdb77961"></a>
+### `src/harness/spreadsheets/provenance.py`
+
+Provenance : produit. Empreinte : `c24c193fc44b152e491fb15d676ee4e9352569f2dab10a08017c2010589574ff`.
+
+Imports locaux : —.
+
 <a id="script-8723c4a07f6fc6cc"></a>
 ### `src/harness/spreadsheets/tabular.py`
 
-Provenance : produit. Empreinte : `1bb3cb4b71bc705ee737d1eae7029de939c871f86a3dbb27319be08ccf4c3588`.
+Provenance : produit. Empreinte : `7ba35319d43cd3c6095d482dbabb3685ddf3611a06aeb3432eb391d451730268`.
 
-Imports locaux : —.
+Imports locaux : [src/harness/spreadsheets/provenance.py](#script-7dff66a8fdb77961).
+
+Appels via imports résolus : [src/harness/spreadsheets/provenance.py](#script-7dff66a8fdb77961).
 
 <a id="script-461c89ceb8a988f9"></a>
 ### `src/harness/spreadsheets/workbook.py`
 
-Provenance : produit. Empreinte : `4d57e6dfcff51294a0e431c0302b8cd1f8359b844d5a61a6a8990f5e59fbd0f1`.
+Provenance : produit. Empreinte : `370352956d2402b62c5c544a6f53a52aa475a9e31c98dd12859535f75acb174d`.
 
-Imports locaux : [src/harness/spreadsheets/contracts.py](#script-b030ec5ff1edd793)<br>[src/harness/spreadsheets/tabular.py](#script-8723c4a07f6fc6cc).
+Imports locaux : [src/harness/spreadsheets/contracts.py](#script-b030ec5ff1edd793)<br>[src/harness/spreadsheets/planner.py](#script-e7bd19eb37c6e6d9)<br>[src/harness/spreadsheets/profiling.py](#script-8f690b8e5e8e1ffd)<br>[src/harness/spreadsheets/tabular.py](#script-8723c4a07f6fc6cc).
 
-Appels via imports résolus : [src/harness/spreadsheets/tabular.py](#script-8723c4a07f6fc6cc).
+Appels via imports résolus : [src/harness/spreadsheets/planner.py](#script-e7bd19eb37c6e6d9)<br>[src/harness/spreadsheets/profiling.py](#script-8f690b8e5e8e1ffd)<br>[src/harness/spreadsheets/tabular.py](#script-8723c4a07f6fc6cc).
 
 ## src/harness/sql_policy.py
 
@@ -4875,7 +5051,7 @@ Imports locaux : —.
 <a id="script-e09ccb5f31f83242"></a>
 ### `src/harness/transports/approval.py`
 
-Provenance : produit. Empreinte : `5e748c4035c3ff43454e213a7e2f397b36a9b7aeb039e560b8fff3abdbff8526`.
+Provenance : produit. Empreinte : `046cd16447894324cb5968f31d4f4260127b810b7e6a3d27d217003def42c7b8`.
 
 Imports locaux : [src/harness/core/__init__.py](#script-89ebba7c5c99225b)<br>[src/harness/core/store.py](#script-f52e82af0769c9c2).
 
@@ -4920,7 +5096,7 @@ Appels via imports résolus : [src/harness/core/registry.py](#script-a6659eccfcd
 <a id="script-891826b271c3d3f1"></a>
 ### `tools/build_demo_release.py`
 
-Provenance : opérateur. Empreinte : `448bf26e19e083bb3533563e295118548a5721739c22a414b66a43aebce783c6`.
+Provenance : opérateur. Empreinte : `2363c508f7861533e5944d1bc4a78117f9a3edc3233faabc1a6a55766b9c369e`.
 
 Imports locaux : —.
 
@@ -5047,7 +5223,7 @@ Imports locaux : —.
 <a id="script-21ec15e8712b07da"></a>
 ### `tools/permission_inventory.py`
 
-Provenance : opérateur. Empreinte : `cdf36ca9ea15d1be217c580841ba4e0331cbbc38fed06f1c510b7bdc70d47a77`.
+Provenance : opérateur. Empreinte : `b4d29f97cbef6f46e5798217ed0d4968154d15d4d109c68f29f1b28903a4a687`.
 
 Imports locaux : [src/harness/app.py](#script-7a5267f3571fc562)<br>[src/harness/config.py](#script-b6826be6fc7f4175)<br>[src/harness/knowledge/__init__.py](#script-a4b81b2445ffc0c2)<br>[src/harness/product/document_outputs.py](#script-a974f86fa337119a)<br>[src/harness/product/industrial_permissions.py](#script-06031e6a8bc844e3)<br>[src/harness/product/knowledge_capabilities.py](#script-a9e5751cfd300128)<br>[src/harness/transports/controls.py](#script-d86cfe1fd94f3926)<br>[src/harness/transports/tool_names.py](#script-697add53063956dd).
 
@@ -5110,13 +5286,13 @@ Frontières à résoudre à l’exécution : `subprocess.Popen` (ligne 90), `sub
 <a id="script-dd476fe8da4880b8"></a>
 ### `tools/qualify_methodology_behavior.py`
 
-Provenance : opérateur. Empreinte : `802161e3b03c890a9d5f575392e43801be3a0eef66af77fd758a9fed448633b5`.
+Provenance : opérateur. Empreinte : `1490a9323bb94c46c985a82eced9292dc210db897fc2f3118a13d1a7bff0bb1d`.
 
-Imports locaux : [src/harness/knowledge/identity.py](#script-2d2da87dee9a268b)<br>[src/harness/product/native_events.py](#script-8f024e4b3d3d5438)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f).
+Imports locaux : [src/harness/knowledge/identity.py](#script-2d2da87dee9a268b)<br>[src/harness/product/identity_operator.py](#script-1191cf892c171456)<br>[src/harness/product/native_events.py](#script-8f024e4b3d3d5438)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f).
 
-Appels via imports résolus : [src/harness/knowledge/identity.py](#script-2d2da87dee9a268b)<br>[src/harness/product/native_events.py](#script-8f024e4b3d3d5438)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f).
+Appels via imports résolus : [src/harness/knowledge/identity.py](#script-2d2da87dee9a268b)<br>[src/harness/product/identity_operator.py](#script-1191cf892c171456)<br>[src/harness/product/native_events.py](#script-8f024e4b3d3d5438)<br>[src/harness/relations/__init__.py](#script-c0df08460dc5e18f).
 
-Frontières à résoudre à l’exécution : `httpx.Client` (ligne 916).
+Frontières à résoudre à l’exécution : `httpx.Client` (ligne 918).
 
 <a id="script-a91ec432268278a3"></a>
 ### `tools/qualify_native_boundary.py`
@@ -5159,11 +5335,11 @@ Frontières à résoudre à l’exécution : `subprocess.run` (ligne 149), `subp
 <a id="script-a8cc8225598bd365"></a>
 ### `tools/qualify_shared_persistence.py`
 
-Provenance : opérateur. Empreinte : `1c0e537f2e4b8ad120972800740ac07f5ce4aea3407850a4e9c555b38a4f639a`.
+Provenance : opérateur. Empreinte : `9eb1346dd76c72ef66f44030924664f818c7317d87bf888b4b4860425650968d`.
 
 Imports locaux : —.
 
-Frontières à résoudre à l’exécution : `subprocess.run` (ligne 102), `subprocess.run` (ligne 118), `subprocess.run` (ligne 141).
+Frontières à résoudre à l’exécution : `subprocess.run` (ligne 106), `subprocess.run` (ligne 122), `subprocess.run` (ligne 145).
 
 <a id="script-8855f069b64c9429"></a>
 ### `tools/source_inventory.py`

@@ -286,6 +286,27 @@
   padding-right: 25px;
   overflow-wrap: anywhere;
 }
+.knowledge-certification {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.knowledge-certification > h2,
+.knowledge-certification > .modal-actions,
+.knowledge-certification > .dialog-error,
+.knowledge-certification > .alert {
+  flex-shrink: 0;
+}
+.knowledge-certification-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+.knowledge-certification-body > p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+}
 .record-status,
 .record-actions {
   display: flex;
@@ -327,6 +348,15 @@
 }
 .record-meta h3 {
   font-weight: 600;
+}
+.relation-cardinality {
+  margin-top: 24px;
+}
+.relation-cardinality h3 {
+  font-weight: 600;
+}
+.relation-cardinality summary {
+  cursor: pointer;
 }
 .preserve-whitespace {
   white-space: pre-wrap;

@@ -107,6 +107,7 @@ def test_product_config_exposes_only_business_metadata_and_scoped_reader_credent
     config = Config.load(instance.root / "config/harness.toml")
     assert list(config.sources) == ["bronze", "silver", "gold", "etl"]
     assert config.sources["silver"]["schemas"] == "accessible"
+    assert all(config.sources[name]["include_view_sql"] is True for name in manager.SQL_SOURCES)
     from types import SimpleNamespace
 
     assert config.authorization.mode == "required"
@@ -302,6 +303,28 @@ def test_reset_requires_confirmation_without_touching_pipeline_or_accounts(tmp_p
         manager.rollback(instance)
 
 
+def test_rollback_refuses_newer_identity_schema_before_stopping(tmp_path,monkeypatch):
+    import sqlite3
+    from types import SimpleNamespace
+    root=tmp_path/'installed';root.mkdir()
+    runtime=root/'product/runtime/old/bin/python';runtime.parent.mkdir(parents=True);runtime.touch()
+    state=root/'state';state.mkdir()
+    with sqlite3.connect(state/'product.sqlite3') as db:
+        db.execute('CREATE TABLE alembic_version(version_num TEXT)')
+        db.execute("INSERT INTO alembic_version VALUES('0008_product_identity')")
+    server=root/'server.json';server.write_text(json.dumps({'state':str(state)}))
+    instance=SimpleNamespace(root=root,state={'previous_pointers':{
+        'product/current-product.json':{'release':'old','state_schema':1},
+        'product/runtime/current.json':{'python':'old/bin/python'}}},
+        server_path=lambda:server,product_environment=lambda:{},
+        stop_product=lambda:pytest.fail('rollback stopped a compatible running installation'))
+    monkeypatch.setattr(manager,'load_verifier',lambda:SimpleNamespace(verify_bundle=lambda *a,**kw:{'state_schema':1}))
+    monkeypatch.setattr(manager,'run',lambda *a,**kw:'0007_previous')
+    with pytest.raises(manager.DeploymentError,match='Alembic revision'):
+        manager.rollback(instance)
+    assert not (root/'product/current-product.json').exists()
+
+
 @pytest.mark.parametrize(
     "name,kind", [("../escape", "file"), ("bin/python3.11", "symlink"), ("bin/python3.11", "duplicate")]
 )
@@ -401,6 +424,14 @@ def test_operator_bundle_roundtrip_preserves_both_recipes_and_exact_prompt_bytes
     def extracted(source,destination):
         destination.mkdir()
         (destination/'product-release.json').write_text(json.dumps(product))
+        from harness.product.documentation import DOCUMENTATION_FILES
+        for name in DOCUMENTATION_FILES:
+            target=destination/'docs'/name
+            target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(ROOT/'docs'/name,target)
+        template=destination/'product/connectors/README.md'
+        template.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(ROOT/'product/connectors/README.md',template)
         return destination
     # Core admission and interpreter packaging have independent tests. Here
     # exercise the actual operator allowlist, ZIP and distribution verifier.
@@ -410,8 +441,9 @@ def test_operator_bundle_roundtrip_preserves_both_recipes_and_exact_prompt_bytes
     receipt=builder.build(archive,output,qualification=True)
     unpacked=tmp_path/'unpacked'
     with zipfile.ZipFile(output) as packed:
-        for name in ('DEMO.md','acceptance/scenarios.json','acceptance/capabilities.json','acceptance/run.py'):
+        for name in ('acceptance/scenarios.json','acceptance/capabilities.json','acceptance/run.py'):
             assert packed.read(name)==(ROOT/'DEMO'/name).read_bytes()
+        assert packed.read('DEMO/DEMO.md')==(ROOT/'DEMO/DEMO.md').read_bytes()
         packed.extractall(unpacked)
     manifest,_=manager.verify_distribution(unpacked,qualification=True)
     assert receipt['sha256']==manager.digest(output)
@@ -633,3 +665,53 @@ def test_start_checks_live_head_before_reusing_owned_backend(tmp_path, monkeypat
     monkeypatch.setattr(manager, "health", lambda *a: True)
     with pytest.raises(manager.DeploymentError, match="could not be verified"):
         instance.start()
+
+
+@pytest.mark.parametrize('initialize',[False,True])
+def test_only_explicit_install_bootstraps_local_accounts(tmp_path,monkeypatch,initialize):
+    payload=tmp_path/'payload';payload.mkdir()
+    instance=manager.create_instance(tmp_path/'installed',payload,['docker'],manager.VERSION,8799)
+    instance.state['cycles_initialized']=True
+    commands=[]
+    monkeypatch.setattr(manager,'run',lambda command,**kwargs:commands.append([str(part) for part in command]))
+    monkeypatch.setattr(instance,'compose',lambda *args,**kwargs:None)
+    monkeypatch.setattr(instance,'operator',lambda:{'cycle':20,'status':'ready'})
+    monkeypatch.setattr(instance,'verify_pipeline_head',lambda status:None)
+    monkeypatch.setattr(instance,'configure_product',lambda:manager.atomic_json(instance.server_path(),{'state':str(instance.root/'config/state/product')}))
+    monkeypatch.setattr(instance,'catalog_status',lambda **kwargs:{'ready':True})
+    monkeypatch.setattr(instance,'python',lambda:Path('/private/runtime/python'))
+    monkeypatch.setattr(instance,'product_environment',lambda:{})
+    monkeypatch.setattr(instance,'start_product',lambda:None)
+    assert instance.start(initialize=initialize)['status']=='running'
+    bootstrap=[command for command in commands if 'bootstrap-demo-accounts' in command]
+    assert len(bootstrap)==int(initialize)
+    if bootstrap:
+        assert '--confirm-private-demo' in bootstrap[0] and '--quiescent' in bootstrap[0]
+        assert '1234' not in ' '.join(bootstrap[0])
+
+
+@pytest.mark.parametrize('failure',[None,'backup','migrate-state'])
+def test_upgrade_backs_up_before_migration_and_never_seeds_after_failure(tmp_path,monkeypatch,failure):
+    payload=tmp_path/'payload';payload.mkdir()
+    instance=manager.create_instance(tmp_path/'installed',payload,['docker'],manager.VERSION,8799)
+    state=instance.root/'config/state/product';state.mkdir(parents=True)
+    (state/'product.sqlite3').write_bytes(b'existing protected authority')
+    manager.atomic_json(instance.server_path(),{'state':str(state)})
+    monkeypatch.setattr(instance,'python',lambda:Path('/private/runtime/python'))
+    monkeypatch.setattr(instance,'product_environment',lambda:{})
+    commands=[]
+    def run(command,**kwargs):
+        operation=command[5]
+        commands.append(operation)
+        if operation==failure:raise manager.DeploymentError('fixture operation failed')
+    monkeypatch.setattr(manager,'run',run)
+    if failure:
+        with pytest.raises(manager.DeploymentError):instance.prepare_product_identity()
+        assert commands==(['backup'] if failure=='backup' else ['backup','migrate-state'])
+        assert instance.state['identity_upgrade']['status']=='failed'
+    else:
+        instance.prepare_product_identity()
+        assert commands==['backup','migrate-state','bootstrap-demo-accounts']
+        assert instance.state['identity_upgrade']['status']=='ready'
+    assert str(instance.root/'backups') in instance.state['identity_upgrade']['backup']
+    assert (state/'product.sqlite3').read_bytes()==b'existing protected authority'

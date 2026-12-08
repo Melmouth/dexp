@@ -10,6 +10,8 @@ import sys
 def main(argv=None, *, connector_registry=None) -> int:
     parser = argparse.ArgumentParser(prog='harness-product', description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
+    from harness.product.identity_operator import add_arguments as identity_arguments, COMMANDS as IDENTITY_COMMANDS
+    identity_arguments(commands)
     commands.add_parser('manifest', help='Read canonical versions and release limitations')
     serve = commands.add_parser('serve', help='Start product services using explicit operator configuration')
     serve.add_argument('--config', type=Path, required=True)
@@ -30,6 +32,17 @@ def main(argv=None, *, connector_registry=None) -> int:
         command.add_argument('--config',type=Path,required=True)
     migration=commands.add_parser('migrate-state',help='Explicitly install PostgreSQL product/workspace schemas; no source or model access')
     migration.add_argument('--config',type=Path,required=True)
+    repair = commands.add_parser('repair-knowledge-audiences',
+        help='Preview explicit certified KM audience repairs; apply only with stopped writers and a new backup')
+    repair.add_argument('--config', type=Path, required=True)
+    repair.add_argument('--workspace-id', required=True)
+    repair.add_argument('--actor-user-id', required=True, help='Existing human with knowledge review and policy permissions')
+    repair.add_argument('--plan', type=Path, required=True, help='Exact IDs, version/state revisions and explicit consultation/exploitation policy')
+    repair.add_argument('--apply', action='store_true', help='Apply the reviewed plan; otherwise only inspect it')
+    repair.add_argument('--quiescent', action='store_true', help='Confirm every state writer is stopped')
+    repair.add_argument('--backup-output', type=Path, help='New complete backup directory; required before a mutation')
+    repair.add_argument('--idempotency-key', default='', help='Stable key for exact resumable policy commands')
+    repair.add_argument('--binary-dir', type=Path, help='PostgreSQL client executable directory for the backup')
     for name in ('knowledge-inventory','migrate-knowledge'):
         command=commands.add_parser(name,help='Inspect or explicitly adopt retained knowledge without contacting sources or models')
         command.add_argument('--config',type=Path,required=True)
@@ -137,7 +150,10 @@ def main(argv=None, *, connector_registry=None) -> int:
         from harness.product_release import (
             activate_bundle, backup_config_state, backup_state, product_manifest, restore_state, verify_bundle,
         )
-        if args.command == 'manifest':
+        if args.command in IDENTITY_COMMANDS:
+            from harness.product.identity_operator import execute
+            result=execute(args)
+        elif args.command == 'manifest':
             result = product_manifest()
         elif args.command == 'prepare-workspace':
             from harness.product.connector_templates import prepare_from_arguments
@@ -153,6 +169,12 @@ def main(argv=None, *, connector_registry=None) -> int:
         elif args.command=='discover-gateway-models':
             from harness.product.gateway import discover_gateway_models
             result=discover_gateway_models(args.config)
+        elif args.command == 'repair-knowledge-audiences':
+            from harness.product.knowledge_repair import read_plan, repair_audiences
+            result = repair_audiences(args.config, args.workspace_id, actor_id=args.actor_user_id,
+                plan=read_plan(args.plan), apply=args.apply, quiescent=args.quiescent,
+                backup_output=args.backup_output, idempotency_key=args.idempotency_key,
+                binary_dir=args.binary_dir, connector_registry=connector_registry)
         elif args.command in ('knowledge-inventory','migrate-knowledge'):
             from harness.product.knowledge_operator import migrate_knowledge
             options={'operator_id':args.operator_id,'inventory_only':args.command=='knowledge-inventory',
@@ -281,7 +303,8 @@ def main(argv=None, *, connector_registry=None) -> int:
                 run_product_server(create_product_app(config,connector_registry=connector_registry),host=config.host,port=config.port)
                 return 0
             from harness.product.auth import OIDCAuthenticator
-            OIDCAuthenticator(config)
+            if config.authentication_mode=='oidc':
+                OIDCAuthenticator(config)
             from harness.product.providers import ProviderManager
             from harness.config import Config
             manager = ProviderManager.from_file(config.provider_config) if config.provider_config else ProviderManager()
@@ -343,9 +366,10 @@ def main(argv=None, *, connector_registry=None) -> int:
         # configuration or an exception which may include its secret-bearing URL.
         from harness.product_release import ProductReleaseError
         detail = str(exc) if isinstance(exc, ProductReleaseError) else 'Check local configuration and operator diagnostics.'
-        if args.command == 'reset-knowledge':
+        if args.command in ('reset-knowledge', 'repair-knowledge-audiences'):
+            from harness.knowledge import KnowledgeError
             from harness.product.store import ProductError
-            if isinstance(exc, ProductError):
+            if isinstance(exc, (ProductError, KnowledgeError)):
                 detail = exc.code + ': ' + exc.message
         print('Product operation failed (' + type(exc).__name__ + '). ' + detail,
               file=sys.stderr)

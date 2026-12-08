@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import hashlib
 import json
 
 from harness.data.sources import parse_resource, resource_id
+from harness.graph.signals import SIGNAL_KEY, validate_expressions
 from harness.knowledge import knowledge_scope
 from harness.transports.tool_names import public_capabilities
 
@@ -115,6 +117,39 @@ def _action(available, name, arguments, purpose, **extra):
         if name in available
         else None
     )
+
+
+def _operation_sql(properties):
+    """Choose an explicitly identified result, never an arbitrary SQL property.
+
+    The review currently maps one statement to an operation's outputs. Multiple
+    result expressions need an output mapping before that inference is sound.
+    Their complete SQL remains available through the existing inspection tools.
+    """
+    if SIGNAL_KEY in properties and "expressions" in properties:
+        try:
+            expressions = validate_expressions(properties["expressions"])
+        except ValueError:
+            return {"review_issue": "invalid_sql_expressions"}
+        sql = [(index, item) for index, item in enumerate(expressions) if item["language"] == "sql"]
+        results = [(index, item) for index, item in sql if item.get("role") == "result"]
+        if len(results) > 1:
+            return {"review_issue": "multiple_result_expressions_unmapped"}
+        if not results:
+            return {"review_issue": "sql_result_role_unconfirmed"} if sql else None
+        index, item = results[0]
+        return {
+            "expression": item["expression"],
+            "expression_selection": {
+                "expression_index": index,
+                "expression_sha256": hashlib.sha256(item["expression"].encode()).hexdigest(),
+                **{key: item[key] for key in ("name", "source_ref") if key in item},
+            },
+        }
+    expression = properties.get("expression")
+    if isinstance(expression, str) and properties.get("language") == "sql":
+        return {"expression": expression}
+    return None
 
 
 class CatalogEvidence:
@@ -307,12 +342,16 @@ class CatalogEvidence:
                 for node in nodes:
                     value = json.loads(node["payload_json"])
                     properties = value.get("properties", {})
-                    expression = properties.get("expression")
-                    if not isinstance(expression, str) or properties.get("language") != "sql":
+                    selected = _operation_sql(properties)
+                    if selected is None:
                         continue
-                    candidate = {**dict(node), "expression": expression, "properties": properties}
+                    candidate = {**dict(node), **selected, "properties": properties}
                     previous = self.operations.get(node["id"])
-                    if previous is not None and previous["expression"] != expression:
+                    if previous is not None and (
+                        previous.get("conflict")
+                        or any(previous.get(key) != selected.get(key)
+                               for key in ("expression", "expression_selection", "review_issue"))
+                    ):
                         self.operations[node["id"]] = {"conflict": True, "id": node["id"]}
                     elif previous is None:
                         self.operations[node["id"]] = candidate
@@ -327,7 +366,7 @@ class CatalogEvidence:
             self.related.update(operation_visible)
             exact(operation_visible)
             for operation in list(self.operations.values())[:MAX_OPERATIONS]:
-                if not operation.get("conflict"):
+                if not operation.get("conflict") and not operation.get("review_issue"):
                     coordinates(operation["expression"], self.dialect(operation))
             coordinates_by_uri = {}
             for uri, row in self.datasets.items():
@@ -666,17 +705,35 @@ def build_review(authority, binding, name, arguments, result, ctx, *, can_propos
     ):
         operations = sorted(evidence.operations.values(),key=lambda item:(item['id'] not in focus_operations,item['id']))
         for operation in operations[:MAX_OPERATIONS]:
-            if operation.get("conflict"):
-                frontier.append({"operation": operation["id"], "reason": "conflicting_sql_observations"})
+            issue = operation.get("review_issue") or (
+                "conflicting_sql_observations" if operation.get("conflict") else None
+            )
+            if issue:
+                frontier.append({"operation": operation["id"], "reason": issue})
                 continue
+            provenance_ref = operation["id"] + "@" + operation["snapshot_id"]
+            selection = operation.get("expression_selection")
+            if selection:
+                provenance_ref += (
+                    f":expressions:{selection['expression_index']}"
+                    f":sha256:{selection['expression_sha256']}"
+                )
             observed, limits = observe_joins(
                 operation["expression"],
                 tables=evidence.tables,
                 columns=evidence.columns,
                 dialect=evidence.dialect(operation),
                 operation=operation["id"],
-                provenance_ref=operation["id"] + "@" + operation["snapshot_id"],
+                provenance_ref=provenance_ref,
             )
+            if selection:
+                for relation in observed:
+                    relation["expression_selection"] = {
+                        **selection,
+                        "connector": operation["connector"],
+                        "snapshot_id": operation["snapshot_id"],
+                        "observed_at": operation["observed_at"],
+                    }
             for reason in limits:
                 frontier.append({"operation": operation["id"], "reason": reason})
             relations.extend(observed)

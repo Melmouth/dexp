@@ -16,7 +16,7 @@ ferme pas le serveur. Les sources et l'ETL restent exploités par le client.
 - SQLite reste disponible en mode local, avec un seul processus propriétaire.
 - Le paquet verrouille SQLAlchemy, Alembic et leurs dépendances. Ne pas les mettre
   à jour séparément du runtime qualifié.
-- DNS/TLS, proxy, IdP OIDC et groupes d'accès définis avec l'équipe IT.
+- DNS/TLS et proxy définis avec l'équipe IT ; comptes locaux ou IdP OIDC et groupes d'accès explicitement choisis.
 - Sources et artefacts configurables selon [CONNECTORS.md](CONNECTORS.md).
 - Pour le natif : binaire officiel qualifié et compte privé par utilisateur.
 - Pour les API : endpoint approuvé, protocole, modèles et références de secrets explicites.
@@ -91,6 +91,13 @@ Les API partagent le même état, la même clé de chiffrement et le même tenan
 le poste serveur qui possède le SDK et ses credentials ; une API ne déplace pas
 cette identité. Les fichiers privés doivent retrouver leurs marqueurs d’identité
 sur chaque réplique concernée. Les homes natifs restent privés à leur hôte.
+
+Définir `authentication_mode` avant le premier démarrage. En mode `local`,
+préparer les comptes et le premier administrateur hors HTTP ; en mode `oidc`,
+qualifier l'IdP et ses mappings. Les utilisateurs de démonstration ne sont jamais
+créés par l'installateur produit client. Une migration de mode sur un état existant
+exige sauvegarde, mappings et validation avant activation ; voir
+[Exploitation](OPERATIONS.md#changer-de-mode-didentité).
 
 Remplacer les domaines `.invalid` et configurer les accès selon
 [ACCESS.md](ACCESS.md). Définir `static_root` vers le dossier `web` de la release

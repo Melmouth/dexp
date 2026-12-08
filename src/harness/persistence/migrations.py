@@ -184,7 +184,7 @@ def import_sqlite(source,target,*,actor_mapping=None,dry_run=False,object_backen
         raise ValueError('Actor mapping must be explicit and injective; merged private identities require a separate reviewed migration')
     receipt=[]
     import_id=uuid4().hex
-    quarantined={'private_auth_state','provider_logins','native_account_leases','native_session_state','native_login_dispatch','task_dispatch','runtime_scopes','provider_accounts'}
+    quarantined={'local_auth_tokens','private_auth_state','provider_logins','native_account_leases','native_session_state','native_login_dispatch','task_dispatch','runtime_scopes','provider_accounts'}
     with closing(sqlite3.connect(source.as_uri()+'?mode=ro',uri=True)) as old,migration_context(),closing(connect(target)) as new:
         # Exact SQLite engine metadata, never broad name heuristics: a client
         # table called customer_data is authoritative, not an FTS shadow.
@@ -229,7 +229,7 @@ def import_sqlite(source,target,*,actor_mapping=None,dry_run=False,object_backen
                         if len(value)!=item['bytes'] or hashlib.sha256(value).hexdigest()!=item['sha256']:
                             raise ValueError('Imported artifact bytes do not match their immutable metadata')
                 if table in quarantined:
-                    if table!='private_auth_state':
+                    if table not in {'private_auth_state','local_auth_tokens'}:
                         for ordinal,row in enumerate(rows):
                             new.execute('INSERT INTO state_import_quarantine VALUES(?,?,?,?,?)',
                                 (import_id,table,ordinal,'Requires explicit readmission; never resumed by import',json.dumps(dict(zip(columns,row)),sort_keys=True)))
@@ -304,11 +304,20 @@ def plan_sqlite_import(source,target,*,actor_mapping=None):
     actors=set();inventory=[];objects=0
     from .revisions import INFRASTRUCTURE
     with closing(sqlite3.connect(source.as_uri()+'?mode=ro',uri=True)) as db:
+        identity_tables={row[0] for row in db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('product_identities','authz_users')")}
+        has_identity_authority=any(db.execute('SELECT 1 FROM "'+table+'" LIMIT 1').fetchone()
+                                   for table in identity_tables)
+        if has_identity_authority and any(previous!=current for previous,current in mapping.items()):
+            raise ValueError('Persisted product identities must retain their user_id during import; '
+                             'use explicit OIDC identity links to change the login provider')
         for schema,table,kind,*_ in db.execute('PRAGMA table_list'):
             if schema!='main' or kind!='table' or table.startswith('sqlite_') or table in INFRASTRUCTURE:continue
             columns={row[1] for row in db.execute('PRAGMA table_xinfo("'+table+'")')}
             count=db.execute('SELECT count(*) FROM "'+table+'"').fetchone()[0]
             inventory.append({'table':table,'rows':count})
+            if table=='authz_users':
+                actors.update(row[0] for row in db.execute('SELECT id FROM authz_users'))
             for column in {'user_id','actor_user_id','owner_user_id'} & columns:
                 if table not in {'collab_audit_events','provider_registry_audit'}:
                     actors.update(row[0] for row in db.execute('SELECT DISTINCT "'+column+'" FROM "'+table+'" WHERE "'+column+'" IS NOT NULL') if row[0])

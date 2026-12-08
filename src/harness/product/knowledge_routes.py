@@ -27,6 +27,7 @@ class DecisionCommand(VersionCommand):
 class CertificationCommand(VersionCommand):
     decision: Literal['certify', 'reject', 'withdraw'] = Field(default='certify', validation_alias=AliasChoices('decision', 'action'))
     reason: str = Field(default='', max_length=4096)
+    policy: dict[str, list[str]] | None = None
 
 
 class PolicyCommand(VersionCommand):
@@ -38,6 +39,15 @@ class CorrectionCommand(VersionCommand):
 
 
 def mount_knowledge_routes(app, authority, principal, verify_callback):
+    def human_result(workspace_id, context, result):
+        if result.get('replayed'):
+            # Receipts remain immutable idempotency evidence, never a stale
+            # certification or audience to put back on the user's screen.
+            with knowledge_scope(context):
+                current = authority.service(workspace_id).get(result['id'], version_id=result['version_id'], context=context)
+            result = dict(current, replayed=True)
+        return {'item': authority.decorate(result, context)}
+
     @app.exception_handler(KnowledgeError)
     async def knowledge_error(_request: Request, error: KnowledgeError):
         return JSONResponse(status_code=error.status,
@@ -80,7 +90,7 @@ def mount_knowledge_routes(app, authority, principal, verify_callback):
         with knowledge_scope(context):
             result = authority.service(workspace_id).decide(item_id, **body.model_dump(), context=context)
         authority.flush(context)
-        return {'item': authority.decorate(result, context)}
+        return human_result(workspace_id, context, result)
 
     @app.post('/api/v1/workspaces/{workspace_id}/knowledge/{item_id}/certification')
     def certify(workspace_id: str, item_id: str, body: CertificationCommand, user=Depends(principal)):
@@ -88,7 +98,7 @@ def mount_knowledge_routes(app, authority, principal, verify_callback):
         with knowledge_scope(context):
             result = authority.service(workspace_id).certify(item_id, **body.model_dump(), context=context)
         authority.flush(context)
-        return {'item': authority.decorate(result, context)}
+        return human_result(workspace_id, context, result)
 
     @app.put('/api/v1/workspaces/{workspace_id}/knowledge/{item_id}/policy')
     def policy(workspace_id: str, item_id: str, body: PolicyCommand, user=Depends(principal)):
@@ -96,7 +106,7 @@ def mount_knowledge_routes(app, authority, principal, verify_callback):
         with knowledge_scope(context):
             result = authority.service(workspace_id).change_policy(item_id, **body.model_dump(), context=context)
         authority.flush(context)
-        return {'item': authority.decorate(result, context)}
+        return human_result(workspace_id, context, result)
 
     @app.post('/api/v1/workspaces/{workspace_id}/knowledge/{item_id}/correction')
     def correction(workspace_id: str, item_id: str, body: CorrectionCommand, user=Depends(principal)):
@@ -104,7 +114,7 @@ def mount_knowledge_routes(app, authority, principal, verify_callback):
         with knowledge_scope(context):
             result = authority.service(workspace_id).request_correction(item_id, **body.model_dump(), context=context)
         authority.flush(context)
-        return {'item': authority.decorate(result, context)}
+        return human_result(workspace_id, context, result)
 
     @app.post('/api/v1/workspaces/{workspace_id}/knowledge/{item_id}/verify')
     async def verify(workspace_id: str, item_id: str, body: VersionCommand, user=Depends(principal)):

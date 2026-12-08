@@ -232,6 +232,79 @@ test("a response from the previous presentation identity cannot be committed", a
   );
 });
 
+test("identity invalidation aborts pending HTTP and converts its failure to a stale response", async () => {
+  let observed: AbortSignal | undefined;
+  const client = new ProductClient("", async (_url, init) => {
+    observed = init?.signal as AbortSignal;
+    return new Promise<Response>((_resolve, reject) => {
+      observed!.addEventListener(
+        "abort",
+        () => reject(new DOMException("aborted", "AbortError")),
+        { once: true },
+      );
+    });
+  });
+  const pending = client.request("/api/v1/sessions");
+  client.invalidatePresentation();
+  assert.equal(observed?.aborted, true);
+  await assert.rejects(pending, StalePresentationResponse);
+});
+
+test("requests bind the authenticated presentation while identity probes remain readable", async () => {
+  const calls: { path: string; headers: Record<string, string> }[] = [];
+  const client = new ProductClient("", async (path, init) => {
+    calls.push({
+      path: String(path),
+      headers: init?.headers as Record<string, string>,
+    });
+    return new Response("{}");
+  });
+  client.setIdentity({ user_id: "alice", tenant_id: "tenant-a" });
+  await client.request("/api/v1/sessions");
+  await client.request("/api/v1/me");
+  await client.request("/api/v1/status");
+  await client.request("/auth/logout", { method: "POST" });
+  assert.equal(calls[0].headers["X-Harness-Actor"], "alice");
+  assert.equal(calls[0].headers["X-Harness-Tenant"], "tenant-a");
+  for (const call of calls.slice(1))
+    assert.equal(call.headers["X-Harness-Actor"], undefined);
+  client.invalidatePresentation();
+  client.setIdentity({ user_id: "bob", tenant_id: "tenant-b" });
+  await client.request("/api/v1/sessions");
+  assert.equal(calls[4].headers["X-Harness-Actor"], "bob");
+  assert.equal(calls[0].headers["X-Harness-Actor"], "alice");
+});
+
+test("an idle SSE reader is closed immediately when the account changes", async () => {
+  let connected!: () => void;
+  let cancelled = false;
+  const ready = new Promise<void>((resolve) => {
+    connected = resolve;
+  });
+  const client = new ProductClient(
+    "",
+    async () =>
+      new Response(
+        new ReadableStream({
+          cancel() {
+            cancelled = true;
+          },
+        }),
+      ),
+  );
+  const pending = client.events(
+    "private-session",
+    0,
+    () => assert.fail("stale event"),
+    new AbortController().signal,
+    connected,
+  );
+  await ready;
+  client.invalidatePresentation();
+  await pending;
+  assert.equal(cancelled, true);
+});
+
 test("closed-contract validation failures remain actionable without displaying rejected input", async () => {
   const client = new ProductClient(
     "",

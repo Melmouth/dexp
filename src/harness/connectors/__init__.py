@@ -32,11 +32,12 @@ def _validate_sql(name, settings):
         "schema",
         "schema_sources",
         "schemas",
+        "include_view_sql",
         "relation_timeout_seconds",
         "temporal_timezone",
     }:
         raise ValueError(
-            "Unknown SQL source setting; expected driver, location, schema, schemas, schema_sources, relation_timeout_seconds or temporal_timezone"
+            "Unknown SQL source setting; expected driver, location, schema, schemas, schema_sources, include_view_sql, relation_timeout_seconds or temporal_timezone"
         )
     location = settings.get("location")
     if not isinstance(location, str) or not location.strip() or "\x00" in location:
@@ -48,6 +49,11 @@ def _validate_sql(name, settings):
         raise ValueError("Source schema must be a string without NUL characters")
     if settings["driver"] == "sqlite" and schema not in ("", "main"):
         raise ValueError("SQLite sources expose only the main schema")
+    include_view_sql = settings.get('include_view_sql', False)
+    if type(include_view_sql) is not bool:
+        raise ValueError('include_view_sql must be a boolean')
+    if include_view_sql and settings['driver'] != 'postgres':
+        raise ValueError('include_view_sql is only supported for PostgreSQL')
     namespaces = settings.get('schemas')
     if 'schemas' in settings:
         if namespaces == 'accessible' and settings['driver'] == 'postgres':
@@ -95,6 +101,7 @@ def _sql_factory(name, settings, workspace):
         ),
         schema_sources=settings.get("schema_sources"),
         schemas=settings.get("schemas"),
+        include_view_sql=settings.get("include_view_sql", False),
     )
 
 

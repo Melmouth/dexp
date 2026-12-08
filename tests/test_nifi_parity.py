@@ -247,12 +247,28 @@ def test_conflicting_duplicate_native_identifier_is_not_silently_merged(tmp_path
         connector(tmp_path, payload).discover()
 
 
-def test_actual_mcp_read_observes_fresh_nifi_signal_without_publishing_and_never_falls_back_on_error(tmp_path):
+def test_actual_mcp_read_observes_fresh_nifi_signal_without_publishing_and_never_falls_back_on_error(tmp_path, monkeypatch):
     """A loopback-only source exercises transport -> connector -> core -> named MCP."""
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     import threading
+    from datetime import datetime, timedelta, timezone
+    from itertools import count
     from urllib.parse import urlsplit
     from starlette.testclient import TestClient
+
+    # Keep these sequential synthetic observations independent of host clock
+    # corrections; the real connector, HTTP transport and graph guards still run.
+    anchor, observations = datetime.now(timezone.utc), count()
+    class ObservationClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            value = anchor + timedelta(microseconds=next(observations))
+            return value.astimezone(tz or timezone.utc)
+    monkeypatch.setattr('harness.connectors.nifi.datetime', ObservationClock)
+    # The collection window and its producer must share the fixture clock.
+    # Otherwise a slow/parallel run makes the synthetic observation appear
+    # older than the real window, correctly tripping the freshness guard.
+    monkeypatch.setattr('harness.data.observations.datetime', ObservationClock)
 
     payload = json.loads(FIXTURE.read_text())
     groups = {}

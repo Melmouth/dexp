@@ -20,6 +20,7 @@ class DocumentExecution:
             raise ValueError("Unknown spreadsheet semantics")
         self.payload = None
         self.failure = None
+        self.backend_diagnostic = None
         self.query_receipt = None
         self.executed_operations = None
         self.sources = []
@@ -93,11 +94,28 @@ class DocumentExecution:
                 timeout=timeout,
             )
         except subprocess.TimeoutExpired:
+            self.backend_diagnostic = {"schema_version": 1, "component": "document_worker",
+                "command": command, "reason": "timeout", "timeout_seconds": timeout}
             return fail("FILE_TIMEOUT", "Le traitement du document a dépassé le délai admis.")
-        except OSError:
+        except OSError as error:
+            self.backend_diagnostic = {"schema_version": 1, "component": "document_worker",
+                "command": command, "reason": "launch_failed", "exception_type": type(error).__name__}
             return fail("FILE_WORKER_UNAVAILABLE", "Le moteur de documents est indisponible.")
+        stdout, stderr = process.stdout or "", getattr(process, "stderr", "") or ""
+        # Operator diagnostics exclude cell contents, command arguments and raw
+        # stderr. Preserve exit/resource evidence without exposing document data.
+        self.backend_diagnostic = {"schema_version": 1, "component": "document_worker",
+            "command": command, "returncode": process.returncode,
+            "stdout_bytes": len(stdout.encode('utf-8')), "stderr_bytes": len(stderr.encode('utf-8')),
+            "stderr_sha256": hashlib.sha256(stderr.encode('utf-8')).hexdigest()}
+        exceptions = re.findall(r'(?m)^([A-Za-z][A-Za-z0-9_]*(?:Error|Exception))(?::|$)', stderr)
+        if exceptions:
+            self.backend_diagnostic['exception_type'] = exceptions[-1][:80]
+        if process.returncode < 0:
+            self.backend_diagnostic['signal'] = -process.returncode
+            return fail("FILE_WORKER_TERMINATED", "Le moteur de documents a été interrompu avant de confirmer le résultat.")
         try:
-            payload = json.loads(process.stdout)
+            payload = json.loads(stdout)
             if (not isinstance(payload, dict) or type(payload.get("ok")) is not bool
                     or payload.get("command") != command):
                 raise ValueError()
@@ -112,6 +130,14 @@ class DocumentExecution:
                     or any(ord(char) < 32 or ord(char) == 127 for char in error["message"])
                 ):
                     raise ValueError("Invalid file error receipt")
+                diagnostic = payload.get('_worker_diagnostic')
+                if isinstance(diagnostic, dict):
+                    exception = diagnostic.get('exception_type')
+                    limit = diagnostic.get('memory_limit_bytes')
+                    if isinstance(exception, str) and re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,79}', exception):
+                        self.backend_diagnostic['exception_type'] = exception
+                    if type(limit) is int and limit >= 0:
+                        self.backend_diagnostic['memory_limit_bytes'] = limit
                 return fail(error["code"], error["message"])
             if (
                 process.returncode
@@ -121,6 +147,7 @@ class DocumentExecution:
             ):
                 raise ValueError()
             self.payload = payload
+            self.backend_diagnostic = None
             return (
                 json.dumps(payload["data"], ensure_ascii=False, indent=2)
                 + "\n\nmeta: "

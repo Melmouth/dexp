@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 
-HEAD = '0007_knowledge_retention'
+HEAD = '0008_product_identity'
 INFRASTRUCTURE = frozenset({'harness_state_migrations', 'alembic_version',
     'harness_schema_contracts', 'state_import_provenance', 'state_import_quarantine'})
 
@@ -66,6 +66,10 @@ def contract_for(target):
     content['knowledge_retention'] = [
         hashlib.sha256((migration_root / name).read_bytes()).hexdigest()
         for name in ('versions/0007_knowledge_retention.py', 'retention_0007.py', 'fence_0007.py')
+    ]
+    content['product_identity'] = [
+        hashlib.sha256((migration_root / name).read_bytes()).hexdigest()
+        for name in ('versions/0008_product_identity.py', 'identity_0008.py', 'fence_0008.py')
     ]
     return (hashlib.sha256(target.settings.namespace.encode()).hexdigest(),
             target.logical_name,

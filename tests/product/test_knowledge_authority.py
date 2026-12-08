@@ -1,5 +1,7 @@
 """Real local product/catalogue contracts for privacy and outbox reconciliation."""
 from types import SimpleNamespace
+from datetime import datetime, timedelta, timezone
+from itertools import count
 import json
 import sqlite3
 import os
@@ -17,7 +19,13 @@ from harness.product.store import ProductError, ProductStore
 
 
 @pytest.fixture(params=['sqlite', 'postgres'])
-def system(tmp_path, request):
+def system(tmp_path, request, monkeypatch):
+    # Synthetic observations are ordered by the fixture, independently of host
+    # clock corrections. Production still rejects observations going backwards.
+    observation_start = datetime.now(timezone.utc)
+    observations = count()
+    monkeypatch.setattr('harness.connectors.sql.utc_now', lambda:
+        (observation_start + timedelta(microseconds=next(observations))).isoformat())
     settings = None
     if request.param == 'postgres':
         if not os.environ.get('HARNESS_PERSISTENCE_TEST_DSN'):
@@ -186,7 +194,7 @@ def test_context_uses_current_source_grants_and_never_accepts_steward_as_request
     assert authority.service('space').list(context=authority.context('alice', 'space'))['total'] == 0
 
 
-def test_review_right_cannot_lend_a_private_or_certified_history(system):
+def test_review_right_cannot_lend_private_history_or_contribution_rights(system):
     authority, store, _, binding = system
     with store.db() as db:
         db.execute("UPDATE authz_assignments SET profile_ids='[\"viewer\",\"steward\"]' WHERE workspace_id='space' AND user_id='steward'")
@@ -199,8 +207,9 @@ def test_review_right_cannot_lend_a_private_or_certified_history(system):
         authority.authorize_share(binding['session_id'], 'alice', 'steward')
     authority.service('space').certify(item['id'], expected_revision=item['state_revision'],
         idempotency_key='certify', context=authority.context('steward', 'space'))
+    assert authority.authorize_share(binding['session_id'], 'alice', 'steward', role='reader')['authorized']
     with pytest.raises(ProductError):
-        authority.authorize_share(binding['session_id'], 'alice', 'steward')
+        authority.authorize_share(binding['session_id'], 'alice', 'steward', role='contributor')
 
 
 def test_shared_model_read_checks_every_current_recipient_before_enrichment(system):

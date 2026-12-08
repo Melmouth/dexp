@@ -273,7 +273,17 @@ export const MessagesTimeline = memo(function MessagesTimeline({
               className="mx-auto w-full max-w-(--chat-content-max-width) px-4 py-2"
               data-activity-group={item.kind === "work" ? item.id : undefined}
             >
-              {item.kind === "work" ? (
+              {item.kind === "incident" ? (
+                <div
+                  className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-sm"
+                  role="status"
+                >
+                  <span className="font-medium">Appel non exécuté.</span>{" "}
+                  {item.activity.error_code === "context_result_budget_exceeded"
+                    ? "La préparation du contexte a empêché cet appel."
+                    : "Le service a refusé cet appel avant son exécution."}
+                </div>
+              ) : item.kind === "work" ? (
                 <WorkLogBlock>
                   <WorkLogButton
                     aria-expanded={expanded.has(item.id)}

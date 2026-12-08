@@ -9,9 +9,10 @@ from __future__ import annotations
 from bisect import bisect_right
 from copy import copy, deepcopy
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal, localcontext
 import csv
+import hashlib
 import io
 import json
 import math
@@ -19,15 +20,17 @@ import os
 from pathlib import Path
 import re
 import tempfile
+from types import SimpleNamespace
 import warnings
 import zipfile
 from xml.etree import ElementTree
 
 
 class WorkbookError(ValueError):
-    def __init__(self, code, message, *, operation_index=None):
+    def __init__(self, code, message, *, operation_index=None, operation_range=None, sheet_name=None):
         self.code, self.message = code, message
         self.operation_index = operation_index
+        self.operation_range, self.sheet_name = operation_range, sheet_name
         super().__init__(message)
 
 
@@ -360,15 +363,17 @@ def _remap_formula(
 
 def _copy_cell(source, target, *, value=None, given=False, formula=None):
     value = value if given else source.value
+    source_value, source_type = source.value, source.data_type
+    source_style = copy(source._style) if source.has_style else None
     _literal(target, value)
     value_format = target.number_format
-    is_formula = source.data_type == "f" if formula is None else formula
+    is_formula = source_type == "f" if formula is None else formula
     if isinstance(value, str):
         target.data_type = (
-            "f" if is_formula else ("e" if source.data_type == "e" and value == source.value else "s")
+            "f" if is_formula else ("e" if source_type == "e" and value == source_value else "s")
         )
-    if source.has_style:
-        target._style = copy(source._style)
+    if source_style is not None:
+        target._style = source_style
         # A cast from text/numeric data to a calendar value needs its date
         # format too: restoring an old General/text style writes an Excel
         # serial that a fresh reader can no longer identify as a date.
@@ -377,6 +382,10 @@ def _copy_cell(source, target, *, value=None, given=False, formula=None):
 
             if not is_date_format(target.number_format):
                 target.number_format = value_format
+    if source is target:
+        # A topology-preserving edit already owns these exact decorations.
+        # Recopying their proxies hundreds of thousands of times adds no state.
+        return
     if source.hyperlink:
         target._hyperlink = copy(source.hyperlink)
         target._hyperlink.ref = target.coordinate
@@ -386,8 +395,7 @@ def _copy_cell(source, target, *, value=None, given=False, formula=None):
         target.protection = copy(source.protection)
 
 
-def _literal(cell, value):
-    excel = getattr(cell.parent.parent, "_excel_output", True)
+def _validate_literal(value, *, excel=True):
     if excel and isinstance(value, datetime) and value.tzinfo is not None:
         _fail(
             "timezone_not_supported",
@@ -426,6 +434,8 @@ def _literal(cell, value):
             "excel_precision_limit",
             "Ce nombre entier dépasse la précision Excel ; conservez-le explicitement en texte.",
         )
+def _literal(cell, value):
+    _validate_literal(value, excel=getattr(cell.parent.parent, "_excel_output", True))
     cell.value = value
     if isinstance(value, str):
         cell.data_type = "s"
@@ -687,8 +697,19 @@ def _unique_table(book, name):
     return candidate
 
 
-def _copy_sheet(book, source, name, index=None, *, values_only=False):
+def _copy_sheet(book, source, name, index=None, *, values_only=False, limits=None):
     _title(name, existing=book.sheetnames)
+    bounds = _limits(limits)
+    if index is not None:
+        _index(index, len(book.worksheets))
+    if len(book.worksheets) >= bounds["max_sheets"]:
+        _fail("workbook_sheet_limit", "La copie dépasserait le nombre d’onglets admis.")
+    extra_cells = (sum(cell.value is not None for cell in source._cells.values())
+                   if values_only else len(source._cells))
+    if sum(len(ws._cells) for ws in book) + extra_cells > bounds["max_cells"]:
+        _fail("workbook_cell_limit",
+              "La copie complète dépasserait le nombre total de cellules admis avant les opérations suivantes ; "
+              "préparez une synthèse agrégée et ajoutez-la dans un nouvel onglet sans dupliquer le détail.")
     if values_only:
         # Opt-in computation surface: never discard source decorations or
         # pretend a formula's expression is its measured value.
@@ -1266,6 +1287,101 @@ def _initialize_sheet(book, operation, limits):
     return current
 
 
+def _aggregate_copy(book, source, operations, plan, executor, limits):
+    """Consume a values-only copy without allocating its full worksheet.
+
+    A copied sheet drops decorations and empty styled cells. Restrict this path
+    to scalar values and an unobserved, full-sheet table so it has exactly that
+    meaning. Dependencies on the future sheet require the ordinary path, which
+    owns all formula/object remapping rules.
+    """
+    from .tabular import TabularError, apply_operations
+    from .contracts import SpreadsheetError
+    from openpyxl.utils import get_column_letter
+
+    operation = operations[plan.start]
+    title = _title(plan.destination, existing=book.sheetnames)
+    position = operation.get("index", len(book.worksheets))
+    _index(position, len(book.worksheets))
+    if len(book.worksheets) >= limits["max_sheets"]:
+        _fail("workbook_sheet_limit", "La copie dépasserait le nombre d’onglets admis.")
+    if _dependent(book, SimpleNamespace(title=title)):
+        return None
+    maximum_row, maximum_column, copied = 1, 1, 0
+    for cell in source._cells.values():
+        if cell.data_type in {"f", "e"}:
+            return None
+        if cell.value is None:
+            continue
+        if not isinstance(cell.value, (str, int, float, Decimal, date, datetime, bool)):
+            return None
+        _validate_literal(cell.value, excel=getattr(book, "_excel_output", True))
+        copied += 1
+        maximum_row = max(maximum_row, cell.row)
+        maximum_column = max(maximum_column, cell.column)
+    clean = [{key: value for key, value in item.items() if key not in _SELECTION_KEYS}
+             for item in operations[plan.start + 1:plan.end + 1]]
+    try:
+        if (maximum_row > limits["max_rows"] + 1 or maximum_column > limits["max_columns"]
+                or maximum_row * maximum_column > limits["max_cells"]):
+            _fail("workbook_dimension_limit", "La zone sélectionnée dépasse les dimensions ou le nombre de cellules admis.")
+        def value(row, column):
+            cell = source._cells.get((row, column))
+            return cell.value if cell is not None else None
+        headers = [value(1, column) for column in range(1, maximum_column + 1)] if copied else []
+        if any(not isinstance(name, str) or not name for name in headers) or len(set(headers)) != len(headers):
+            _fail("invalid_headers", "Les en-têtes doivent être des textes non vides et uniques ; précisez la plage réelle.")
+        rows = [[value(row, column) for column in range(1, maximum_column + 1)]
+                for row in range(2, maximum_row + 1)] if copied else []
+        result = (apply_operations(headers, rows, clean, source="sheet:" + title,
+                                   limits=_table_limits(limits)) if executor is None else
+                  executor(headers, rows, clean, source="sheet:" + title,
+                           typed_columns=getattr(source, "_explicitly_typed_columns", ())))
+        width, height = len(result.headers), len(result.rows)
+        if not width:
+            _fail("invalid_headers", "Un tableau Excel doit conserver au moins une colonne.")
+        if (width > limits["max_columns"] or height > limits["max_rows"]
+                or sum(len(ws._cells) for ws in book) + width * (height + 1) > limits["max_cells"]):
+            _fail("workbook_cell_limit", "La synthèse dépasserait le nombre total de cellules admis.")
+        target = book.create_sheet(title, index=position)
+        for column, name in enumerate(result.headers, 1):
+            _literal(target.cell(1, column), name)
+        for row_index, row in enumerate(result.rows, 2):
+            for column, cell_value in enumerate(row, 1):
+                _literal(target.cell(row_index, column), cell_value)
+        target.auto_filter.ref = f"A1:{get_column_letter(width)}{height + 1}"
+        target._explicitly_typed_columns = set(result.report.get("explicitly_typed_columns", ()))
+        return target, {
+            "op": "tabular", "operations": [item["op"] for item in clean],
+            "rows": height, "columns": width, "table_name": None, "details": result.report,
+        }, copied
+    except (TabularError, WorkbookError, SpreadsheetError) as error:
+        offset = getattr(error, "operation_index", None)
+        raise WorkbookError(
+            error.code, error.message,
+            operation_index=None if offset is None else 1 + offset,
+            operation_range=(1, plan.end - plan.start), sheet_name=title,
+        ) from None
+
+
+
+def _preserves_cell_identity(result, rows, headers, clean, source, moved):
+    """Admit an in-place edit only when both topology and exact origins agree."""
+    if (moved or result.headers != headers or len(result.rows) != len(rows)
+            or not all(item["op"] in {"cast_columns", "trim_cells", "replace_values", "fill_nulls"}
+                       for item in clean)):
+        return False
+    for row_index in range(len(rows)):
+        for column, name in enumerate(headers):
+            origins = result.cell_origins[row_index][column]
+            if len(origins) != 1:
+                return False
+            origin = origins[0]
+            if origin.source != source or origin.row != row_index or origin.column != name:
+                return False
+    return True
+
+
 def _tabular(ws, operations, executor, limits, warn):
     from .tabular import FormulaValue, TabularError, apply_operations
     from openpyxl.utils import get_column_letter, range_boundaries
@@ -1340,7 +1456,14 @@ def _tabular(ws, operations, executor, limits, warn):
     for table in ws.tables.values():
         if table is not selected_table and overlap(table.ref, new_zone):
             _fail("table_expansion_conflict", "L’extension chevauche une autre table Excel.")
-    snapshot = {(index, column): cell for index, row in enumerate(rows) for column, cell in enumerate(row)}
+    # The selected rows already retain the original cells. A second tuple-keyed
+    # dictionary duplicates the entire region and is unnecessary for lookup.
+    positions = {name: index for index, name in enumerate(headers)}
+    def original_cell(origin):
+        if (origin is None or origin.source != "sheet:" + ws.title
+                or origin.column not in positions or not 0 <= origin.row < len(rows)):
+            return None
+        return rows[origin.row][positions[origin.column]]
     header_snapshot = {name: ws.cell(y1, x1 + index) for index, name in enumerate(headers)}
     row_map, column_map, ambiguous = {y1: y1}, {}, set()
     destructive_rows = any(item["op"] in {"aggregate_rows", "pivot_table"} for item in clean)
@@ -1428,24 +1551,16 @@ def _tabular(ws, operations, executor, limits, warn):
                     warn=warn,
                 )[1:]
                 defined_changes.append((defined, changed))
-    staged = []
+    # Validate/remap formula expressions before clearing the selected cells.
+    # Ordinary values and source identities remain in result/rows; do not build
+    # another per-cell tuple matrix for a conversion of a few columns.
+    formula_values = {}
     for row_index, row in enumerate(result.rows):
-        output = []
         for column, value in enumerate(row):
-            origins = result.cell_origins[row_index][column]
-            origin = origins[0] if len(origins) == 1 else None
-            original = (
-                snapshot.get((origin.row, headers.index(origin.column)))
-                if origin is not None and origin.source == "sheet:" + ws.title and origin.column in headers
-                else None
-            )
-            formula = isinstance(value, FormulaValue)
-            if formula:
-                value = _remap_formula(
+            if isinstance(value, FormulaValue):
+                formula_values[(row_index, column)] = _remap_formula(
                     value.expression, ws.title, ws.title, row_map, column_map, region=bounds, warn=warn
                 )
-            output.append((value, original, formula))
-        staged.append(output)
     totals = []
     if excluded:
         for name in result.headers:
@@ -1474,21 +1589,37 @@ def _tabular(ws, operations, executor, limits, warn):
                             "table_formula_dependency_conflict",
                             "Une formule structurée utilise une colonne supprimée ou renommée.",
                         )
-    for row in range(y1, max(y2 + excluded, new_zone[3]) + 1):
-        for column in range(x1, max(x2, new_zone[2]) + 1):
-            ws._cells.pop((row, column), None)
-    for column, name in enumerate(result.headers):
-        target = ws.cell(y1, x1 + column)
-        origins = result.column_origins.get(name, ())
-        origin = origins[0] if len(origins) == 1 else None
-        prior = origin.column if origin is not None and origin.source == "sheet:" + ws.title else None
-        if prior in header_snapshot:
-            _copy_cell(header_snapshot[prior], target, value=name, given=True, formula=False)
-        else:
-            _literal(target, name)
-    for row_index, row in enumerate(staged, y1 + 1):
-        for column, (value, original, formula) in enumerate(row, x1):
-            target = ws.cell(row_index, column)
+    identity_edit = _preserves_cell_identity(result, rows, headers, clean, "sheet:" + ws.title, moved)
+    if not identity_edit:
+        for row in range(y1, max(y2 + excluded, new_zone[3]) + 1):
+            for column in range(x1, max(x2, new_zone[2]) + 1):
+                ws._cells.pop((row, column), None)
+        for column, name in enumerate(result.headers):
+            target = ws.cell(y1, x1 + column)
+            origins = result.column_origins.get(name, ())
+            origin = origins[0] if len(origins) == 1 else None
+            prior = origin.column if origin is not None and origin.source == "sheet:" + ws.title else None
+            if prior in header_snapshot:
+                _copy_cell(header_snapshot[prior], target, value=name, given=True, formula=False)
+            else:
+                _literal(target, name)
+    for row_index, row in enumerate(result.rows):
+        for column, value in enumerate(row):
+            if identity_edit:
+                original = rows[row_index][column]
+                if value is original.value:
+                    # Reusing a cell must retain the ordinary rewrite's literal
+                    # admission. Readable XLSX values can still be unsafe to
+                    # serialize exactly, even when another column was edited.
+                    _validate_literal(value, excel=getattr(ws.parent, "_excel_output", True))
+                    continue
+            else:
+                origins = result.cell_origins[row_index][column]
+                original = original_cell(origins[0] if len(origins) == 1 else None)
+            formula = isinstance(value, FormulaValue)
+            if formula:
+                value = formula_values[(row_index, column)]
+            target = ws.cell(y1 + 1 + row_index, x1 + column)
             if original is not None:
                 _copy_cell(original, target, value=value, given=True, formula=formula)
             else:
@@ -1697,21 +1828,53 @@ def _cell_value(value):
     return (type(value).__name__, value)
 
 
+def _snapshot_json(value):
+    """Encode semantic values without a rounded Decimal context or object identity."""
+    if isinstance(value, Decimal):
+        if not value.is_finite():
+            _fail("non_finite_value", "Une cellule contient un nombre non fini.")
+        sign, digits, exponent = value.as_tuple()
+        if not value:
+            return ["decimal", 0, [0], 0]
+        digits = list(digits)
+        while digits[-1] == 0:
+            digits.pop()
+            exponent += 1
+        return ["decimal", sign, digits, exponent]
+    if isinstance(value, time):
+        return ["time", value.isoformat(timespec="microseconds")]
+    if isinstance(value, timedelta):
+        return ["timedelta", value.days, value.seconds, value.microseconds]
+    if hasattr(value, "to_tree"):
+        # Rich-text runs contain serialisable inline-font objects. Canonical XML
+        # preserves their formatting without depending on attribute order.
+        return ["xml", ElementTree.canonicalize(ElementTree.tostring(value.to_tree(), encoding="unicode"))]
+    raise TypeError("Unsupported cell value in workbook verification")
+
+
 def _snapshot(book):
     result = []
     for ws in book:
-        cells = {}
-        for coordinate, cell in ws._cells.items():
+        # A full per-cell tuple map used more memory than the loaded workbook.
+        # Hash the same semantic fields in coordinate order instead; the bound
+        # remains a complete comparison, not a sample or a size-only check.
+        cells, count = hashlib.sha256(), 0
+        for coordinate in sorted(ws._cells):
+            cell = ws._cells[coordinate]
             if cell.value is None and not cell.has_style and not cell.hyperlink and not cell.comment:
                 continue
             link = cell.hyperlink
-            cells[coordinate] = (
+            record = (
+                coordinate,
                 _cell_value(cell.value),
                 cell.data_type if cell.value is not None else None,
                 tuple(cell._style) if cell.has_style else None,
                 (link.target, link.location, link.tooltip, link.display) if link else None,
                 (cell.comment.text, cell.comment.author) if cell.comment else None,
             )
+            cells.update(json.dumps(record, ensure_ascii=False, separators=(",", ":"),
+                default=_snapshot_json).encode("utf-8") + b"\n")
+            count += 1
         tables = []
         from openpyxl.utils import range_boundaries
 
@@ -1725,7 +1888,7 @@ def _snapshot(book):
             {
                 "name": ws.title,
                 "state": ws.sheet_state,
-                "cells": cells,
+                "cells": {"count": count, "sha256": cells.hexdigest()},
                 "merges": sorted(map(str, ws.merged_cells.ranges)),
                 "tables": sorted(tables),
                 "charts": len(ws._charts),
@@ -1766,13 +1929,58 @@ def _verify_serialized(path, expected, limits):
                 "workbook_serialization_mismatch",
                 "Le fichier relu ne reproduit pas exactement les valeurs, formules, feuilles ou formats attendus ; aucune sortie n’est publiée.",
             )
-    except WorkbookError:
+    except (WorkbookError, MemoryError):
         raise
     except Exception:
         _fail(
             "workbook_serialization_mismatch",
             "Le fichier créé ne peut pas être relu et contrôlé ; aucune sortie n’est publiée.",
         )
+
+
+_EMPTY_TEXT_CELL_XML = re.compile(
+    rb'<c\b(?P<attributes>[^<>]*?)(?:\s*/>|>(?P<body>(?:(?!<c\b).)*?)</c>)', re.S
+)
+_CELL_COORDINATE_XML = re.compile(rb'(?:^|\s)r="([^"]*)"(?=\s|$)')
+_CELL_ATTRIBUTE_XML = re.compile(rb'\s+([A-Za-z_][A-Za-z0-9_.:-]*)="([^"]*)"')
+_EXPLICIT_EMPTY_TEXT_XML = b"<is><t></t></is>"
+
+
+def _repair_empty_text_xml(content, coordinates):
+    """Repair exact expected empty cells in one pass over generated sheet XML."""
+    expected = {coordinate.encode("ascii") for coordinate in coordinates}
+    pending = set(expected)
+
+    def reject():
+        _fail("workbook_serialization_mismatch", "Une cellule texte vide n’a pas pu être conservée.")
+
+    def replace(match):
+        attributes = match["attributes"]
+        references = _CELL_COORDINATE_XML.findall(attributes)
+        if not any(reference in expected for reference in references):
+            return match[0]
+        if len(references) != 1 or references[0] not in pending:
+            reject()
+        fields, cursor = {}, 0
+        for attribute in _CELL_ATTRIBUTE_XML.finditer(attributes):
+            if attribute.start() != cursor or attribute[1] in fields:
+                reject()
+            fields[attribute[1]] = attribute[2]
+            cursor = attribute.end()
+        if attributes[cursor:].strip() or fields.get(b"t") != b"inlineStr":
+            reject()
+        body = match["body"] or b""
+        if body not in (b"", _EXPLICIT_EMPTY_TEXT_XML):
+            reject()
+        pending.remove(references[0])
+        if body == _EXPLICIT_EMPTY_TEXT_XML:
+            return match[0]
+        return b"<c" + attributes.rstrip() + b">" + _EXPLICIT_EMPTY_TEXT_XML + b"</c>"
+
+    repaired = _EMPTY_TEXT_CELL_XML.sub(replace, content)
+    if pending:
+        reject()
+    return repaired
 
 
 def _preserve_empty_strings(path, book):
@@ -1782,9 +1990,9 @@ def _preserve_empty_strings(path, book):
     and is immediately checked by a fresh reader like every other cell.
     """
     edits = {
-        f"xl/worksheets/sheet{index}.xml": [
+        f"xl/worksheets/sheet{index}.xml": {
             cell.coordinate for cell in ws._cells.values() if cell.value == "" and cell.data_type == "s"
-        ]
+        }
         for index, ws in enumerate(book, 1)
     }
     edits = {name: cells for name, cells in edits.items() if cells}
@@ -1797,27 +2005,20 @@ def _preserve_empty_strings(path, book):
             zipfile.ZipFile(path) as source,
             zipfile.ZipFile(replacement, "w", compression=zipfile.ZIP_DEFLATED) as target,
         ):
+            target.comment = source.comment
+            pending_sheets = set(edits)
+            names = set()
             for entry in source.infolist():
-                content = source.read(entry.filename)
-                for coordinate in edits.get(entry.filename, ()):
-                    expression = (
-                        rb'<c\b(?=[^>]*\br="'
-                        + coordinate.encode("ascii")
-                        + rb'")([^>]*?)(?:\s*/>|>(.*?)</c>)'
-                    )
-                    content, count = re.subn(
-                        expression,
-                        lambda match: b"<c" + match[1].rstrip() + b"><is><t></t></is></c>",
-                        content,
-                        count=1,
-                        flags=re.S,
-                    )
-                    if count != 1:
-                        _fail(
-                            "workbook_serialization_mismatch",
-                            "Une cellule texte vide n’a pas pu être conservée.",
-                        )
+                if entry.filename in names:
+                    _fail("workbook_serialization_mismatch", "Le fichier sérialisé contient une entrée répétée.")
+                names.add(entry.filename)
+                content = source.read(entry)
+                if entry.filename in edits:
+                    content = _repair_empty_text_xml(content, edits[entry.filename])
+                    pending_sheets.remove(entry.filename)
                 target.writestr(entry, content)
+            if pending_sheets:
+                _fail("workbook_serialization_mismatch", "Une feuille contenant du texte vide est absente.")
         os.replace(replacement, path)
     finally:
         Path(replacement).unlink(missing_ok=True)
@@ -1871,7 +2072,7 @@ def inspect_workbook(source, *, sheet="", limits=None):
             ],
             "formula_results": "not_calculated",
         }
-    except WorkbookError:
+    except (WorkbookError, MemoryError):
         raise
     except Exception:
         _fail("invalid_workbook", "Le classeur ne peut pas être inspecté.")
@@ -1880,7 +2081,7 @@ def inspect_workbook(source, *, sheet="", limits=None):
             book.close()
 
 
-def transform_workbook(
+def _prepare_workbook(
     source,
     target,
     operations,
@@ -1891,9 +2092,11 @@ def transform_workbook(
     sheet_executor=None,
     delimiter=None,
     encoding="utf-8-sig",
+    profile,
 ):
-    """Apply one validated plan and atomically write one new staging result."""
+    """Prepare a complete staging file; no workbook object escapes this scope."""
     from .contracts import SpreadsheetError
+    from .planner import aggregate_copy
 
     source = Path(source) if source is not None else None
     target = Path(target)
@@ -1920,211 +2123,275 @@ def transform_workbook(
 
     warn = set()
     reports = []
-    if source is not None and source.suffix.lower() == ".xlsx":
-        _archive(source, bounds)
-        try:
-            with warnings.catch_warnings(record=True) as alerts:
-                warnings.simplefilter("always")
-                book = openpyxl.load_workbook(source, data_only=False, keep_links=False, rich_text=True)
-            if alerts:
-                _fail(
-                    "unsupported_workbook_feature",
-                    "Le moteur signale un élément Excel non préservable ; le classeur n’a pas été modifié.",
-                )
-        except WorkbookError:
-            raise
-        except Exception:
-            _fail("invalid_workbook", "Le classeur XLSX ne peut pas être chargé.")
-    else:
-        book = openpyxl.Workbook()
-        book._excel_output = target.suffix.lower() == ".xlsx"
-        ws = book.active
-        ws.title = sheet or "Données"
-        headers, rows = _csv_read(source, bounds, None, "utf-8-sig")
-        for row_number, row in enumerate([headers, *rows] if headers else [], 1):
-            for column, value in enumerate(row, 1):
-                _literal(ws.cell(row_number, column), value)
-    book._excel_output = target.suffix.lower() == ".xlsx"
-    operation_start = None
-    try:
-        _check_workbook(book, bounds)
-        current = book[sheet] if sheet in book.sheetnames else book.active
-        if sheet and sheet not in book.sheetnames:
-            _fail("sheet_not_found", "L’onglet demandé est introuvable.")
-        if target.suffix.lower() != ".xlsx" and (
-            len(book.worksheets) > 1
-            and not sheet
-            or any(item["op"] in WORKBOOK_OPERATIONS | SHEET_OPERATIONS | _ADAPTER_OPS for item in operations)
-        ):
-            _fail(
-                "unsupported_output_format",
-                "Les opérations de classeur exigent XLSX ; choisissez explicitement un onglet pour un export CSV.",
-            )
-        index = 0
-        while index < len(operations):
-            operation_start = index
-            operation = operations[index]
-            name = operation["op"]
-            selected = operation.get("sheet")
-            if selected is not None:
-                if selected not in book.sheetnames:
-                    _fail("sheet_not_found", "L’onglet demandé est introuvable.")
-                current = book[selected]
-            if name == "consolidate_sheets":
-                current, report = _consolidate(book, operation, bounds, warn)
-                reports.append(report)
-            elif name == "partition_sheets":
-                reports.append(_partition(book, current, operation, bounds, warn))
-                current = book.active
-            elif name == "create_sheet":
-                current = _initialize_sheet(book, operation, bounds)
-            elif name == "copy_sheet":
-                current = _copy_sheet(book, current, operation.get("name"), operation.get("index"), values_only=operation.get('values_only', False))
-            elif name == "rename_sheet":
-                old = current.title
-                new = _title(operation.get("name"), existing=book.sheetnames, allow=old)
-                for ws in book:
-                    for cell in ws._cells.values():
-                        if cell.data_type == "f":
-                            cell.value = _rename_formula(cell.value, old, new)
-                    for obj in (
-                        *ws._charts,
-                        ws.data_validations,
-                        ws.conditional_formatting,
-                        *ws.tables.values(),
-                    ):
-                        _retarget_object(obj, old, new)
-                    for cell in ws._cells.values():
-                        if cell.hyperlink and cell.hyperlink.location:
-                            cell.hyperlink.location = _sheet_reference(cell.hyperlink.location, old, new)
-                for value in book.defined_names.values():
-                    value.attr_text = _sheet_reference(value.attr_text, old, new)
-                current.title = new
-            elif name == "delete_sheet":
-                if len(book.worksheets) == 1:
-                    _fail("last_sheet", "Le dernier onglet ne peut pas être supprimé.")
-                if _dependent(book, current):
-                    _fail(
-                        "sheet_dependency_conflict",
-                        "Une formule ou un objet dépend de cet onglet ; sa suppression casserait le classeur.",
-                    )
-                book.remove(current)
-                current = book.active
-            elif name == "reorder_sheet":
-                position = operation.get("index")
-                _index(position, len(book.worksheets) - 1)
-                book._sheets.remove(current)
-                book._sheets.insert(position, current)
-            elif name in SHEET_OPERATIONS:
-                _sheet_operation(book, current, operation, bounds)
-            elif name in _ADAPTER_OPS:
-                if sheet_executor is None:
-                    _fail("sheet_adapter_required", "Cette opération requiert l’adaptateur Excel du service.")
-                headers, rows, _, _ = _selection(current, operation, bounds)
-                sheet_executor(
-                    current,
-                    headers,
-                    len(rows),
-                    {k: v for k, v in operation.items() if k not in _SELECTION_KEYS},
-                )
-            else:
-                batch = [operation]
-                while (
-                    index + 1 < len(operations)
-                    and operations[index + 1]["op"]
-                    not in WORKBOOK_OPERATIONS | SHEET_OPERATIONS | _ADAPTER_OPS
-                    and all(operations[index + 1].get(key) == operation.get(key) for key in _SELECTION_KEYS)
-                ):
-                    index += 1
-                    batch.append(operations[index])
-                reports.append(_tabular(current, batch, table_executor, bounds, warn))
-            _check_workbook(book, bounds)
-            index += 1
-        operation_start = None
-        formulas = _check_workbook(book, bounds)
-        if formulas:
-            warn.add(
-                "Les formules natives sont conservées mais leurs résultats ne sont pas calculés ; Excel doit recalculer le classeur."
-            )
-            from openpyxl.workbook.properties import CalcProperties
-
-            book.calculation = CalcProperties(calcMode="auto", fullCalcOnLoad=True, forceFullCalc=True)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        descriptor, temporary = tempfile.mkstemp(prefix=".workbook-", suffix=target.suffix, dir=target.parent)
-        os.close(descriptor)
-        try:
-            if target.suffix.lower() == ".xlsx":
-                expected = _snapshot(book)
+    strategy = {"version": "workbook-physical-plan-1", "aggregate_copy_views": 0,
+                "copied_cells_avoided": 0}
+    with profile.phase("load"):
+        if source is not None and source.suffix.lower() == ".xlsx":
+            _archive(source, bounds)
+            try:
                 with warnings.catch_warnings(record=True) as alerts:
                     warnings.simplefilter("always")
-                    book.save(temporary)
+                    book = openpyxl.load_workbook(source, data_only=False, keep_links=False, rich_text=True)
                 if alerts:
                     _fail(
                         "unsupported_workbook_feature",
-                        "Un élément Excel ne peut pas être sauvegardé sans perte.",
+                        "Le moteur signale un élément Excel non préservable ; le classeur n’a pas été modifié.",
                     )
-                _preserve_empty_strings(temporary, book)
-                _archive(Path(temporary), bounds)
-                _verify_serialized(temporary, expected, bounds)
-            else:
-                separator = delimiter or ("\t" if target.suffix.lower() == ".tsv" else ",")
-                if not isinstance(separator, str) or len(separator) != 1:
-                    _fail("invalid_csv_delimiter", "Le séparateur CSV doit être un caractère.")
-                headers, rows, _, _ = _selection(current, {}, bounds)
-                expected_csv = []
-                with open(temporary, "w", encoding=encoding, newline="") as stream:
-                    writer = csv.writer(stream, delimiter=separator)
-                    for row in (
-                        [list(current.iter_rows(min_row=1, max_row=1, max_col=len(headers)))[0], *rows]
-                        if headers
-                        else []
-                    ):
-                        if any(cell.data_type == "f" for cell in row):
-                            _fail(
-                                "uncalculated_formula",
-                                "Un CSV ne peut pas exporter les résultats non calculés de formules Excel.",
-                            )
-                        values = [_json(cell.value) if cell.value is not None else "" for cell in row]
-                        writer.writerow(values)
-                        expected_csv.append([str(value) for value in values])
-                with open(temporary, "r", encoding=encoding, newline="") as stream:
-                    if list(csv.reader(stream, delimiter=separator)) != expected_csv:
+            except (WorkbookError, MemoryError):
+                raise
+            except Exception:
+                _fail("invalid_workbook", "Le classeur XLSX ne peut pas être chargé.")
+        else:
+            book = openpyxl.Workbook()
+            book._excel_output = target.suffix.lower() == ".xlsx"
+            ws = book.active
+            ws.title = sheet or "Données"
+            headers, rows = _csv_read(source, bounds, None, "utf-8-sig")
+            for row_number, row in enumerate([headers, *rows] if headers else [], 1):
+                for column, value in enumerate(row, 1):
+                    _literal(ws.cell(row_number, column), value)
+    book._excel_output = target.suffix.lower() == ".xlsx"
+    operation_start = None
+    temporary = None
+    try:
+        with profile.phase("transform"):
+            _check_workbook(book, bounds)
+            current = book[sheet] if sheet in book.sheetnames else book.active
+            if sheet and sheet not in book.sheetnames:
+                _fail("sheet_not_found", "L’onglet demandé est introuvable.")
+            if target.suffix.lower() != ".xlsx" and (
+                len(book.worksheets) > 1
+                and not sheet
+                or any(item["op"] in WORKBOOK_OPERATIONS | SHEET_OPERATIONS | _ADAPTER_OPS for item in operations)
+            ):
+                _fail(
+                    "unsupported_output_format",
+                    "Les opérations de classeur exigent XLSX ; choisissez explicitement un onglet pour un export CSV.",
+                )
+            index = 0
+            while index < len(operations):
+                operation_start = index
+                operation = operations[index]
+                name = operation["op"]
+                selected = operation.get("sheet")
+                if selected is not None:
+                    if selected not in book.sheetnames:
+                        _fail("sheet_not_found", "L’onglet demandé est introuvable.")
+                    current = book[selected]
+                if name == "consolidate_sheets":
+                    current, report = _consolidate(book, operation, bounds, warn)
+                    reports.append(report)
+                elif name == "partition_sheets":
+                    reports.append(_partition(book, current, operation, bounds, warn))
+                    current = book.active
+                elif name == "create_sheet":
+                    current = _initialize_sheet(book, operation, bounds)
+                elif name == "copy_sheet":
+                    planned = aggregate_copy(operations, index)
+                    optimized = (_aggregate_copy(book, current, operations, planned, table_executor, bounds)
+                                 if planned is not None else None)
+                    if optimized is not None:
+                        current, report, copied = optimized
+                        reports.append(report)
+                        strategy["aggregate_copy_views"] += 1
+                        strategy["copied_cells_avoided"] += copied
+                        index = planned.end
+                        # The next workbook admission checks the logical table
+                        # batch, not its unmaterialized copy instruction.
+                        operation_start = planned.start + 1
+                        operation = operations[operation_start]
+                        name = operation["op"]
+                    else:
+                        current = _copy_sheet(book, current, operation.get("name"), operation.get("index"),
+                                              values_only=operation.get('values_only', False), limits=bounds)
+                elif name == "rename_sheet":
+                    old = current.title
+                    new = _title(operation.get("name"), existing=book.sheetnames, allow=old)
+                    for ws in book:
+                        for cell in ws._cells.values():
+                            if cell.data_type == "f":
+                                cell.value = _rename_formula(cell.value, old, new)
+                        for obj in (
+                            *ws._charts,
+                            ws.data_validations,
+                            ws.conditional_formatting,
+                            *ws.tables.values(),
+                        ):
+                            _retarget_object(obj, old, new)
+                        for cell in ws._cells.values():
+                            if cell.hyperlink and cell.hyperlink.location:
+                                cell.hyperlink.location = _sheet_reference(cell.hyperlink.location, old, new)
+                    for value in book.defined_names.values():
+                        value.attr_text = _sheet_reference(value.attr_text, old, new)
+                    current.title = new
+                elif name == "delete_sheet":
+                    if len(book.worksheets) == 1:
+                        _fail("last_sheet", "Le dernier onglet ne peut pas être supprimé.")
+                    if _dependent(book, current):
                         _fail(
-                            "workbook_serialization_mismatch",
-                            "Le CSV relu diffère des valeurs attendues ; aucune sortie n’est publiée.",
+                            "sheet_dependency_conflict",
+                            "Une formule ou un objet dépend de cet onglet ; sa suppression casserait le classeur.",
                         )
-            if Path(temporary).stat().st_size > bounds["max_bytes"]:
-                _fail("workbook_size_limit", "Le résultat dépasse la taille admise.")
-            with open(temporary, "rb") as stream:
-                os.fsync(stream.fileno())
-            os.replace(temporary, target)
+                    book.remove(current)
+                    current = book.active
+                elif name == "reorder_sheet":
+                    position = operation.get("index")
+                    _index(position, len(book.worksheets) - 1)
+                    book._sheets.remove(current)
+                    book._sheets.insert(position, current)
+                elif name in SHEET_OPERATIONS:
+                    _sheet_operation(book, current, operation, bounds)
+                elif name in _ADAPTER_OPS:
+                    if sheet_executor is None:
+                        _fail("sheet_adapter_required", "Cette opération requiert l’adaptateur Excel du service.")
+                    headers, rows, _, _ = _selection(current, operation, bounds)
+                    sheet_executor(
+                        current,
+                        headers,
+                        len(rows),
+                        {k: v for k, v in operation.items() if k not in _SELECTION_KEYS},
+                    )
+                else:
+                    batch = [operation]
+                    while (
+                        index + 1 < len(operations)
+                        and operations[index + 1]["op"]
+                        not in WORKBOOK_OPERATIONS | SHEET_OPERATIONS | _ADAPTER_OPS
+                        and all(operations[index + 1].get(key) == operation.get(key) for key in _SELECTION_KEYS)
+                    ):
+                        index += 1
+                        batch.append(operations[index])
+                    reports.append(_tabular(current, batch, table_executor, bounds, warn))
+                _check_workbook(book, bounds)
+                index += 1
+            operation_start = None
+            formulas = _check_workbook(book, bounds)
+            if formulas:
+                warn.add(
+                    "Les formules natives sont conservées mais leurs résultats ne sont pas calculés ; Excel doit recalculer le classeur."
+                )
+                from openpyxl.workbook.properties import CalcProperties
+
+                book.calculation = CalcProperties(calcMode="auto", fullCalcOnLoad=True, forceFullCalc=True)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        descriptor, temporary = tempfile.mkstemp(prefix=".workbook-", suffix=target.suffix, dir=target.parent)
+        os.close(descriptor)
+        prepared = False
+        try:
+            with profile.phase("serialize"):
+                if target.suffix.lower() == ".xlsx":
+                    expected = _snapshot(book)
+                    with warnings.catch_warnings(record=True) as alerts:
+                        warnings.simplefilter("always")
+                        book.save(temporary)
+                    if alerts:
+                        _fail(
+                            "unsupported_workbook_feature",
+                            "Un élément Excel ne peut pas être sauvegardé sans perte.",
+                        )
+                    _preserve_empty_strings(temporary, book)
+                    _archive(Path(temporary), bounds)
+                    verification = {"format": "xlsx", "expected": expected}
+                else:
+                    separator = delimiter or ("\t" if target.suffix.lower() == ".tsv" else ",")
+                    if not isinstance(separator, str) or len(separator) != 1:
+                        _fail("invalid_csv_delimiter", "Le séparateur CSV doit être un caractère.")
+                    headers, rows, _, _ = _selection(current, {}, bounds)
+                    expected_csv = []
+                    with open(temporary, "w", encoding=encoding, newline="") as stream:
+                        writer = csv.writer(stream, delimiter=separator)
+                        for row in (
+                            [list(current.iter_rows(min_row=1, max_row=1, max_col=len(headers)))[0], *rows]
+                            if headers
+                            else []
+                        ):
+                            if any(cell.data_type == "f" for cell in row):
+                                _fail(
+                                    "uncalculated_formula",
+                                    "Un CSV ne peut pas exporter les résultats non calculés de formules Excel.",
+                                )
+                            values = [_json(cell.value) if cell.value is not None else "" for cell in row]
+                            writer.writerow(values)
+                            expected_csv.append([str(value) for value in values])
+                    verification = {"format": "csv", "expected": expected_csv, "encoding": encoding, "separator": separator}
+                if Path(temporary).stat().st_size > bounds["max_bytes"]:
+                    _fail("workbook_size_limit", "Le résultat dépasse la taille admise.")
+                with open(temporary, "rb") as stream:
+                    os.fsync(stream.fileno())
+            report = {
+                "format": "xlsx" if target.suffix.lower() == ".xlsx" else "csv",
+                "sheets": [
+                    {"name": ws.title, "rows": max(0, ws.max_row - 1), "columns": ws.max_column} for ws in book
+                ],
+                "operations": reports,
+                "formula_cells": formulas,
+                "formula_results": "not_calculated" if formulas else "not_applicable",
+                "warnings": sorted(warn),
+                "bytes": Path(temporary).stat().st_size,
+                "execution_strategy": strategy,
+            }
+            prepared = True
+            return report, Path(temporary), verification
         finally:
-            Path(temporary).unlink(missing_ok=True)
-        return {
-            "format": "xlsx" if target.suffix.lower() == ".xlsx" else "csv",
-            "sheets": [
-                {"name": ws.title, "rows": max(0, ws.max_row - 1), "columns": ws.max_column} for ws in book
-            ],
-            "operations": reports,
-            "formula_cells": formulas,
-            "formula_results": "not_calculated" if formulas else "not_applicable",
-            "warnings": sorted(warn),
-            "bytes": target.stat().st_size,
-            "serialized_verification": "passed",
-        }
+            if not prepared:
+                Path(temporary).unlink(missing_ok=True)
     except (WorkbookError, SpreadsheetError) as error:
         if operation_start is None:
             raise
         offset = error.operation_index
+        span = getattr(error, "operation_range", None)
+        logical_start, logical_end = ((operation_start + span[0], operation_start + span[1])
+                                      if span is not None else (operation_start, index))
         if offset is not None:
             position = operation_start + offset
             location = f"Opération {position + 1} ({operations[position]['op']})"
-        elif index == operation_start:
-            location = f"Opération {index + 1} ({name})"
+        elif logical_start == logical_end:
+            location = f"Opération {logical_start + 1} ({operations[logical_start]['op']})"
         else:
-            location = f"Opérations {operation_start + 1} à {index + 1}"
-        sheet_name = operation.get('name') if name == 'create_sheet' else operation.get('sheet', current.title)
+            location = f"Opérations {logical_start + 1} à {logical_end + 1}"
+        sheet_name = getattr(error, "sheet_name", None)
+        if sheet_name is None:
+            sheet_name = operation.get('name') if name == 'create_sheet' else operation.get('sheet', current.title)
         location += ", onglet " + json.dumps(sheet_name, ensure_ascii=False) + " : "
         raise WorkbookError(error.code, location + error.message) from None
     finally:
-        book.close()
+        try:
+            book.close()
+        except BaseException:
+            if temporary is not None:
+                Path(temporary).unlink(missing_ok=True)
+            raise
+
+
+
+def transform_workbook(
+    source, target, operations, *, sheet="", limits=None, table_executor=None,
+    sheet_executor=None, delimiter=None, encoding="utf-8-sig",
+):
+    """Prepare, release the working graph, verify, then publish atomically."""
+    import gc
+    from .profiling import ExecutionProfile
+
+    profile = ExecutionProfile()
+    report, temporary, verification = _prepare_workbook(
+        source, target, operations, sheet=sheet, limits=limits,
+        table_executor=table_executor, sheet_executor=sheet_executor,
+        delimiter=delimiter, encoding=encoding, profile=profile,
+    )
+    try:
+        # openpyxl's workbook/worksheet/cell graph is cyclic. Closing its archive
+        # alone does not release it; the preparation scope has now ended, so the
+        # full original can be collected before opening the serialized result.
+        gc.collect()
+        with profile.phase("verify"):
+            if verification["format"] == "xlsx":
+                _verify_serialized(temporary, verification["expected"], _limits(limits))
+            else:
+                with temporary.open("r", encoding=verification["encoding"], newline="") as stream:
+                    if list(csv.reader(stream, delimiter=verification["separator"])) != verification["expected"]:
+                        _fail("workbook_serialization_mismatch",
+                              "Le CSV relu diffère des valeurs attendues ; aucune sortie n’est publiée.")
+        os.replace(temporary, target)
+        return {**report, "serialized_verification": "passed", "execution_profile": profile.report()}
+    finally:
+        temporary.unlink(missing_ok=True)

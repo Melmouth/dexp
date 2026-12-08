@@ -1,9 +1,9 @@
 """Large methodological receipts remain whole; only model delivery is excerpted."""
 from copy import deepcopy
-from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from harness.connectors import sql as sql_connector
 from harness.context.results import install_result_delivery
 from harness.core import Capability, Registry, Result, Runtime, StoreError
 from harness.product.methodology_limits import encoded_size
@@ -17,7 +17,7 @@ def test_large_observed_review_is_retained_before_token_bounded_delivery(buyer_s
     authority, _, data, binding, operations = buyer_system
     snapshot = data.graph_store.get_snapshot('business', 'methodology-fixture').to_dict()
     snapshot['snapshot_id'] = 'large-retained-operation'
-    snapshot['observed_at'] = (datetime.now(timezone.utc) + timedelta(seconds=2)).isoformat()
+    snapshot['observed_at'] = sql_connector.utc_now()
     literal = 'q' * 35000
     for node in snapshot['nodes']:
         if node['id'].endswith('/operations/purchases'):

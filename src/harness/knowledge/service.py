@@ -250,16 +250,23 @@ class KnowledgeService:
         pending = latest and version['acceptance'] == 'proposed' and row['lifecycle'] == 'active' and not historical_import
         review = self._can(row, version, policy, ctx, 'review')
         model_read=self._can(row,version,policy,replace(ctx,caller='model'),'consult')
+        from .cardinality import accepted_unknown, project as cardinality_projection
+        completion = own and not historical_import and accepted_unknown(row, version) and ctx.allows('knowledge.propose')
+        policy_heads = {row['personal_version_id'], row['published_version_id']} - {None}
+        policy_version = version['id'] in policy_heads or not row['personal_version_id'] and latest
+        policy_editable = (human and ctx.allows('knowledge.policy.manage') and policy_version
+            and (version['acceptance'] == 'accepted' or bool(legacy))
+            and all(self._source_allowed(self._version(db, head), ctx) for head in policy_heads))
         capabilities = {
             'can_accept': human and own and pending and ctx.allows('knowledge.accept'),
             'can_refuse': human and own and pending and ctx.allows('knowledge.accept'),
-            'can_verify': human and latest and model_read and (own and pending or historical_import and review
+            'can_verify': human and latest and model_read and (own and pending or completion or historical_import and review
                 and ctx.allows('knowledge.propose')) and ctx.allows('knowledge.accept') and ctx.allows('conversation.execute'),
             'can_certify': human and review and personal and not published and not historical_import
                 and row['lifecycle'] == 'active' and version['acceptance'] == 'accepted'
                 and ctx.allows('knowledge.certify'),
             'can_review': human and review,
-            'can_edit_policy': human and ctx.allows('knowledge.policy.manage'),
+            'can_edit_policy': policy_editable,
             'can_exploit': self._can(row, version, policy, ctx, 'exploit'),
             'can_revise': own and row['lifecycle'] == 'active' and ctx.allows('knowledge.propose'),
             'can_withdraw': human and review and published and row['lifecycle'] == 'active' and ctx.allows('knowledge.withdraw'),
@@ -289,7 +296,14 @@ class KnowledgeService:
         if not own and not (human and ctx.allows('knowledge.review')):
             provenance = {'method': 'historical' if historical_import else 'certified',
                           'sources': json.loads(version['sources_json'])}
+        relation = ({'relation_cardinality': cardinality_projection(self, db, row, version, ctx, purpose=purpose)}
+                    if row['kind'] == 'relation' else {})
+        if relation:
+            relation['relation_cardinality']['can_complete'] = (
+                relation['relation_cardinality']['expected'] == 'unknown' and capabilities['can_verify']
+                and ctx.allows('knowledge.propose'))
         return {
+            **relation,
             'id': row['id'], 'kind': row['kind'], 'version_id': version['id'], 'revision': version['revision'],
             'state_revision': row['state_revision'], 'policy_revision': row['policy_revision'],
             'status': status, 'category': version['category'], 'content': json.loads(version['content_json']),
@@ -616,6 +630,8 @@ class KnowledgeService:
                     from .comparison import discovery_item
                     return dict(discovery_item(current,ctx),replayed=True,
                                 outcome=receipt.get('outcome','proposal_recorded'),created=False)
+                if 'relation_cardinality' in current:
+                    receipt['relation_cardinality'] = current['relation_cardinality']
                 return dict(receipt, replayed=True)
             receipt_input=deepcopy(payload) if isinstance(payload,dict) and '_assisted_request' in payload else None
             result = handler(db)
@@ -805,7 +821,16 @@ class KnowledgeService:
                 return self._create_proposal(db,value,ctx)
             if row['requester_id']!=ctx.actor_id:
                 raise KnowledgeError('knowledge_requester_required','A reassessment cannot transfer the requester.',403)
-            if (row['lifecycle']!='active' or previous['acceptance']!='proposed'
+            from .cardinality import accepted_unknown, preserves_definition
+            completion = accepted_unknown(row, previous)
+            if completion:
+                candidate = value['content']
+                if (not value['provenance'].get('_harness_assistance')
+                        or candidate['cardinality'] == 'unknown'
+                        or not preserves_definition(previous_content, candidate)):
+                    raise KnowledgeError('knowledge_cardinality_completion_invalid',
+                        'Complétez uniquement la cardinalité avec un contrôle serveur de la définition exacte.',409)
+            if not completion and (row['lifecycle']!='active' or previous['acceptance']!='proposed'
                     or previous['certification']!='none'):
                 raise KnowledgeError('knowledge_revision_conflict','The requester changed this proposal during reassessment.',409)
             vid=self._add_version(db,row['id'],value,ctx.actor_id,previous['id'])
@@ -912,13 +937,18 @@ class KnowledgeService:
         return self._write('revise', inputs, idempotency_key, ctx, apply)
 
     def certify(self, item_id, *, decision='certify', expected_revision, idempotency_key,
-                reason='', version_id='', context=None):
+                reason='', version_id='', policy=None, context=None):
         ctx = self._context(context)
         permission = 'knowledge.withdraw' if decision == 'withdraw' else 'knowledge.certify'
         self._require(ctx, permission, caller='human')
         self._require(ctx, 'knowledge.review')
         if decision not in ('certify', 'reject', 'withdraw'):
             raise KnowledgeError('knowledge_invalid', 'Unknown certification decision.')
+        if policy is not None:
+            self._require(ctx, 'knowledge.policy.manage', caller='human')
+            if decision != 'certify':
+                raise KnowledgeError('knowledge_invalid_policy', 'A certification audience cannot accompany rejection or withdrawal.')
+            policy = validate_policy(policy)
         _text(reason, 'certification reason', 4096, empty=decision == 'certify')
         def apply(db):
             row = self._row(db, item_id, ctx)
@@ -932,6 +962,10 @@ class KnowledgeService:
                 raise KnowledgeError('knowledge_not_found', 'Knowledge item not found.', 404)
             if version['acceptance'] != 'accepted':
                 raise KnowledgeError('knowledge_acceptance_required', 'Certification requires the requester’s exact acceptance.', 409)
+            audience = policy if policy is not None else self._policy(db, row)
+            if decision == 'certify' and not audience['consult']:
+                raise KnowledgeError('knowledge_audience_required',
+                    'Définissez les destinataires autorisés à consulter cette connaissance avant de la certifier.', 409)
             if decision == 'withdraw':
                 state, published = 'withdrawn', None
             elif decision == 'reject':
@@ -940,14 +974,31 @@ class KnowledgeService:
                 state, published = 'certified', target
             if decision == 'reject' and target == row['published_version_id']:
                 raise KnowledgeError('knowledge_transition_conflict', 'Withdraw a published certification explicitly.', 409)
+            policy_revision = self._record_policy(db, row, policy, ctx) if policy is not None else row['policy_revision']
             changed = db.execute('''UPDATE knowledge_version_states SET certification=?,certified_by=?,certified_at=?,reason=?
                 WHERE version_id=?''', (state, ctx.actor_id, now(), reason, target))
             if changed.rowcount != 1:
                 raise KnowledgeError('knowledge_transition_conflict', 'This certification decision could not be applied.', 409)
-            self._bump(db, row, published_version_id=published)
+            self._bump(db, row, published_version_id=published, policy_revision=policy_revision)
+            if policy is not None:
+                self._event(db, ctx, row, 'policy_changed', target)
             self._event(db, ctx, row, state, target, private_payload={'reason': reason})
             return self._dto(db, row, self._version(db, target), ctx, purpose='review')
-        return self._write('certify', [item_id, decision, expected_revision, version_id, reason], idempotency_key, ctx, apply)
+        inputs = [item_id, decision, expected_revision, version_id, reason]
+        # Preserve receipts created before the optional audience was introduced.
+        if policy is not None:
+            inputs.append({'policy': policy})
+        return self._write('certify', inputs, idempotency_key, ctx, apply)
+
+    def _record_policy(self, db, row, policy, ctx):
+        """Write a policy revision inside the caller's existing KM transaction."""
+        for head in {row['personal_version_id'], row['published_version_id']} - {None}:
+            if not self._source_allowed(self._version(db, head), ctx):
+                raise KnowledgeError('knowledge_not_found', 'Knowledge item not found.', 404)
+        revision = row['policy_revision'] + 1
+        db.execute('INSERT INTO knowledge_policies VALUES(?,?,?,?,?)',
+                   (row['id'], revision, canonical(policy), ctx.actor_id, now()))
+        return revision
 
     def change_policy(self, item_id, *, policy, expected_revision, idempotency_key,
                       version_id='', context=None):
@@ -963,12 +1014,7 @@ class KnowledgeService:
             version = self._version(db, selected)
             if not self._source_allowed(version, ctx) or (version['acceptance'] != 'accepted' and not self._legacy(version)):
                 raise KnowledgeError('knowledge_not_found', 'Knowledge item not found.', 404)
-            for head in heads - {None}:
-                if not self._source_allowed(self._version(db, head), ctx):
-                    raise KnowledgeError('knowledge_not_found', 'Knowledge item not found.', 404)
-            revision = row['policy_revision'] + 1
-            db.execute('INSERT INTO knowledge_policies VALUES(?,?,?,?,?)',
-                       (item_id, revision, canonical(policy), ctx.actor_id, now()))
+            revision = self._record_policy(db, row, policy, ctx)
             self._bump(db, row, policy_revision=revision)
             self._event(db, ctx, row, 'policy_changed', selected)
             return self._dto(db, row, version, ctx)

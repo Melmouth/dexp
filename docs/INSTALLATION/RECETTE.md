@@ -9,6 +9,39 @@ non exécuté ; un échec ou une limite ne devient pas un succès par reformulat
 
 ## 1. Contrôles locaux sans accès client
 
+Vérifier les contrats de diffusion et de réexamen avec les cinq comptes de démo
+et deux espaces isolés, sur SQLite puis PostgreSQL avec rôle applicatif non
+propriétaire et RLS :
+
+- [ ] Refuser une certification sans audience ; accepter une audience de
+  consultation avec exploitation vide. Modifier l’audience et certifier dans
+  la même transaction ; refuser une version périmée sans changement partiel.
+- [ ] Rejouer les commandes anciennes et nouvelles sans seconde publication.
+  Après modification d’audience ou retrait de certification, l’HTTP doit afficher
+  l’état actuel sans modifier le reçu historique. Retirer les droits entre lecture
+  et validation : aucun effet ne doit passer.
+- [ ] Lire une conversation partagée en tant que Viewer autorisé, avant et après
+  usage du KM. Exiger les droits supplémentaires pour contribuer. Révoquer une
+  source : historique, pièces jointes et export doivent suivre la révocation.
+- [ ] Rafraîchir la fiche pendant une saisie et changer d’espace pendant une
+  requête : conserver les saisies locales, signaler le conflit, ne jamais afficher
+  une réponse de l’ancien espace dans le nouveau.
+- [ ] Révoquer la source d’une version historique alors que la tête reste accessible :
+  retirer son contenu affiché et refuser sa réouverture depuis l’historique en cache.
+- [ ] Réparer seulement les audiences vides des objets certifiés explicitement
+  sélectionnés : aperçu sans mutation, panne de sauvegarde sans effet, conflit de
+  version refusé. Interrompre après la première cible puis reprendre avec la même
+  clé ; aucune double politique ni modification du modèle d’audience futur.
+- [ ] Lancer une loupe sur une relation : contrôler la définition entière et
+  sa version. Population vide, contrôle absent, rôle modifié ou ancienne tâche
+  terminée ne doivent pas produire un résultat « contrôle réalisé ».
+- [ ] Admettre la première découverte avec le catalogue gouverné complet sans
+  compter les schémas de sortie dans l’entrée modèle. Refuser une observation de
+  consommation étrangère/tardive et conserver les réservations en cours.
+- [ ] Simuler un refus avant exécution puis un budget corrigé : une seule reprise
+  durable, mêmes arguments et clé, aucun effet dupliqué après redémarrage. Afficher
+  l’incident hors compteur d’appels ; conserver les messages intermédiaires.
+
 Depuis le dépôt source :
 
 ```sh
@@ -69,8 +102,19 @@ n'est nécessaire. Le reçu de périmètre est conservé dans
 
 ## 2. Accès et séparation des espaces
 
-- [ ] Se connecter par l'IdP réel, puis vérifier déconnexion, expiration et
-  révocation ; un utilisateur non autorisé n'accède à aucun espace.
+- [ ] Tester le mode déclaré : login/mot de passe en local, IdP réel en OIDC ;
+  vérifier déconnexion, expiration et révocation. Un mode ne contourne pas l'autre.
+- [ ] En local, tester login incorrect, changement de mot de passe, renommage,
+  suspension/réactivation et récupération administrateur hors HTTP. Les anciennes
+  sessions sont refusées après les changements qui les invalident.
+- [ ] Vérifier qu'un admin d'espace ne peut pas modifier les credentials globaux
+  d'un autre compte ; le dernier administrateur d'identités reste accessible.
+- [ ] Sur une restauration isolée, tester local → OIDC → local avec mappings
+  explicites ; mêmes `user_id`, conversations, KM et comptes modèles. Refuser
+  un mapping ambigu, un mode non admis ou une bascule sans administrateur accessible.
+- [ ] Dans la démo seulement, tester les cinq comptes et leurs profils, puis un
+  redémarrage, une réinstallation et un reset conversations/KM : login, mot de
+  passe modifié, suspension et droits modifiés restent conservés.
 - [ ] Tester deux comptes et deux espaces : aucune conversation, connaissance,
   preuve ou connexion native ne traverse leur périmètre autorisé.
 - [ ] Tester les profils Admin, User, Viewer et AI Steward, puis un profil
@@ -171,6 +215,16 @@ Ces contrôles contactent uniquement les sources explicitement autorisées.
 - [ ] Vérifier par la loupe : une opération malgré double clic, conversation liée,
   original conservé si panne, annulation ou résultat sans proposition. Aucun
   accord ni compte d'un autre utilisateur ne peut être utilisé.
+- [ ] Sur une relation `unknown`, distinguer règle attendue et observation datée.
+  Tester absence de mesure, population vide, contradiction et mesure d’une ancienne
+  version. Une observation `1:1` reste compatible avec une attente `N:1` ; une
+  preuve déclarative seule n’apparaît pas comme contrôle enregistré.
+- [ ] Compléter la cardinalité d’une relation acceptée ou certifiée du demandeur :
+  ouvrir le réexamen, contrôler la définition complétée et déposer son assistance.
+  Vérifier même objet, nouvelle proposition privée et anciennes versions exploitées
+  inchangées jusqu’à acceptation puis certification. Refuser un changement des
+  conditions, un dépôt non contrôlé, une assistance périmée, un autre demandeur
+  ou une révision concurrente ; un double clic ne crée pas deux tâches.
 - [ ] Vérifier la recherche d'annotations existantes, leurs conditions et leur
   influence sur une nouvelle analyse ; une règle déclarée n'est pas une mesure.
 - [ ] Après `validate_join`, suivre l'action de dépôt préparée par le serveur :
@@ -221,6 +275,33 @@ Ces contrôles contactent uniquement les sources explicitement autorisées.
 - [ ] Vérifier la réouverture du XLSX enregistré, la conservation des feuilles
   étrangères au lot et la limite explicite du recalcul des formules natives.
   Refuser code arbitraire, macros, liens actifs et expansions hors plafonds.
+- [ ] Sous Linux, transformer et relire un classeur synthétique volumineux dans
+  le vrai worker à 512 Mio ; vérifier valeurs, types, formats, liens, commentaires
+  et texte enrichi. Tester décimaux équivalents, zéro signé et dates ; une cellule
+  altérée après sérialisation doit empêcher la publication, sans échantillonnage.
+- [ ] Tester une limite mémoire héritée plus basse et l'export XLSX dans le worker :
+  aucune augmentation de cette limite. Provoquer `MemoryError`, signal, délai et
+  reçu invalide ; codes distincts, diagnostic privé borné, aucun contenu brut
+  exposé et aucune publication partielle. Un refus d'application de la garde
+  doit précéder l'exécution documentaire.
+- [ ] Copier une feuille au-delà du plafond cumulé de cellules : refus avant
+  création de la copie lorsqu'elle doit être matérialisée.
+  Vérifier la conservation de la cible existante et le parcours ajoutant une
+  synthèse directement à un détail conservé.
+- [ ] Exécuter un plan de 53 opérations comprenant des conversions, six synthèses
+  issues du même détail, des styles et graphiques via le vrai service de fichiers,
+  sur 19 531 lignes et 22 colonnes synthétiques : plafond mémoire de 512 Mio et
+  délai de service inchangés. Contrôler toutes les valeurs et les onglets, les
+  agrégats, les origines, l'empreinte source et l'absence de sortie partielle.
+- [ ] Comparer les branches optimisées aux opérations ordinaires sur des petits
+  classeurs : types et décimaux, valeurs nulles, groupes vides, `first`/`last`,
+  filtres et tris, formats et références. Une conversion en erreur avant un filtre
+  doit toujours échouer. Tester un consommateur intermédiaire, une modification
+  du détail entre deux branches et une formule dont la valeur n'est pas calculée.
+- [ ] Vérifier que la provenance compacte restitue toutes les origines dans leur
+  ordre et conserve le plafond logique de références. Un dépassement de cellules
+  dans le résultat final reste refusé, même pour une branche optimisée. Distinguer
+  les durées de phases et le maximum RSS du processus dans les reçus de performance.
 - [ ] Vérifier qu'un nouveau tour Codex est admis avec le catalogue compact,
   puis consulter le contrat Excel complet par découverte ciblée. Aucun contrat
   différé ne doit être répété dans tous les schémas du catalogue initial.
@@ -341,6 +422,11 @@ ne couvre pas automatiquement l'environnement d'entreprise.
 - [ ] Lire un résultat dépassant une fenêtre, ses champs et un SQL complet en
   plusieurs pages ; comparer les empreintes, les grains, conditions et réserves.
   Le compteur d’analyses ne doit pas augmenter pour ces relectures.
+- [ ] Demander un champ absent dans un objet ou tableau d'observation :
+  `result_field_unavailable` fournit une action sans projection conservant
+  `result_id`, `evidence_id`, chemin et `view_sha256` fournis. Suivre cette action,
+  puis retirer l'accès : même preuve et même vue avant retrait, refus après
+  retrait, aucun appel source ni modification du reçu initial.
 - [ ] Retirer un accès ou partager la conversation entre deux pages : aucune
   ancienne copie privée ne doit repartir au modèle. Une offre KM expirée retire
   son action, sans rendre l’analyse historique illisible.

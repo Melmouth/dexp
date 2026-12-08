@@ -15,12 +15,15 @@ import { categoryLabel } from "../../../../../packages/harness-mode/presentation
 import {
   KnowledgeClient,
   knowledgeBusinessContent,
+  knowledgeRelationCardinality,
   knowledgeExcerpt,
   knowledgeSummaryExcerpt,
   knowledgeProofs,
   knowledgeTitle,
   knowledgeScope,
   knowledgeStatusLabel,
+  knowledgeAudienceLabel,
+  knowledgeVerificationLabel,
   statusLabel,
   type KnowledgeItem,
   type KnowledgePolicy,
@@ -51,6 +54,7 @@ export function KnowledgePanel({
   savedFilters,
   onFiltersChange,
   personalInbox = false,
+  externalRevision = 0,
 }: {
   api: ProductClient;
   workspaceId: string;
@@ -62,6 +66,7 @@ export function KnowledgePanel({
   savedFilters?: KnowledgeFilters;
   onFiltersChange?: (filters: KnowledgeFilters) => void;
   personalInbox?: boolean;
+  externalRevision?: number;
 }) {
   const client = useMemo(
     () => new KnowledgeClient(api, workspaceId),
@@ -94,6 +99,11 @@ export function KnowledgePanel({
     setView(next);
   }
   const epoch = useRef(0);
+  const flight = useRef<AbortController | null>(null);
+  const loadedCount = useRef(50);
+  const refreshRef = useRef<(() => void) | null>(null);
+  const [snapshotRevision, setSnapshotRevision] = useState(0);
+  const lastRefreshRevision = useRef([revision, externalRevision]);
   useEffect(() => {
     onFiltersChange?.({
       view,
@@ -123,116 +133,184 @@ export function KnowledgePanel({
     sort,
     query,
   ]);
+  const filters = useMemo(
+    () => ({
+      view,
+      kind,
+      status,
+      category,
+      source,
+      requester_id: requester,
+      steward_id: steward,
+      created_after: after,
+      created_before: before,
+      scope,
+      sort,
+      q: query,
+      session_id: sessionId,
+    }),
+    [
+      view,
+      kind,
+      status,
+      category,
+      source,
+      requester,
+      steward,
+      after,
+      before,
+      scope,
+      sort,
+      query,
+      sessionId,
+    ],
+  );
   useEffect(() => {
-    const controller = new AbortController();
     const generation = ++epoch.current;
+    let disposed = false,
+      pending = false,
+      rerun = false;
+    flight.current?.abort();
+    flight.current = null;
+    loadedCount.current = 50;
     setItems([]);
     setSelected(null);
     setCursor(null);
+    setTotal(0);
     setLoading(true);
     setError("");
-    const timer = setTimeout(
-      () => {
-        client
-          .list(
+    const refresh = async () => {
+      if (disposed || document.visibilityState === "hidden") return;
+      if (pending || flight.current) {
+        rerun = true;
+        return;
+      }
+      pending = true;
+      rerun = false;
+      const controller = new AbortController();
+      flight.current = controller;
+      try {
+        // Reconcile every loaded row, including revoked entries on later pages.
+        // Requests are serialized and bounded by the amount explicitly loaded.
+        const target = loadedCount.current;
+        const rows: KnowledgeItem[] = [];
+        let nextCursor: string | null = null,
+          count = 0;
+        do {
+          const page = await client.list(
             {
-              view,
-              kind,
-              status,
-              category,
-              source,
-              requester_id: requester,
-              steward_id: steward,
-              created_after: after,
-              created_before: before,
-              scope,
-              sort,
-              q: query,
-              session_id: sessionId,
-              limit: 50,
+              ...filters,
+              ...(nextCursor ? { cursor: nextCursor } : {}),
+              limit: Math.min(200, target - rows.length),
             },
             controller.signal,
-          )
-          .then((page) => {
-            if (!controller.signal.aborted && generation === epoch.current) {
-              setItems(page.items);
-              setTotal(page.total);
-              setCursor(page.next_cursor);
-            }
-          })
-          .catch((e) => {
-            if (!controller.signal.aborted) setError(failure(e));
-          })
-          .finally(() => {
-            if (!controller.signal.aborted) setLoading(false);
-          });
-      },
-      query ? 200 : 0,
-    );
-    return () => {
-      controller.abort();
-      clearTimeout(timer);
+          );
+          rows.push(...page.items);
+          nextCursor = page.next_cursor;
+          count = page.total;
+          if (!page.items.length) break;
+        } while (nextCursor && rows.length < target);
+        if (
+          !disposed &&
+          !controller.signal.aborted &&
+          generation === epoch.current
+        ) {
+          setItems(rows);
+          setTotal(count);
+          setCursor(nextCursor);
+          setError("");
+          setSnapshotRevision((value) => value + 1);
+        }
+      } catch (e) {
+        if (
+          !disposed &&
+          !controller.signal.aborted &&
+          generation === epoch.current
+        ) {
+          setError(failure(e));
+          if (e instanceof ServiceError && [401, 403, 404].includes(e.status)) {
+            setItems([]);
+            setSelected(null);
+            setCursor(null);
+            setTotal(0);
+          }
+        }
+      } finally {
+        pending = false;
+        if (flight.current === controller) flight.current = null;
+        if (!disposed && generation === epoch.current) {
+          setLoading(false);
+          if (rerun) queueMicrotask(() => void refresh());
+        }
+      }
     };
-  }, [
-    client,
-    view,
-    kind,
-    status,
-    category,
-    source,
-    requester,
-    steward,
-    after,
-    before,
-    scope,
-    sort,
-    query,
-    sessionId,
-    revision,
-  ]);
+    refreshRef.current = () => void refresh();
+    const timer = setTimeout(() => void refresh(), query ? 200 : 0);
+    const interval = setInterval(() => void refresh(), 12000);
+    const onVisible = () => {
+      if (document.visibilityState !== "hidden") void refresh();
+    };
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      disposed = true;
+      flight.current?.abort();
+      flight.current = null;
+      refreshRef.current = null;
+      clearTimeout(timer);
+      clearInterval(interval);
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [client, filters]);
+  useEffect(() => {
+    const before = lastRefreshRevision.current;
+    lastRefreshRevision.current = [revision, externalRevision];
+    if (before[0] !== revision || before[1] !== externalRevision)
+      refreshRef.current?.();
+  }, [revision, externalRevision]);
   async function next() {
-    if (!cursor || loading) return;
+    if (!cursor || loading || flight.current) return;
     const generation = epoch.current;
+    const controller = new AbortController();
+    flight.current = controller;
     setLoading(true);
     setError("");
     try {
-      const page = await client.list({
-        view,
-        kind,
-        status,
-        category,
-        source,
-        requester_id: requester,
-        steward_id: steward,
-        created_after: after,
-        created_before: before,
-        scope,
-        sort,
-        q: query,
-        session_id: sessionId,
-        cursor,
-        limit: 50,
-      });
-      if (generation === epoch.current) {
+      const page = await client.list(
+        { ...filters, cursor, limit: 50 },
+        controller.signal,
+      );
+      if (!controller.signal.aborted && generation === epoch.current) {
         setItems((old) => [
           ...old,
           ...page.items.filter((item) => !old.some((i) => i.id === item.id)),
         ]);
+        loadedCount.current += page.items.length;
         setTotal(page.total);
         setCursor(page.next_cursor);
       }
     } catch (e) {
-      if (generation === epoch.current) setError(failure(e));
+      if (!controller.signal.aborted && generation === epoch.current)
+        setError(failure(e));
     } finally {
-      if (generation === epoch.current) setLoading(false);
+      if (flight.current === controller) flight.current = null;
+      if (generation === epoch.current) {
+        setLoading(false);
+        // A mutation/focus may have invalidated the page while it was loading.
+        refreshRef.current?.();
+      }
     }
   }
+  const inspection = useRef(0);
   async function inspect(item: KnowledgeItem) {
+    const request = ++inspection.current;
     const generation = epoch.current;
     setError("");
     try {
       const current = await client.get(item.id);
-      if (generation === epoch.current) setSelected(current);
+      if (generation === epoch.current && request === inspection.current)
+        setSelected(current);
     } catch (e) {
       if (generation === epoch.current) setError(failure(e));
     }
@@ -490,6 +568,7 @@ export function KnowledgePanel({
           key={selected.id}
           client={client}
           item={selected}
+          refreshRevision={snapshotRevision}
           onClose={() => setSelected(null)}
           onOpenSession={onOpenSession}
           onChanged={() => {
@@ -527,7 +606,12 @@ function StructuredValue({ value }: { value: unknown }) {
                   target: "Cible",
                   keys: "Clés",
                   conditions: "Conditions",
-                  cardinality: "Cardinalité",
+                  cardinality: "Cardinalité attendue",
+                  source_rows: "Lignes source",
+                  target_rows: "Lignes cible",
+                  source_grain: "Grain source",
+                  target_grain: "Grain cible",
+                  population: "Population",
                   description: "Description",
                   text: "Énoncé",
                   resource: "Objet",
@@ -571,14 +655,20 @@ export function KnowledgeDetail({
   onClose,
   onChanged,
   onOpenSession,
+  refreshRevision = 0,
 }: {
   client: KnowledgeClient;
   item: KnowledgeItem;
   onClose: () => void;
   onChanged: () => void;
   onOpenSession: (id: string) => void;
+  refreshRevision?: number;
 }) {
   const [item, setItem] = useState(initial);
+  const [head, setHead] = useState(initial);
+  const [pendingUpdate, setPendingUpdate] = useState<KnowledgeItem | null>(
+    null,
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -586,6 +676,9 @@ export function KnowledgeDetail({
   const [reason, setReason] = useState("");
   const [editPolicy, setEditPolicy] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [certifyOpen, setCertifyOpen] = useState(false);
+  const certifyButton = useRef<HTMLButtonElement>(null);
+  const cancelCertification = useRef<HTMLButtonElement>(null);
   const [consult, setConsult] = useState(
     (initial.policy?.consult ?? []).join(", "),
   );
@@ -594,14 +687,16 @@ export function KnowledgeDetail({
   );
   const attempt = useRef<{ command: string; key: string } | null>(null);
   const alive = useRef(true);
+  const versionRequest = useRef<AbortController | null>(null);
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
+      versionRequest.current?.abort();
     };
   }, []);
   async function act(action: string) {
-    if (busy) return;
+    if (busy || pendingUpdate) return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -620,7 +715,10 @@ export function KnowledgeDetail({
       version: item.version_id,
       revision: item.state_revision,
       reason,
-      policy: action === "policy" ? policy : null,
+      policy:
+        action === "policy" || (action === "certify" && editPolicy)
+          ? policy
+          : null,
     });
     if (attempt.current?.command !== command)
       attempt.current = { command, key: crypto.randomUUID() };
@@ -640,42 +738,67 @@ export function KnowledgeDetail({
             ? await client.policy(item, policy, attempt.current.key)
             : action === "correction"
               ? await client.correction(item, reason, attempt.current.key)
-              : await client.mutate(item, action, attempt.current.key, reason);
+              : await client.mutate(
+                  item,
+                  action,
+                  attempt.current.key,
+                  reason,
+                  action === "certify" && editPolicy ? policy : undefined,
+                );
         if (!alive.current) return;
         setItem(result);
+        setHead(result);
+        setPendingUpdate(null);
+        setConsult((result.policy?.consult ?? []).join(", "));
+        setExploit((result.policy?.exploit ?? []).join(", "));
+        setCertifyOpen(false);
         setEditPolicy(false);
         setArchiveOpen(false);
         setNotice("Modification enregistrée.");
       }
       attempt.current = null;
       onChanged();
+      // Explicit decisions return to the list; background refresh never closes a draft.
+      if (
+        [
+          "accept",
+          "refuse",
+          "certify",
+          "reject",
+          "withdraw",
+          "archive",
+          "correction",
+        ].includes(action)
+      )
+        onClose();
     } catch (e) {
       if (!alive.current) return;
       setError(failure(e));
       if (e instanceof ServiceError && [401, 403, 404].includes(e.status))
         setUnavailable(true);
       if (e instanceof ServiceError && e.status === 409) {
-        if (e.code === "knowledge_verification_unavailable")
-          attempt.current = null;
-        try {
-          const current = await client.get(item.id);
-          if (alive.current) {
-            setItem(current);
-            setConsult((current.policy?.consult ?? []).join(", "));
-            setExploit((current.policy?.exploit ?? []).join(", "));
-            setEditPolicy(false);
-            setArchiveOpen(false);
-            setNotice(
-              "La fiche a été actualisée. Relisez-la avant de décider.",
-            );
-            attempt.current = null;
+        attempt.current = null;
+        if (
+          ![
+            "knowledge_audience_required",
+            "knowledge_verification_unavailable",
+          ].includes(e.code)
+        ) {
+          try {
+            const current = await client.get(item.id);
+            if (alive.current) {
+              setPendingUpdate(current);
+              setNotice(
+                "La fiche a changé. Vos saisies sont conservées ; relisez la version actuelle avant de décider.",
+              );
+            }
+          } catch (refreshError) {
+            if (
+              refreshError instanceof ServiceError &&
+              [401, 403, 404].includes(refreshError.status)
+            )
+              setUnavailable(true);
           }
-        } catch (refreshError) {
-          if (
-            refreshError instanceof ServiceError &&
-            [401, 403, 404].includes(refreshError.status)
-          )
-            setUnavailable(true);
         }
       }
     } finally {
@@ -734,8 +857,53 @@ export function KnowledgeDetail({
       if (alive.current) setHistoryBusy(false);
     }
   }
-  const historical = item.version_id !== initial.version_id;
+  async function selectVersion(versionId?: string) {
+    if (busy) return;
+    versionRequest.current?.abort();
+    const controller = new AbortController();
+    versionRequest.current = controller;
+    setBusy(true);
+    setError("");
+    try {
+      // A historical list is a snapshot, never an authorization to reopen content.
+      const current = await client.get(
+        initial.id,
+        controller.signal,
+        versionId,
+      );
+      if (!alive.current || controller.signal.aborted) return;
+      setItem(current);
+      if (!versionId) setHead(current);
+      setPendingUpdate(null);
+      setConsult((current.policy?.consult ?? []).join(", "));
+      setExploit((current.policy?.exploit ?? []).join(", "));
+      attempt.current = null;
+      setEditPolicy(false);
+      setCertifyOpen(false);
+      setArchiveOpen(false);
+    } catch (e) {
+      if (alive.current && !controller.signal.aborted) {
+        setError(failure(e));
+        if (e instanceof ServiceError && [401, 403, 404].includes(e.status))
+          setUnavailable(true);
+      }
+    } finally {
+      if (alive.current && versionRequest.current === controller)
+        setBusy(false);
+    }
+  }
+  const historical = item.version_id !== head.version_id;
   const c = historical ? {} : item.capabilities;
+  const cardinality = knowledgeRelationCardinality(item);
+  const businessContent = knowledgeBusinessContent(item);
+  const statementContent =
+    cardinality && businessContent && typeof businessContent === "object"
+      ? Object.fromEntries(
+          Object.entries(businessContent).filter(
+            ([key]) => key !== "cardinality",
+          ),
+        )
+      : businessContent;
   const audience = [
     {
       user_id: "*",
@@ -761,34 +929,167 @@ export function KnowledgeDetail({
       ).join(", "),
     );
   }
+  const detailState = useRef({ item, head, busy, dirty: false, historical });
+  detailState.current = {
+    item,
+    head,
+    busy,
+    dirty: editPolicy || certifyOpen || archiveOpen || !!reason.trim(),
+    historical,
+  };
+  const refreshDetail = useRef<(() => void) | null>(null);
   useEffect(() => {
-    if (
-      !item.verification ||
-      !["queued", "running", "waiting", "finalizing"].includes(
-        item.verification.status,
-      )
-    )
-      return;
+    let stopped = false,
+      pending = false;
     const controller = new AbortController();
-    const timer = setInterval(() => {
-      client
-        .get(item.id, controller.signal)
-        .then((current) => {
-          if (!controller.signal.aborted) setItem(current);
-        })
-        .catch((e) => {
-          if (!controller.signal.aborted) {
-            setError(failure(e));
-            if (e instanceof ServiceError && [401, 403, 404].includes(e.status))
-              setUnavailable(true);
+    const refresh = async () => {
+      if (
+        stopped ||
+        pending ||
+        document.visibilityState === "hidden" ||
+        detailState.current.busy
+      )
+        return;
+      pending = true;
+      const requested = detailState.current;
+      try {
+        const current = await client.get(initial.id, controller.signal);
+        // The displayed version can have different source grants from the head,
+        // including a dirty editor retained while another user creates a revision.
+        const displayed =
+          current.version_id !== requested.item.version_id
+            ? await client.get(
+                initial.id,
+                controller.signal,
+                requested.item.version_id,
+              )
+            : current;
+        if (
+          stopped ||
+          detailState.current.busy ||
+          detailState.current.head !== requested.head ||
+          detailState.current.item.version_id !== requested.item.version_id
+        )
+          return;
+        const state = detailState.current;
+        const changed =
+          current.state_revision !== state.head.state_revision ||
+          current.version_id !== state.head.version_id;
+        if (changed && state.dirty) {
+          setPendingUpdate(current);
+          setItem(displayed);
+        } else {
+          setHead(current);
+          setItem(state.historical ? displayed : current);
+          if (!state.dirty) {
+            setConsult((current.policy?.consult ?? []).join(", "));
+            setExploit((current.policy?.exploit ?? []).join(", "));
           }
-        });
-    }, 4000);
+        }
+      } catch (e) {
+        if (
+          !stopped &&
+          !controller.signal.aborted &&
+          detailState.current.item.version_id === requested.item.version_id &&
+          detailState.current.head === requested.head
+        ) {
+          setError(failure(e));
+          if (e instanceof ServiceError && [401, 403, 404].includes(e.status))
+            setUnavailable(true);
+        }
+      } finally {
+        pending = false;
+      }
+    };
+    refreshDetail.current = () => void refresh();
+    const timer = setInterval(() => void refresh(), 4000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
+      stopped = true;
       controller.abort();
       clearInterval(timer);
+      refreshDetail.current = null;
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
     };
-  }, [client, item.id, item.verification?.status]);
+  }, [client, initial.id]);
+  useEffect(() => {
+    refreshDetail.current?.();
+  }, [refreshRevision]);
+  function adoptCurrent() {
+    if (!pendingUpdate || busy) return;
+    setItem(pendingUpdate);
+    setHead(pendingUpdate);
+    setPendingUpdate(null);
+    setNotice(
+      "Version actuelle chargée. Relisez-la avec vos saisies avant de confirmer.",
+    );
+    attempt.current = null;
+  }
+  const draftPolicy: KnowledgePolicy = {
+    consult: consult
+      .split(",")
+      .map((v) => v.trim())
+      .filter(Boolean),
+    exploit: exploit
+      .split(",")
+      .map((v) => v.trim())
+      .filter(Boolean),
+  };
+  const certificationPolicy = editPolicy ? draftPolicy : item.policy;
+  const reasonField = (c.can_certify ||
+    c.can_withdraw ||
+    c.can_request_correction) && (
+    <label className="form-field">
+      Motif
+      <textarea
+        value={reason}
+        disabled={busy || !!pendingUpdate}
+        onChange={(e) => setReason(e.target.value)}
+        maxLength={4000}
+      />
+    </label>
+  );
+  const policyEditor = editPolicy && (
+    <fieldset disabled={busy || !!pendingUpdate}>
+      <legend>Droits de cette connaissance</legend>
+      {audienceError && <p role="alert">{audienceError}</p>}
+      {[
+        ["Consultation", consult, setConsult],
+        ["Exploitation", exploit, setExploit],
+      ].map(([label, value, update]) => (
+        <fieldset className="choice-list" key={String(label)}>
+          <legend>{String(label)}</legend>
+          {audience.map((member) => (
+            <label key={member.user_id}>
+              <input
+                type="checkbox"
+                checked={String(value)
+                  .split(",")
+                  .map((v) => v.trim())
+                  .includes(member.user_id)}
+                onChange={(e) =>
+                  audienceChoice(
+                    member.user_id,
+                    e.target.checked,
+                    String(value),
+                    update as (v: string) => void,
+                  )
+                }
+              />
+              {member.display_name ?? `Compte ${member.user_id.slice(0, 8)}`}
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      {!certifyOpen && (
+        <Button onClick={() => void act("policy")}>
+          Enregistrer les droits
+        </Button>
+      )}
+    </fieldset>
+  );
   if (unavailable)
     return (
       <Dialog
@@ -837,7 +1138,7 @@ export function KnowledgeDetail({
         {historical && (
           <p role="status" className="alert info">
             Révision historique.{" "}
-            <button onClick={() => setItem(initial)}>
+            <button disabled={busy} onClick={() => void selectVersion()}>
               Revenir à la révision courante
             </button>
           </p>
@@ -845,8 +1146,56 @@ export function KnowledgeDetail({
         <div className="knowledge-statement">
           {item.title && <h3>{item.title}</h3>}
           {item.kind === "relation" && item.summary && <p>{item.summary}</p>}
-          <StructuredValue value={knowledgeBusinessContent(item)} />
+          <StructuredValue value={statementContent} />
         </div>
+        {cardinality && (
+          <section
+            className="relation-cardinality"
+            aria-label="Cardinalité de la jointure"
+          >
+            <h3>Cardinalité</h3>
+            <dl className="record-fields">
+              <div>
+                <dt>Attendue</dt>
+                <dd>{cardinality.expected}</dd>
+              </div>
+              <div>
+                <dt>Observée</dt>
+                <dd>{cardinality.observed}</dd>
+              </div>
+              <div>
+                <dt>Qualification</dt>
+                <dd>{cardinality.statusLabel}</dd>
+              </div>
+              {cardinality.validationLabel && (
+                <div>
+                  <dt>Contrôle de la relation</dt>
+                  <dd>{cardinality.validationLabel}</dd>
+                </div>
+              )}
+              {cardinality.measuredAt && (
+                <div>
+                  <dt>Date du contrôle</dt>
+                  <dd>
+                    <time dateTime={cardinality.measuredAt.toISOString()}>
+                      {cardinality.measuredAt.toLocaleString("fr-FR")}
+                    </time>
+                  </dd>
+                </div>
+              )}
+            </dl>
+            {cardinality.scope && (
+              <details>
+                <summary>Périmètre du contrôle</summary>
+                <StructuredValue value={cardinality.scope} />
+                <p className="scope-label">
+                  Ce constat daté ne définit pas, à lui seul, une règle métier
+                  générale.
+                </p>
+              </details>
+            )}
+          </section>
+        )}
         <div className="record-meta">
           <h3>Périmètre</h3>
           <StructuredValue value={item.scope} />
@@ -888,18 +1237,17 @@ export function KnowledgeDetail({
           </div>
         )}
         {notice && <p role="status">{notice}</p>}
+        {pendingUpdate && (
+          <div className="alert info" role="status">
+            <p>Cette fiche a été modifiée. Vos saisies sont conservées.</p>
+            <Button variant="outline" disabled={busy} onClick={adoptCurrent}>
+              Charger la version actuelle
+            </Button>
+          </div>
+        )}
         {item.verification && (
           <p className="verification-status" role="status">
-            {["queued", "running", "waiting", "finalizing"].includes(
-              item.verification.status,
-            )
-              ? "Vérification en cours"
-              : item.verification.status === "completed"
-                ? "Vérification terminée"
-                : item.verification.available === false
-                  ? "Conversation de vérification indisponible"
-                  : "Vérification interrompue"}{" "}
-            ·{" "}
+            {knowledgeVerificationLabel(item.verification)} ·{" "}
             <button
               className="table-record"
               disabled={item.verification.available === false}
@@ -911,59 +1259,34 @@ export function KnowledgeDetail({
             </button>
           </p>
         )}
-        {(c.can_certify || c.can_withdraw || c.can_request_correction) && (
-          <label className="form-field">
-            Motif
-            <textarea
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              maxLength={4000}
-            />
-          </label>
-        )}
-        {editPolicy && (
-          <fieldset disabled={busy}>
-            <legend>Droits de cette connaissance</legend>
-            {audienceError && <p role="alert">{audienceError}</p>}
-            {[
-              ["Consultation", consult, setConsult],
-              ["Exploitation", exploit, setExploit],
-            ].map(([label, value, update]) => (
-              <fieldset className="choice-list" key={String(label)}>
-                <legend>{String(label)}</legend>
-                {audience.map((member) => (
-                  <label key={member.user_id}>
-                    <input
-                      type="checkbox"
-                      checked={String(value)
-                        .split(",")
-                        .map((v) => v.trim())
-                        .includes(member.user_id)}
-                      onChange={(e) =>
-                        audienceChoice(
-                          member.user_id,
-                          e.target.checked,
-                          String(value),
-                          update as (v: string) => void,
-                        )
-                      }
-                    />
-                    {member.display_name ??
-                      `Compte ${member.user_id.slice(0, 8)}`}
-                  </label>
-                ))}
-              </fieldset>
-            ))}
-            <Button onClick={() => void act("policy")}>
-              Enregistrer les droits
-            </Button>
-          </fieldset>
-        )}
+        <section
+          className="record-meta"
+          aria-label="Audience de cette connaissance"
+        >
+          <h3>Diffusion</h3>
+          <dl className="record-fields">
+            <div>
+              <dt>Consultation</dt>
+              <dd>{knowledgeAudienceLabel(item.policy?.consult)}</dd>
+            </div>
+            <div>
+              <dt>Exploitation par l’IA</dt>
+              <dd>{knowledgeAudienceLabel(item.policy?.exploit)}</dd>
+            </div>
+          </dl>
+          {item.status !== "certified" && (
+            <p className="scope-label">
+              Cette audience s’appliquera après certification.
+            </p>
+          )}
+        </section>
+        {!certifyOpen && reasonField}
+        {!certifyOpen && policyEditor}
         <div className="record-actions">
           {c.can_request_correction && (
             <Button
               variant="outline"
-              disabled={busy || !reason.trim()}
+              disabled={busy || !!pendingUpdate || !reason.trim()}
               onClick={() => void act("correction")}
             >
               Demander une correction
@@ -983,10 +1306,8 @@ export function KnowledgeDetail({
             {historyItems.map((version, index) => (
               <li key={version.version_id}>
                 <button
-                  onClick={() => {
-                    setItem(version);
-                    setEditPolicy(false);
-                  }}
+                  disabled={busy || historyBusy}
+                  onClick={() => void selectVersion(version.version_id)}
                 >
                   Révision{" "}
                   {typeof version.revision === "number"
@@ -1035,7 +1356,10 @@ export function KnowledgeDetail({
         )}
         <div className="record-actions">
           {c.can_accept && (
-            <Button disabled={busy} onClick={() => void act("accept")}>
+            <Button
+              disabled={busy || !!pendingUpdate}
+              onClick={() => void act("accept")}
+            >
               <CheckIcon className="size-4" />
               Accepter
             </Button>
@@ -1043,7 +1367,7 @@ export function KnowledgeDetail({
           {c.can_refuse && (
             <Button
               variant="outline"
-              disabled={busy}
+              disabled={busy || !!pendingUpdate}
               onClick={() => void act("refuse")}
             >
               <XIcon className="size-4" />
@@ -1053,7 +1377,7 @@ export function KnowledgeDetail({
           {(c.can_verify || item.verification) && (
             <Button
               variant="outline"
-              disabled={busy || !c.can_verify}
+              disabled={busy || !!pendingUpdate || !c.can_verify}
               onClick={() => void act("verify")}
             >
               <SearchIcon className="size-4" />
@@ -1061,7 +1385,9 @@ export function KnowledgeDetail({
                 ? "Relancer la vérification"
                 : item.status === "historical"
                   ? "Réexaminer"
-                  : "Vérifier"}
+                  : item.relation_cardinality?.can_complete
+                    ? "Compléter la cardinalité"
+                    : "Vérifier"}
             </Button>
           )}
           {!c.can_verify &&
@@ -1075,12 +1401,24 @@ export function KnowledgeDetail({
             )}
           {c.can_certify && (
             <>
-              <Button disabled={busy} onClick={() => void act("certify")}>
+              <Button
+                ref={certifyButton}
+                disabled={busy || !!pendingUpdate}
+                onClick={() => {
+                  setError("");
+                  setCertifyOpen(true);
+                  if (
+                    !item.policy?.consult?.length &&
+                    (c.can_edit_policy || c.can_change_policy)
+                  )
+                    setEditPolicy(true);
+                }}
+              >
                 Certifier pour cet espace
               </Button>
               <Button
                 variant="outline"
-                disabled={busy || !reason.trim()}
+                disabled={busy || !!pendingUpdate || !reason.trim()}
                 onClick={() => void act("reject")}
               >
                 Refuser la certification
@@ -1090,7 +1428,7 @@ export function KnowledgeDetail({
           {c.can_withdraw && (
             <Button
               variant="outline"
-              disabled={busy || !reason.trim()}
+              disabled={busy || !!pendingUpdate || !reason.trim()}
               onClick={() => void act("withdraw")}
             >
               Retirer la certification
@@ -1099,7 +1437,7 @@ export function KnowledgeDetail({
           {c.can_archive && (
             <Button
               variant="outline"
-              disabled={busy}
+              disabled={busy || !!pendingUpdate}
               onClick={() => setArchiveOpen(true)}
             >
               Archiver
@@ -1108,13 +1446,89 @@ export function KnowledgeDetail({
           {(c.can_edit_policy || c.can_change_policy) && (
             <Button
               variant="outline"
-              disabled={busy}
+              disabled={busy || !!pendingUpdate}
               onClick={() => setEditPolicy((v) => !v)}
             >
               Droits
             </Button>
           )}
         </div>
+        {certifyOpen && (
+          <Dialog
+            open
+            onOpenChange={(open) => {
+              if (!busy) setCertifyOpen(open);
+            }}
+          >
+            <DialogPopup
+              className="modal knowledge-certification"
+              aria-label="Confirmer la certification"
+              showCloseButton={!busy}
+              initialFocus={cancelCertification}
+              finalFocus={certifyButton}
+            >
+              <h2>Certifier cette version</h2>
+              <div className="knowledge-certification-body">
+                <p>
+                  Consultation :{" "}
+                  {knowledgeAudienceLabel(certificationPolicy?.consult)}
+                </p>
+                <p>
+                  Exploitation par l’IA :{" "}
+                  {knowledgeAudienceLabel(certificationPolicy?.exploit)}
+                </p>
+                {policyEditor}
+                {!certificationPolicy?.consult?.length && (
+                  <p role="alert">
+                    Définissez une audience de consultation avant de certifier.
+                  </p>
+                )}
+                {reasonField}
+              </div>
+              {error && (
+                <p className="dialog-error" role="alert">
+                  {error}
+                </p>
+              )}
+              {pendingUpdate && (
+                <div className="alert info" role="status">
+                  <p>
+                    Cette fiche a été modifiée. Vos saisies sont conservées.
+                  </p>
+                  <Button
+                    variant="outline"
+                    onClick={() => setCertifyOpen(false)}
+                  >
+                    Revenir à la fiche
+                  </Button>
+                </div>
+              )}
+              <div className="modal-actions">
+                <Button
+                  ref={cancelCertification}
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => setCertifyOpen(false)}
+                >
+                  Annuler la certification
+                </Button>
+                <Button
+                  disabled={
+                    busy ||
+                    !!pendingUpdate ||
+                    !c.can_certify ||
+                    !certificationPolicy?.consult?.length
+                  }
+                  onClick={() => void act("certify")}
+                >
+                  {busy
+                    ? "Certification en cours…"
+                    : "Confirmer la certification"}
+                </Button>
+              </div>
+            </DialogPopup>
+          </Dialog>
+        )}
         {archiveOpen && (
           <Dialog
             open
@@ -1142,7 +1556,7 @@ export function KnowledgeDetail({
                   required
                   value={reason}
                   maxLength={4000}
-                  disabled={busy}
+                  disabled={busy || !!pendingUpdate}
                   onChange={(event) => setReason(event.target.value)}
                 />
               </label>
@@ -1155,7 +1569,7 @@ export function KnowledgeDetail({
                 <Button
                   autoFocus
                   variant="outline"
-                  disabled={busy}
+                  disabled={busy || !!pendingUpdate}
                   onClick={() => setArchiveOpen(false)}
                 >
                   Annuler

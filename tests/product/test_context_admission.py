@@ -52,6 +52,30 @@ def test_no_reply_capacity_prevents_handler_idempotency_claim_and_business_effec
     finally:runtime.store.close()
 
 
+def test_recovery_candidate_retains_exact_unexecuted_request_until_corrected_capacity(tmp_path):
+    effects=[]
+    runtime,budget,delivery,gate,context=build(tmp_path,lambda arguments,execution:effects.append(arguments) or {'saved':True},write=True)
+    budget.observe_preflight(TokenEstimate(10000,'fixture-input',True))
+    async def scenario():
+        arguments={'nested':{'literal':'business value'}}
+        refused=await gate.execute('fixture.effect',arguments,context,idempotency_key='exact-intent')
+        assert not refused.ok and not refused.call_id and effects==[]
+        assert delivery.recovery_candidate() is None
+        budget.observe_preflight(TokenEstimate(9000,'still-full',True))
+        assert delivery.recovery_candidate() is None
+        budget.observe_preflight(TokenEstimate(0,'compacted-input',True))
+        candidate=delivery.recovery_candidate()
+        assert candidate['arguments']==arguments and candidate['idempotency_key']=='exact-intent'
+        assert candidate['call_allocated'] is candidate['handler_executed'] is False
+        candidate['arguments']['nested']['literal']='cannot mutate the retained request'
+        assert delivery.recovery_candidate()['arguments']==arguments
+        accepted=await gate.execute('fixture.effect',arguments,context,idempotency_key='exact-intent')
+        assert accepted.ok and effects==[arguments]
+        assert delivery.recovery_candidate() is None
+    try:asyncio.run(scenario())
+    finally:runtime.store.close()
+
+
 def test_shrinking_window_after_effect_keeps_receipt_and_same_key_never_repeats_effect(tmp_path):
     effects=[];state={}
     def effect(arguments,execution):
@@ -66,6 +90,7 @@ def test_shrinking_window_after_effect_keeps_receipt_and_same_key_never_repeats_
         assert failed_delivery.call_id and failed_delivery.run_id
         assert failed_delivery.delivery['result_id']==failed_delivery.call_id
         assert failed_delivery.delivery['mode']=='delivery_failed'
+        assert runtime.result_delivery.recovery_candidate() is None
         assert 'PRIVATE BUSINESS BODY' not in str(failed_delivery.to_dict())
         recorded=runtime.store.get_call(failed_delivery.call_id)
         assert recorded['result']['ok'] and recorded['result']['data']['saved'] is True

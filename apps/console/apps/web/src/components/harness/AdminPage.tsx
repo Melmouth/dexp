@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../ui/button";
 import type { ProductClient } from "../../../../../packages/harness-mode/client";
-import { ServiceError } from "../../../../../packages/harness-mode/client";
+import {
+  ServiceError,
+  StalePresentationResponse,
+} from "../../../../../packages/harness-mode/client";
 import type {
   AdminState,
   AdminUser,
   AdminProfile,
   AdminWorkspace,
 } from "../../../../../packages/harness-mode/admin";
+import { adminWorkspaceAction } from "../../../../../packages/harness-mode/admin";
+import { LocalAccountsPanel } from "./LocalAccountsPanel";
 const list = (text: string) =>
   text
     .split(",")
@@ -56,9 +61,15 @@ function Choices({
 export function AdminPage({
   api,
   onIdentityChanged,
+  workspaceId: currentWorkspaceId,
+  authenticationMode,
+  credentialAdmin = false,
 }: {
   api: ProductClient;
   onIdentityChanged: () => void;
+  workspaceId?: string;
+  authenticationMode?: string;
+  credentialAdmin?: boolean;
 }) {
   const [state, setState] = useState<AdminState | null>(null);
   const [tab, setTab] = useState("users");
@@ -72,9 +83,11 @@ export function AdminPage({
   const [profileLabel, setProfileLabel] = useState("");
   const [permissions, setPermissions] = useState<string[]>([]);
   const [user, setUser] = useState<AdminUser | null>(null);
+  const [accountQuery, setAccountQuery] = useState("");
+  const lookupController = useRef<AbortController | null>(null);
   const [subject, setSubject] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [workspaceId, setWorkspaceId] = useState("");
+  const [workspaceId, setWorkspaceId] = useState(currentWorkspaceId ?? "");
   const [profileIds, setProfileIds] = useState<string[]>([]);
   const [sources, setSources] = useState<string[]>([]);
   const [connections, setConnections] = useState<string[]>([]);
@@ -86,7 +99,9 @@ export function AdminPage({
   const [wsConnections, setWsConnections] = useState<string[]>([]);
   const [owner, setOwner] = useState("");
   const [templateWorkspace, setTemplateWorkspace] = useState("");
-  const [settingWorkspace, setSettingWorkspace] = useState("");
+  const [settingWorkspace, setSettingWorkspace] = useState(
+    currentWorkspaceId ?? "",
+  );
   const [consult, setConsult] = useState("");
   const [exploit, setExploit] = useState("");
   const [connectionId, setConnectionId] = useState("");
@@ -94,6 +109,12 @@ export function AdminPage({
   const [modelId, setModelId] = useState("");
   const attempt = useRef<{ body: string; key: string } | null>(null);
   const generation = useRef(0);
+  const pendingIdentity = useRef<string | null>(null);
+  useEffect(() => {
+    setAccountQuery("");
+    setUser(null);
+    return () => lookupController.current?.abort();
+  }, [api, workspaceId]);
   useEffect(() => {
     const controller = new AbortController();
     ++generation.current;
@@ -105,10 +126,37 @@ export function AdminPage({
         if (!controller.signal.aborted) setState(data);
       })
       .catch((e) => {
-        if (!controller.signal.aborted) setError(fail(e));
+        if (
+          !controller.signal.aborted &&
+          !(e instanceof StalePresentationResponse)
+        )
+          setError(fail(e));
       });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      ++generation.current;
+    };
   }, [api, reload]);
+  useEffect(() => {
+    if (!state) return;
+    if (!state.workspaces.some((workspace) => workspace.id === workspaceId))
+      setWorkspaceId(
+        state.workspaces.find(
+          (workspace) => workspace.id === currentWorkspaceId,
+        )?.id ??
+          state.workspaces[0]?.id ??
+          "",
+      );
+    if (pendingIdentity.current) {
+      const created = state.users.find(
+        (account) => account.id === pendingIdentity.current,
+      );
+      if (created) {
+        chooseUser(created);
+        pendingIdentity.current = null;
+      }
+    }
+  }, [state, currentWorkspaceId, workspaceId]);
   async function save(
     path: string,
     body: Record<string, unknown>,
@@ -138,6 +186,7 @@ export function AdminPage({
       onIdentityChanged();
     } catch (e) {
       if (view !== generation.current) return;
+      if (e instanceof StalePresentationResponse) return;
       setError(fail(e));
       if (e instanceof ServiceError && e.status === 409) {
         const next = await api
@@ -159,6 +208,7 @@ export function AdminPage({
   function chooseUser(next: AdminUser | null, ws = workspaceId) {
     setUser(next);
     setSubject("");
+    attempt.current = null;
     setDisplayName(next?.display_name ?? "");
     const assignment = next?.assignments.find((a) => a.workspace_id === ws);
     setProfileIds(assignment?.profile_ids ?? []);
@@ -168,6 +218,34 @@ export function AdminPage({
       assignment?.active ??
         (assignment ? assignment.status === "active" : true),
     );
+  }
+  async function lookupAccount() {
+    if (
+      !state ||
+      busy ||
+      !adminWorkspaceAction(state, workspaceId, "manage_members")
+    )
+      return;
+    lookupController.current?.abort();
+    const controller = new AbortController();
+    lookupController.current = controller;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api.request<AdminUser>(
+        `/api/v1/admin/users/lookup?${new URLSearchParams({ workspace_id: workspaceId, query: accountQuery.trim() })}`,
+        { signal: controller.signal },
+      );
+      if (!controller.signal.aborted) chooseUser(result);
+    } catch (error) {
+      if (
+        !controller.signal.aborted &&
+        !(error instanceof StalePresentationResponse)
+      )
+        setError(fail(error));
+    } finally {
+      if (lookupController.current === controller) setBusy(false);
+    }
   }
   function chooseSettings(ws: string) {
     setSettingWorkspace(ws);
@@ -252,17 +330,87 @@ export function AdminPage({
             ))}
           </div>
           <fieldset className="admin-editor" disabled={busy || conflict}>
+            {tab === "users" &&
+              authenticationMode === "local" &&
+              credentialAdmin && (
+                <LocalAccountsPanel
+                  api={api}
+                  onChanged={(identity) => {
+                    pendingIdentity.current = identity?.user_id ?? null;
+                    setReload((revision) => revision + 1);
+                    onIdentityChanged();
+                  }}
+                />
+              )}
+            {tab === "users" &&
+              authenticationMode === "local" &&
+              !credentialAdmin && (
+                <p>
+                  La création des comptes et les mots de passe sont gérés par
+                  l’administrateur des identités.
+                </p>
+              )}
+            {tab === "users" && authenticationMode === "oidc" && (
+              <p>
+                Les identifiants et mots de passe sont gérés par l’annuaire de
+                votre entreprise.
+              </p>
+            )}
             {tab === "users" && (
               <div className="admin-columns">
                 <div>
-                  <h3>Comptes</h3>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => chooseUser(null)}
-                  >
-                    Associer une identité
-                  </Button>
+                  <h3>Affectations aux espaces</h3>
+                  {adminWorkspaceAction(
+                    state,
+                    workspaceId,
+                    "manage_members",
+                  ) && (
+                    <form
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void lookupAccount();
+                      }}
+                    >
+                      <label className="form-field">
+                        {authenticationMode === "local"
+                          ? "Identifiant de connexion exact"
+                          : "Identifiant interne du compte"}
+                        <input
+                          value={accountQuery}
+                          maxLength={128}
+                          required
+                          disabled={busy}
+                          onChange={(event) =>
+                            setAccountQuery(event.target.value)
+                          }
+                        />
+                      </label>
+                      <Button
+                        type="submit"
+                        variant="outline"
+                        size="sm"
+                        disabled={busy || !accountQuery.trim()}
+                      >
+                        Rechercher un compte
+                      </Button>
+                    </form>
+                  )}
+                  {authenticationMode === "oidc" && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={
+                        !adminWorkspaceAction(
+                          state,
+                          workspaceId,
+                          "manage_members",
+                        )
+                      }
+                      onClick={() => chooseUser(null)}
+                    >
+                      Associer une identité d’entreprise
+                    </Button>
+                  )}
                   <ul className="record-list">
                     {state.users.map((u) => (
                       <li key={u.id}>
@@ -300,8 +448,14 @@ export function AdminPage({
                     );
                   }}
                 >
-                  <h3>{user ? user.display_name : "Identité d’entreprise"}</h3>
-                  {!user && (
+                  <h3>{user ? user.display_name : "Choisir un compte"}</h3>
+                  {!user && authenticationMode !== "oidc" && (
+                    <p>
+                      Sélectionnez un compte ou créez-en un ci-dessus pour lui
+                      affecter cet espace.
+                    </p>
+                  )}
+                  {!user && authenticationMode === "oidc" && (
                     <>
                       <label className="form-field">
                         Identifiant vérifié de l’IdP
@@ -356,7 +510,7 @@ export function AdminPage({
                     onChange={setSources}
                   />
                   <Choices
-                    label="Connexions autorisées"
+                    label="Connexions IA autorisées"
                     options={state.connection_catalog.filter((c) =>
                       state.workspaces
                         .find((w) => w.id === workspaceId)
@@ -365,6 +519,17 @@ export function AdminPage({
                     selected={connections}
                     onChange={setConnections}
                   />
+                  {sources.length > 0 &&
+                    sources.length <
+                      (state.workspaces.find(
+                        (workspace) => workspace.id === workspaceId,
+                      )?.sources.length ?? 0) && (
+                      <p className="scope-label">
+                        Cet accès est limité aux sources sélectionnées.
+                        Certaines analyses transverses nécessitent un espace
+                        dédié à ce périmètre.
+                      </p>
+                    )}
                   {user && (
                     <label>
                       <input
@@ -378,7 +543,16 @@ export function AdminPage({
                   <div className="record-actions">
                     <Button
                       type="submit"
-                      disabled={!workspaceId || !profileIds.length}
+                      disabled={
+                        !workspaceId ||
+                        !profileIds.length ||
+                        (!user && authenticationMode !== "oidc") ||
+                        !adminWorkspaceAction(
+                          state,
+                          workspaceId,
+                          "manage_members",
+                        )
+                      }
                     >
                       Enregistrer l’affectation
                     </Button>
@@ -393,6 +567,7 @@ export function AdminPage({
                   <Button
                     variant="outline"
                     size="sm"
+                    disabled={!state.actions?.manage_profiles}
                     onClick={() => {
                       setProfile(null);
                       setProfileId("");
@@ -454,7 +629,16 @@ export function AdminPage({
                     selected={permissions}
                     onChange={setPermissions}
                   />
-                  <Button type="submit">Enregistrer le profil</Button>
+                  <Button
+                    type="submit"
+                    disabled={
+                      profile
+                        ? !profile.can_manage || profile.system
+                        : !state.actions?.manage_profiles
+                    }
+                  >
+                    Enregistrer le profil
+                  </Button>
                 </form>
               </div>
             )}
@@ -465,6 +649,7 @@ export function AdminPage({
                   <Button
                     variant="outline"
                     size="sm"
+                    disabled={!state.actions?.create_workspace}
                     onClick={() => {
                       setWorkspace(null);
                       setWsId("");
@@ -581,12 +766,21 @@ export function AdminPage({
                     onChange={setWsSources}
                   />
                   <Choices
-                    label="Connexions modèle"
+                    label="Connexions IA de l’espace"
                     options={state.connection_catalog}
                     selected={wsConnections}
                     onChange={setWsConnections}
                   />
-                  <Button type="submit">Enregistrer l’espace</Button>
+                  <Button
+                    type="submit"
+                    disabled={
+                      workspace
+                        ? !adminWorkspaceAction(state, wsId, "manage_workspace")
+                        : !state.actions?.create_workspace
+                    }
+                  >
+                    Enregistrer l’espace
+                  </Button>
                 </form>
               </div>
             )}
@@ -647,9 +841,11 @@ export function AdminPage({
                       <Button
                         type="submit"
                         disabled={
-                          !state.workspaces.find(
-                            (w) => w.id === settingWorkspace,
-                          )?.can_manage_policy
+                          !adminWorkspaceAction(
+                            state,
+                            settingWorkspace,
+                            "manage_policy",
+                          )
                         }
                       >
                         Enregistrer la politique
@@ -718,7 +914,16 @@ export function AdminPage({
                           onChange={(e) => setModelId(e.target.value)}
                         />
                       </label>
-                      <Button type="submit">
+                      <Button
+                        type="submit"
+                        disabled={
+                          !adminWorkspaceAction(
+                            state,
+                            settingWorkspace,
+                            "manage_verification",
+                          )
+                        }
+                      >
                         Enregistrer le profil de vérification
                       </Button>
                     </form>

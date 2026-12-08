@@ -12,6 +12,7 @@ from dataclasses import replace
 import json
 import hashlib
 import re
+from threading import RLock
 from typing import Any
 from uuid import uuid4
 
@@ -33,6 +34,18 @@ _CONTENT_FIELDS=('sql','code','language','expression','value','name','status','i
 
 def _pointer(path: str, key: str | int) -> str:
     return path + '/' + str(key).replace('~', '~0').replace('/', '~1')
+
+
+def _unprojected_read_action(arguments: dict, path: str) -> dict:
+    """Retry navigation within the caller's exact view, never another root.
+
+    Error delivery does not run successful-result reauthorization. Reuse only
+    references already supplied by the caller, not newly observed source fields
+    or hashes. In particular, an observation pointer requires its evidence ID.
+    """
+    selected = {key: arguments[key] for key in ('result_id', 'evidence_id', 'view_sha256')
+                if key in arguments}
+    return {'name': 'harness_read_result', 'arguments': {**selected, 'path': path, 'limit': 1}}
 
 
 def _field_preview(fields):
@@ -497,6 +510,43 @@ class ResultDelivery:
         self.policy = getattr(budget, 'policy', None) or ContextPolicy()
         self.budget = budget
         self.authorize_result = authorize_result
+        self._admission_lock = RLock()
+        self._last_admission_refusal = None
+
+    def admission_refused(self, capability, arguments, error, *, run_id=None, idempotency_key=None):
+        """Retain one private unexecuted request for the owning turn controller.
+
+        No journal receipt or model-visible reference is invented. A subsequent
+        admitted call invalidates this candidate; the controller owns the
+        durable, once-only recovery decision and the gate still rechecks rights.
+        """
+        if (error.code != 'context_result_budget_exceeded'
+                or error.details.get('phase') != 'context_admission'
+                or error.details.get('handler_executed') is not False):
+            return
+        revision = error.details.get('observation_revision')
+        if type(revision) is not int or revision < 0:
+            return
+        with self._admission_lock:
+            self._last_admission_refusal = {'refusal_id': uuid4().hex, 'capability': capability,
+                'arguments': deepcopy(arguments), 'run_id': run_id, 'idempotency_key': idempotency_key,
+                'observation_revision': revision, 'handler_executed': False, 'call_allocated': False}
+
+    def admission_started(self):
+        with self._admission_lock:
+            self._last_admission_refusal = None
+
+    def recovery_candidate(self):
+        with self._admission_lock:
+            candidate = self._last_admission_refusal
+            if candidate is None or not hasattr(self.budget, 'snapshot'):
+                return None
+            current = self.budget.snapshot()
+            if (current.observation_revision <= candidate['observation_revision']
+                    or current.result_limit < MINIMUM_DELIVERY_TOKENS):
+                return None
+            return {**deepcopy(candidate), 'current_observation_revision': current.observation_revision,
+                'result_limit': current.result_limit}
 
     def _limit(self) -> int:
         if self.budget is not None:
@@ -561,9 +611,12 @@ class ResultDelivery:
     def begin(self):
         """Reserve reply space before admitting any source or modifying handler."""
         reservation = None
+        revision = None
         if hasattr(self.budget, 'reserve'):
             reservation = uuid4().hex
-            limit = self.budget.reserve(reservation).result_limit
+            capacity = self.budget.reserve(reservation)
+            limit = capacity.result_limit
+            revision = capacity.observation_revision
         else:
             limit = self._limit()
         if limit<MINIMUM_DELIVERY_TOKENS:
@@ -571,6 +624,7 @@ class ResultDelivery:
             raise StoreError('context_result_budget_exceeded',
                 'Le contexte doit être compacté avant cet appel. Aucune analyse ni modification n’a été exécutée.',
                 details={'phase':'context_admission','handler_executed':False,
+                         'observation_revision':revision,
                          'minimum_delivery_tokens':MINIMUM_DELIVERY_TOKENS})
         return _ACTIVE_DELIVERY.set((self,reservation,limit,{'committed':False, 'closed':False}))
 
@@ -603,6 +657,10 @@ class ResultDelivery:
         """Release an unconsumed reservation in its original asynchronous context."""
         current=_ACTIVE_DELIVERY.get()
         try:
+            if isinstance(delivered,Result) and delivered.call_id:
+                # A concurrent successful admission may finish after another
+                # refusal. Do not replay an operation from an obsolete view.
+                self.admission_started()
             if current is not None and current[0] is self and current[1] is not None:
                 if isinstance(delivered,Result) and not current[3]['committed']:
                     from . import ContextBudgetError
@@ -1020,8 +1078,7 @@ class ResultDelivery:
                     'Un champ demandé n’a été observé dans aucune ligne ; consultez les champs disponibles ou lisez sans projection.',
                     details={'phase': 'result_projection', 'field_scope': 'entire_array',
                              'repair_policy': 'select_observed_fields_or_read_without_projection',
-                             'next_action': {'name': 'harness_read_result', 'arguments': {
-                                 'result_id': arguments['result_id'], 'path': path, 'limit': 1}}})
+                             'next_action': _unprojected_read_action(arguments, path)})
         count = min(requested, size-offset, 200 if kind != 'string' else 16384)
         keys = list(value) if isinstance(value, dict) else None
         if fields is not None and keys is not None:
@@ -1033,8 +1090,7 @@ class ResultDelivery:
                     'Un champ demandé est absent ; lisez le descripteur de cette section puis sélectionnez un champ observé.',
                     details={'phase': 'result_projection', 'section_path': path,
                              'repair_policy': 'select_observed_fields_or_read_without_projection',
-                             'next_action': {'name': 'harness_read_result', 'arguments': {
-                                 'result_id': arguments['result_id'], 'path': path, 'limit': 1}}})
+                             'next_action': _unprojected_read_action(arguments, path)})
             keys = list(dict.fromkeys(fields))
             size = len(keys)
             if offset > size:
@@ -1052,7 +1108,8 @@ class ResultDelivery:
                         raise StoreError('result_field_unavailable',
                             'Cette page contient des valeurs non structurées ; lisez sans projection de champs.',
                             details={'phase': 'result_projection',
-                                     'repair_policy': 'read_without_projection'})
+                                     'repair_policy': 'read_without_projection',
+                                     'next_action': _unprojected_read_action(arguments, path)})
                     for index, item in enumerate(content, start=offset):
                         absent = [field for field in dict.fromkeys(fields) if field not in item]
                         if absent:

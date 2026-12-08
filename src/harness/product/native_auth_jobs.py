@@ -49,6 +49,12 @@ class NativeAuthCoordinator:
         value=method(*args)
         return await value if inspect.isawaitable(value) else value
 
+    async def _admit(self,binding):
+        if self.admission is None:return
+        value=(self.admission(binding) if inspect.iscoroutinefunction(self.admission)
+               else await asyncio.to_thread(self.admission,binding))
+        if inspect.isawaitable(value):await value
+
     async def execute(self, claim):
         from .native_login_dispatch import native_login_lease
         from .store import ProductError
@@ -81,10 +87,7 @@ class NativeAuthCoordinator:
                 if (any(binding.get(key)!=context.get(key) for key in ('user_id','workspace_id','provider','account_id','native_host_id'))
                         or context['native_host_id']!=self.config.native_host_id):
                     raise ProductError('native_login_scope_mismatch','La portée de cette connexion a changé.',409)
-                if self.admission is not None:
-                    value=self.admission(binding)
-                    if inspect.isawaitable(value):
-                        await value
+                await self._admit(binding)
                 expiry=record['expires_at']
                 if context['operation']=='disconnect':
                     result=await self._call('logout',binding)
@@ -113,10 +116,7 @@ class NativeAuthCoordinator:
                             terminal='completed' if public['status']=='connected' else 'cancelled' if public['status']=='cancelled' else 'failed'
                             break
                         await asyncio.sleep(.2)
-                        if self.admission is not None:
-                            value=self.admission(binding)
-                            if inspect.isawaitable(value):
-                                await value
+                        await self._admit(binding)
                         result=await self._call('login_status',binding,internal_id)
                 else:
                     raise ProductError('native_login_operation_invalid','Opération de connexion invalide.',400)

@@ -2,24 +2,72 @@
 
 [Documentation](../README.md) · [Déploiement](DEPLOY.md) · [Architecture](../ARCHITECTURE/README.md)
 
-Trois accès sont indépendants : l'identité d'entreprise donne accès au produit,
-le compte du fournisseur permet d'utiliser un modèle, et les comptes techniques
-permettent au serveur de consulter les sources. Aucun ne remplace les autres.
+Trois accès sont indépendants : le compte produit, le compte du fournisseur de
+modèle et les comptes techniques des sources. Aucun ne remplace les autres.
 
-## Identité d'entreprise
+## Identité locale ou SSO
 
-Dans la configuration serveur, renseigner l'issuer OIDC, l'audience, les clés JWKS,
-les endpoints d'autorisation et de jeton, le client et l'URI de retour. Déclarer
-cette même URI auprès de l'IdP. Le serveur vérifie les jetons et leurs dates.
+`authentication_mode` choisit explicitement `local` ou `oidc` (valeur par défaut).
+En mode local, le serveur gère identifiant, mot de passe, état du compte et
+sessions. En mode OIDC, l'IdP authentifie l'utilisateur ; les identifiants locaux
+restent conservés mais ne permettent pas de contourner le SSO. Une panne IdP
+n'active jamais le login local. Changer ce champ seul ne bascule pas un état déjà
+admis : suivre la [procédure opérateur](OPERATIONS.md#changer-de-mode-didentité).
 
-Associer les groupes aux espaces et réserver `operator_groups` aux opérateurs.
+Pour OIDC, renseigner issuer, audience, JWKS, endpoints d'autorisation et de jeton,
+client et URI de retour. Déclarer cette même URI auprès de l'IdP. Associer les
+groupes aux espaces et réserver `operator_groups` aux opérateurs. Les liens
+`issuer` + `subject` vers un `user_id` sont explicites ; un email ou nom identique
+ne fusionne jamais deux comptes. L'identifiant interne reste stable lors d'un
+changement de login ou de méthode de connexion.
+
+Pour le premier administrateur local, arrêter le serveur et utiliser
+`harness-product prepare-local-accounts --config /chemin/server.json --quiescent
+--input-file /chemin/prive/comptes.json`. Le fichier JSON contient une liste
+`accounts` ; chaque entrée indique `username`, `password`, `display_name`,
+`credential_admin` et un `user_id` stable obligatoire. Pour reprendre une identité
+existante, utiliser sa clé exacte ; pour une nouvelle identité, choisir une clé
+unique et la conserver dans le manifeste opérateur. Le login ne sert pas de clé
+de rejeu après son renommage.
+Le répertoire doit être en mode 0700 et le fichier en 0600, possédés par
+l'opérateur, sans lien symbolique. `--input-stdin` accepte le même JSON depuis
+un gestionnaire de secrets. Aucun secret ne passe en argument de commande ni
+dans le résultat. Le mot de passe temporaire doit être remplacé à la connexion.
+La commande conserve un compte déjà préparé, y compris son login modifié et son
+mot de passe ; elle ne sert pas à rétablir des droits retirés.
+
+L'autorité **d'administration des identités** (`credential_admin`) porte sur
+l'ensemble du serveur : création des comptes locaux, login, réinitialisation du
+mot de passe et suspension. Elle est distincte du profil `admin` d'un espace,
+qui gère ses affectations et ressources. Avoir ce profil n'autorise pas à modifier
+les moyens de connexion d'un utilisateur partagé avec un autre espace. Le dernier
+administrateur d'identités accessible est protégé. La récupération hors HTTP est
+décrite dans [Exploitation](OPERATIONS.md#récupérer-un-administrateur-local).
+
 Renseigner `allowed_hosts` et `allowed_origins` avec les seules adresses approuvées.
-La connexion locale de démonstration ne remplace pas ce paramétrage chez un client.
+Les deux modes utilisent HTTPS en déploiement client. Le cookie HTTP de la démo
+reste une exception limitée à sa factory loopback explicite.
+
+Les quotas de connexion locale sont partagés dans l’autorité de persistance :
+par défaut 12 tentatives par identifiant, 40 par pair réseau et 300 pour le tenant
+sur une fenêtre de 300 secondes. Les paramètres serveur `local_login_account_limit`,
+`local_login_peer_limit`, `local_login_global_limit` et `local_login_window_seconds`
+permettent d’adapter ces limites au déploiement. Le serveur ne fait pas confiance aux
+en-têtes d’adresse transmis par un client : derrière un reverse proxy, les usagers
+partagent son quota réseau. Dimensionner ce quota et appliquer aussi une limitation
+à l’entrée du proxy ; un dépassement renvoie HTTP 429, sans repli d’authentification.
 
 ## Espaces, profils et partage
 
 Un espace géré déclare ses propriétaires ; le premier utilisateur ne devient pas
-administrateur. L'administration affecte des profils cumulables par espace :
+administrateur. En mode local, `owner_users` et les utilisateurs explicitement
+autorisés désignent leurs `user_id` internes, jamais leurs logins modifiables.
+Le nom d'espace affiché dans l'administration et les conversations vient du même
+libellé effectif : la configuration initialise ce nom, puis un renommage enregistré
+prend la priorité. Un ancien libellé égal à l'identifiant, encore en révision 1,
+reprend le nom configuré. Renommer ne change ni l'identifiant, ni les chemins, ni
+les comptes modèles ou l'admission des conversations existantes. Un changement
+de configuration opérateur reste soumis aux contrôles de réadmission. L'administration affecte des profils cumulables par espace :
 `admin`, `user`, `viewer` et `steward` sont des templates, complétés par des profils
 personnalisés. Les anciens rôles `viewer/analyst/curator/owner` restent une projection
 de compatibilité ; ils ne remplacent pas les permissions actuelles.
@@ -31,6 +79,10 @@ propres et l'accès à toutes les sources concernées. Un Viewer ne peut ni lanc
 une analyse ni utiliser une connexion modèle du seul fait qu'il lit une conversation.
 
 Modifier les affectations dans Administration, avec leur révision attendue. L'API
+de recherche exacte permet à l’administrateur d’un espace de retrouver un compte
+préparé par l’administrateur des identités : login local exact ou `user_id` en SSO.
+Elle ne donne ni mots de passe ni affectations aux autres espaces et n’accorde aucun
+droit avant l’enregistrement explicite de l’affectation. L'API
 historique d'écriture des membres ne remplace pas ce parcours. Une suspension peut
 porter sur un seul espace ; elle ne supprime pas le compte ou ses autres droits.
 Les profils ne donnent jamais un accès source supérieur au périmètre opérateur.

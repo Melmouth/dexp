@@ -96,7 +96,7 @@ class LoginManager:
             raise HTTPException(503, detail={'code':'login_not_configured','message':'La connexion entreprise doit être configurée.'})
         for value in (self.config.authorization_endpoint, self.config.token_endpoint, self.config.redirect_uri):
             u = urlparse(value)
-            if u.scheme != 'https' or not u.netloc or u.username or u.fragment:
+            if u.scheme != 'https' or not u.netloc or u.username or u.password or u.fragment:
                 raise HTTPException(503, detail={'code':'login_configuration_invalid'})
 
     def _consume_callback(self, request, state, code, error):
@@ -128,7 +128,7 @@ class LoginManager:
             flow = self.desktop.get(pending.desktop_id)
             if not flow or flow['expires_at'] <= time.time():
                 raise HTTPException(400, detail={'code':'login_expired'})
-            flow.update(token=access, principal=principal, confirm=secrets.token_urlsafe(48))
+            flow.update(token=access, principal=principal, confirm=secrets.token_urlsafe(48),confirmed=False)
             response = HTMLResponse('<!doctype html><html lang="fr"><meta charset="utf-8"><title>Connexion bureau</title>'
                 '<h1>Connecter cette application bureau</h1><p>Vérifiez que le code affiché dans votre application est : '
                 '<strong>'+html.escape(flow['comparison_code'])+'</strong>.</p><p>Compte : '+html.escape(principal.display_name)+'.</p>'
@@ -167,6 +167,10 @@ class LoginManager:
 
     def _routes(self):
         router = self.router
+
+        @router.get('/auth/config')
+        def authentication_config():
+            return {'mode':getattr(self.config,'authentication_mode','oidc'),'login_url':'/auth/login'}
 
         @router.get('/auth/login')
         def login(desktop_flow: str | None = None):
@@ -247,6 +251,9 @@ class LoginManager:
                 flow = self.desktop.pop(body.flow_id)
             except KeyError:
                 raise HTTPException(400, detail={'code':'login_expired'}) from None
+            if (not flow.get('confirmed') or flow['expires_at']<=time.time()
+                    or not hmac.compare_digest(challenge(body.verifier),flow['challenge'])):
+                raise HTTPException(400,detail={'code':'login_expired'})
             principal=self.authenticator.authenticate(flow['token'])
             response=JSONResponse({'status':'connected'})
             self._issue_cookie(response,flow['token'],principal,request)

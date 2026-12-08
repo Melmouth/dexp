@@ -58,3 +58,53 @@ def test_full_observation_is_reassembled_without_source_or_model_code(tmp_path,f
         assert error.value.code=='evidence_scope_denied'
     finally:
         runtime.store.close()
+
+
+@pytest.mark.parametrize('path', [
+    '/observation/nodes/0/properties/columns',
+    '/observation/nodes/0/properties/columns/0',
+])
+def test_field_repair_keeps_observation_identity_and_view_without_reexecuting_source(tmp_path, path):
+    snapshot = GraphSnapshot('fixture', 'v1', '2026-01-01T00:00:00Z',
+        (Node('data://fixture/main/orders', 'dataset', 'orders', namespace='main',
+              properties={'columns': [{'name': 'identifier', 'type': 'integer'}]},
+              provenance=Provenance('fixture:declared', method='declared')),), ())
+    calls = []
+    def handler(arguments, context):
+        calls.append(arguments)
+        return {'collection': _record(snapshot, context)}
+    registry = Registry()
+    registry.register(Capability('example.inspect', 'Recorded signal', handler))
+    runtime = Runtime(registry, tmp_path / 'journal.sqlite3', grants={'read'})
+    try:
+        result = runtime.call('example.inspect', {})
+        evidence = next(identifier for identifier in result.evidence_ids
+                        if runtime.store.get_evidence(identifier)['source'] == 'connector.observation')
+        delivery = install_result_delivery(runtime)
+        initial = delivery.read({'result_id': result.call_id, 'evidence_id': evidence, 'path': path})
+        original = deepcopy(runtime.store.get_call(result.call_id))
+        request = {'result_id': result.call_id, 'evidence_id': evidence, 'path': path,
+                   'view_sha256': initial['view_sha256'], 'fields': ['name', 'data_type']}
+        with pytest.raises(StoreError) as invalid:
+            delivery.read(request)
+        assert invalid.value.code == 'result_field_unavailable'
+        repair = invalid.value.details['next_action']
+        assert repair == {'name': 'harness_read_result', 'arguments': {
+            'result_id': result.call_id, 'evidence_id': evidence, 'path': path,
+            'view_sha256': initial['view_sha256'], 'limit': 1}}
+        recovered = delivery.read(repair['arguments'])
+        assert recovered['evidence_id'] == evidence
+        assert recovered['view_sha256'] == initial['view_sha256']
+        assert recovered['observation_sha256'] == snapshot.digest
+        assert not recovered['source_reexecuted']
+        assert 'data_type' not in str(recovered)
+        assert runtime.store.get_call(result.call_id) == original and calls == [{}]
+        denied = deepcopy(result)
+        denied.evidence_ids = []
+        delivery.authorize_result = lambda row, current: denied
+        with pytest.raises(StoreError) as revoked:
+            delivery.read(repair['arguments'])
+        assert revoked.value.code == 'evidence_scope_denied'
+        assert calls == [{}]
+    finally:
+        runtime.store.close()

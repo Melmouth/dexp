@@ -104,8 +104,8 @@ def account_router(config,store,providers,principal,workspace_for):
         job=store.create_native_auth_flow(job_id,binding,initial,context)
         return distributed_status(job['id'],provider,user)
 
-    def distributed_status(login_id,provider,user):
-        current=flow(login_id,provider,user)
+    def distributed_status(login_id,provider,user,*,authorize_completion=True):
+        current=flow(login_id,provider,user,authorize_completion=authorize_completion)
         job=store.native_login_dispatch(login_id,user.user_id)
         value=dict(current['public_state'])
         status=job['status']
@@ -123,18 +123,20 @@ def account_router(config,store,providers,principal,workspace_for):
         from .native_auth_jobs import public_login
         return public_login(value,login_id,current['expires_at'])
 
-    def flow(login_id,provider,user):
+    def flow(login_id,provider,user,*,authorize_completion=True):
         value=store.provider_login(login_id,user.user_id,provider)
         workspace=workspace_for(user,value['binding']['workspace_id'])
+        if authorize_completion and hasattr(store,'admin'):
+            store.admin.require(user.user_id,workspace.id,'connection.use')
         if (value['binding']['policy_version']!=workspace.policy_version
                 or value['binding']['profile']!=workspace.profile):
             raise ProductError('provider_login_expired','La politique a changé ; recommencez cette connexion.',409)
         return value
 
     def cancel_distributed(login_id,provider,user):
-        flow(login_id,provider,user)
+        flow(login_id,provider,user,authorize_completion=False)
         store.cancel_native_login(login_id,user.user_id)
-        return distributed_status(login_id,provider,user)
+        return distributed_status(login_id,provider,user,authorize_completion=False)
 
     @router.get('/api/v1/connections')
     async def connections(workspace_id: str, user=Depends(principal)):
@@ -179,7 +181,7 @@ def account_router(config,store,providers,principal,workspace_for):
     async def cancel(provider:Literal['codex','claude'],login_id:str,user=Depends(principal)):
         if getattr(store,'is_postgres',False):
             return await to_thread(cancel_distributed,login_id,provider,user)
-        current=await to_thread(flow,login_id,provider,user)
+        current=await to_thread(flow,login_id,provider,user,authorize_completion=False)
         cancelled=await call('cancel_login',current['binding'],login_id)
         if cancelled is not True:
             raise ProductError('provider_login_cancellation_unconfirmed','L’arrêt de cette connexion n’a pas été confirmé.',409)

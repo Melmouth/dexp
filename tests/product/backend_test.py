@@ -82,18 +82,28 @@ def wait_for(client,token,sid,predicate,*,attempts=100,timeout_seconds=None,diag
     from httpx import TimeoutException
     started=time.monotonic()
     deadline=started+timeout_seconds if timeout_seconds is not None else None
-    polls=0;events=[];status=None
+    polls=0;events=[];status=None;cursor=0
     while polls<attempts if deadline is None else time.monotonic()<deadline:
-        options={} if deadline is None else {'timeout':min(5,max(.001,deadline-time.monotonic()))}
+        options={} if deadline is None else {'timeout':min(5,max(.001,deadline-time.monotonic())),
+            'params':{'after':cursor}}
         try:response=client.get(f'/api/v1/sessions/{sid}/events',headers=headers(token),**options)
         except TimeoutException as error:
             if deadline is None:raise
             status=type(error).__name__;break
         status=response.status_code;polls+=1
         if deadline is not None and status!=200:break
-        events=response.json().get('events',[])
+        received=response.json().get('events',[])
+        if deadline is None:
+            events=received
+        else:
+            assert all(event['sequence']>cursor for event in received)
+            assert [event['sequence'] for event in received]==sorted({event['sequence'] for event in received})
+            events.extend(received)
+            if received:cursor=received[-1]['sequence']
         if predicate(events):return events
-        time.sleep(.01 if deadline is None else min(.01,max(0,deadline-time.monotonic())))
+        # This is an integration wait, not a load test. Read each event once
+        # and leave CPU to the genuine HTTP/MCP/PDF work under parallel suites.
+        time.sleep(.01 if deadline is None else min(.1,max(0,deadline-time.monotonic())))
     recent=[{'sequence':event.get('sequence'),'type':event.get('type'),
         **{key:event.get('payload',{}).get(key) for key in ('name','status','error_code')
            if key in event.get('payload',{})}} for event in events[-20:]]

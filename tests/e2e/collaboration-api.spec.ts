@@ -253,6 +253,7 @@ const adminPermissions = [
 ];
 const adminState = () => ({
   revision: adminRevision,
+  actions: { manage_profiles: true, create_workspace: true },
   permissions: adminPermissions.map((id) => ({ id, label: id })),
   profiles: [
     {
@@ -293,6 +294,7 @@ const adminState = () => ({
     {
       id: "business",
       label: "Achats",
+      actions: { manage_members: true, manage_workspace: true, manage_policy: true, manage_verification: true },
       sources: ["achats", "qualite"],
       connections: ["gateway", "nouvelle-connexion"],
       managed: true,
@@ -889,7 +891,7 @@ try {
   checks.push("initial_connection_waits_for_catalog_and_prefers_admitted_api");
   assert.match(
     await dialog.getByRole("combobox").first().innerText(),
-    /Codex de Camille — indisponible/,
+    /Codex de Camille · Compte personnel — indisponible/,
   );
   await dialog
     .getByRole("combobox")
@@ -1676,7 +1678,7 @@ try {
     /API entreprise/,
   );
   await nativeDefaultDialog
-    .getByText("Abonnement personnel", { exact: true })
+    .getByText("Compte IA personnel · abonnement", { exact: true })
     .waitFor();
   await nativeDefaultDialog
     .getByRole("button", { name: "Réglages : max", exact: true })

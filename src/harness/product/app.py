@@ -69,12 +69,18 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
                          authenticator=None, login_client_factory=None, runtime_factory=None,
                          login_factory=None, connector_registry=None):
     """Compose only trusted injections. Production never creates a fake model or identity."""
-    auth=authenticator or OIDCAuthenticator(config)
     if config.static_root is not None and not (Path(config.static_root).resolve()/'index.html').is_file():
         raise ValueError('static_root must contain a built index.html')
     persistence = config.persistence.scoped(config.tenant_id) if config.persistence is not None else None
     store=ProductStore(config.state, persistence=persistence)
     resources.own('product store', lambda: store.close())
+    from .identity import IdentityAuthenticator, IdentityService
+    identity=IdentityService(store,config)
+    identity.admit_mode()
+    # Preserve trusted fixture injections while production always uses the
+    # persisted identity authority, including stable federated identity links.
+    auth=(IdentityAuthenticator(config,identity,authenticator)
+          if authenticator is None or isinstance(authenticator,OIDCAuthenticator) else authenticator)
     distributed = bool(getattr(store, 'is_postgres', False))
     if provider_manager is None:
         try:
@@ -92,8 +98,9 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
             if not workspace.owner_users:
                 raise ValueError('Managed workspaces require explicit bootstrap owners')
             from .auth import user_identifier
-            owners = [value if len(value) == 64 and all(c in '0123456789abcdef' for c in value)
-                      else user_identifier(config.issuer, value) for value in workspace.owner_users]
+            owners = [value if config.authentication_mode=='local' or
+                      len(value) == 64 and all(c in '0123456789abcdef' for c in value)
+                      else identity.resolve_oidc_user_id(config.issuer,value) for value in workspace.owner_users]
             connections = tuple(connection.id for connection in getattr(providers,'api_connections',{}).values()
                 if workspace.id in connection.workspace_ids and (not connection.tenant_id or connection.tenant_id==config.tenant_id))
             initialized = store.ensure_workspace(workspace.id, config.tenant_id, owners[0],
@@ -148,7 +155,9 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
     if runtime_factory is None:
         runtime_factory=bridge.runtime
     kwargs={'client_factory':login_client_factory} if login_client_factory else {}
-    login=(login_factory or LoginManager)(config,auth,**kwargs)
+    from .local_login import LocalLoginManager
+    login=(login_factory or (LocalLoginManager if config.authentication_mode=='local' else LoginManager))(config,auth,**kwargs)
+    login.authentication_mode=config.authentication_mode
     if distributed:
         from .auth_state import configure_shared_login
         configure_shared_login(login, store, config.auth_state_key_env)
@@ -174,6 +183,7 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
     app.state.runtime_bridge=bridge
     app.state.mcp_broker=broker
     app.state.product_store=store
+    app.state.identity_service=identity
     app.state.providers=providers
     app.state.config=config
     app.state.login=login
@@ -189,7 +199,7 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
     app.add_middleware(TrustedHostMiddleware,allowed_hosts=list(config.allowed_hosts))
     if config.allowed_origins:
         app.add_middleware(CORSMiddleware,allow_origins=list(config.allowed_origins),allow_credentials=True,
-                           allow_methods=['GET','POST','PUT','DELETE'],allow_headers=['Authorization','Content-Type','Last-Event-ID','Idempotency-Key'])
+                           allow_methods=['GET','POST','PUT','DELETE'],allow_headers=['Authorization','Content-Type','Last-Event-ID','Idempotency-Key','X-Harness-Actor','X-Harness-Tenant'])
 
     @app.middleware('http')
     async def boundary(request,call_next):
@@ -198,6 +208,9 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
         origin=request.headers.get('origin')
         if origin and origin not in config.allowed_origins:
             return JSONResponse({'detail':{'code':'origin_denied'}},status_code=403)
+        application_path=request.scope.get('path','').removeprefix(request.scope.get('root_path',''))
+        if request.method=='POST' and application_path in {'/auth/local/login','/auth/local/form'} and not origin:
+            return JSONResponse({'detail':{'code':'origin_required'}},status_code=403)
         if request.method not in ('GET','HEAD','OPTIONS') and request.cookies.get(getattr(login,'cookie_name',COOKIE)) and not origin:
             return JSONResponse({'detail':{'code':'origin_required'}},status_code=403)
         length=request.headers.get('content-length')
@@ -214,7 +227,7 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
         # These same-origin confirmation pages need a real Origin for CSRF
         # checks; same-origin still suppresses referrers to external sites.
         application_path=request.scope.get('path','').removeprefix(request.scope.get('root_path',''))
-        confirmation_page=(application_path in {'/auth/login','/auth/callback','/auth/desktop/confirm'}
+        confirmation_page=(application_path in {'/auth/login','/auth/callback','/auth/desktop/confirm','/auth/local/login','/auth/local/form'}
             and 'text/html' in response.headers.get('content-type',''))
         response.headers['Referrer-Policy']='same-origin' if confirmation_page else 'no-referrer'
         response.headers['X-Frame-Options']='DENY'
@@ -228,6 +241,19 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
         if exc.details is not None:
             detail['details']=exc.details
         return JSONResponse({'detail':detail},status_code=exc.status)
+
+    from fastapi.exceptions import RequestValidationError
+    from fastapi.exception_handlers import request_validation_exception_handler
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request,exc):
+        path=request.scope.get('path','').removeprefix(request.scope.get('root_path',''))
+        if path.startswith(('/auth/local/','/api/v1/admin/identities')) or path=='/api/v1/me/password':
+            # Pydantic's default errors embed rejected input, including secrets.
+            return JSONResponse({'detail':[
+                {'type':error['type'],'loc':error['loc'],'msg':error['msg']}
+                for error in exc.errors()]},status_code=422)
+        return await request_validation_exception_handler(request,exc)
 
     @app.exception_handler(ConnectionError)
     async def state_unavailable(request,exc):
@@ -243,10 +269,12 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
         else:
             token=login.cookie_token(request)
         if not token:
-            raise HTTPException(401,detail={'code':'authentication_required','message':'Connexion entreprise requise.'})
+            raise HTTPException(401,detail={'code':'authentication_required','message':'Connexion requise.'})
         return token
 
     def require_current_identity(user):
+        if isinstance(auth,IdentityAuthenticator):
+            identity.revalidate(user)
         if store.revoked(user):
             raise ProductError('identity_revoked','Votre connexion a été révoquée.',401)
         if store.clock()>=credential_deadline(user,config.max_token_age_seconds):
@@ -255,6 +283,14 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
     def principal(request:Request):
         user=auth.authenticate(request_credential(request))
         require_current_identity(user)
+        expected_actor=request.headers.get('x-harness-actor')
+        expected_tenant=request.headers.get('x-harness-tenant')
+        if ((expected_actor is not None and expected_actor!=user.user_id) or
+                (expected_tenant is not None and expected_tenant!=config.tenant_id)):
+            raise ProductError('identity_changed','La connexion a changé ; reconnectez cette vue.',401)
+        application_path=request.scope.get('path','').removeprefix(request.scope.get('root_path',''))
+        if user.password_change_required and application_path not in {'/api/v1/me','/api/v1/me/password'}:
+            raise ProductError('password_change_required','Choisissez un nouveau mot de passe avant de continuer.',403)
         if hasattr(store,'observe_identity'):
             store.observe_identity(user)
         admin.observe(user)
@@ -266,6 +302,9 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
             raise ProductError('workspace_denied','Vous ne disposez pas de cet espace.',403)
         if workspace.managed:
             return store.effective_workspace(workspace,user)
+        if config.authentication_mode=='local':
+            admin.require(user.user_id,workspace.id,'conversation.read')
+            return workspace
         if not auth.can_access(user,workspace):
             raise ProductError('workspace_denied','Vous ne disposez pas de cet espace.',403)
         return workspace
@@ -286,9 +325,11 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
             values=dict(binding.get('principal') or {})
             values['groups']=tuple(values.get('groups',()))
             user=Principal(**values)
-            if store.revoked(user) or time.time()>=min(user.expires_at,user.issued_at+config.max_token_age_seconds):
-                raise ProductError('identity_expired','Votre connexion entreprise a expiré.',401)
+            require_current_identity(user)
+            if user.password_change_required:
+                raise ProductError('password_change_required','Choisissez un nouveau mot de passe.',403)
             workspace=workspace_for(user,binding['workspace_id'])
+            admin.require(user.user_id,workspace.id,'connection.use')
             if workspace.policy_version!=binding['policy_version'] or workspace.profile!=binding['profile']:
                 raise ProductError('provider_login_expired','Les droits ont changé ; recommencez la connexion.',409)
             if workspace.managed:
@@ -319,7 +360,9 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
                 account_data={key:getattr(account,key,None) for key in
                     ('user_id','workspace_id','provider','account_id','native_identity_sha256','native_workspace_id','native_host_id')}
                 break
-        value={'manifest':manifest,'workspace':asdict(workspace),'provider':provider,
+        workspace_data=asdict(workspace)
+        workspace_data['label']=admin.admission_label(workspace.id)
+        value={'manifest':manifest,'workspace':workspace_data,'provider':provider,
                'account_id':account_id,'profile':profile_data,'native_account':account_data}
         if workspace.config_path:
             try:
@@ -397,6 +440,8 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
     app.state.object_references=references
     from .admin_routes import mount_admin_routes
     mount_admin_routes(app,admin,principal)
+    from .identity_routes import mount_identity_routes
+    mount_identity_routes(app,identity,principal)
 
     async def request_consent(binding,params):
         sid,tid=binding['session_id'],binding['task_id']
@@ -594,7 +639,11 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
             for provider,info in native.get('providers',{}).items():
                 for account in info.get('accounts',[]):
                     accounts.append({**account,'provider':provider,'workspace_id':workspace['id']})
-        return {'user_id':user.user_id,'display_name':user.display_name,'workspace_ids':[w['id'] for w in workspaces],
+        summary=identity.user_summary(user.user_id) or {}
+        return {**summary,'user_id':user.user_id,'display_name':user.display_name,'tenant_id':config.tenant_id,
+                'username':summary.get('username',user.subject),'authentication_method':config.authentication_mode,
+                'password_change_required':user.password_change_required,
+                'workspace_ids':[w['id'] for w in workspaces],
                 'workspaces':workspaces,'accounts':accounts,'roles':['operator'] if auth.is_operator(user) else ['business'],
                 'permissions':sorted(set().union(*(set(w['permissions']) for w in workspaces))),
                 'can_admin':admin.can_admin(user),
@@ -754,7 +803,7 @@ def _compose_product_app(config: ProductConfig, *, resources: CompositionResourc
             nonlocal viewer, credential
             try:
                 current=request_credential(request)
-                if credential!=current or getattr(login,'authentication_mode',None)=='private_local_demo':
+                if credential!=current or config.authentication_mode=='local':
                     refreshed=auth.authenticate(current)
                     if refreshed.user_id!=user.user_id:
                         raise ProductError('identity_changed','La connexion a changé.',401)

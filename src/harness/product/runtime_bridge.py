@@ -436,10 +436,46 @@ class MCPBroker:
             'source_resolution_complete':all(item.get('source_resolution_complete') is True for item in items),
             'unresolved_source_count':sum(item.get('unresolved_source_count',0) for item in items)}
 
+    def context_capacity(self,binding):
+        """Read the owning task's current capacity without executing an operation."""
+        from harness.context.results import MINIMUM_DELIVERY_TOKENS
+        for record in tuple(self.identities.values()):
+            if record['key']!=self._key(binding):continue
+            budget=record.get('context_budget')
+            if budget is None:return None
+            current=budget.snapshot()
+            return {'observation_revision':current.observation_revision,'result_limit':current.result_limit,
+                'available_tokens':current.available,'minimum_delivery_tokens':MINIMUM_DELIVERY_TOKENS}
+        return None
+
+    def context_recovery_candidate(self,binding):
+        """Expose only a corrected, unexecuted refusal to the trusted controller."""
+        from harness.transports.tool_names import public_capabilities
+        from harness.transports.controls import CONTROL_NAMES
+        for record in tuple(self.identities.values()):
+            if record['key']!=self._key(binding):continue
+            service=record.get('result_delivery')
+            if service is None:return None
+            candidate=service.recovery_candidate()
+            if candidate is None:return None
+            names={item['name']:item['mcp_tool_name']
+                for item in public_capabilities(service.runtime.registry.describe())}
+            names.update({value:key for key,value in CONTROL_NAMES.items()})
+            name=names.get(candidate['capability'])
+            if name is None:return None
+            return {**candidate,'tool_name':name}
+        return None
+
     def update_context_budget(self, binding, event_type, payload):
         """Trusted provider observations rebase a task's MCP token reservations."""
         if event_type not in ('context.usage','context.preflight','context.compaction','internal.context'):
             return
+        if not isinstance(payload,dict):return
+        selected=binding.get('selection') or {}
+        model=selected.get('model_id') or binding.get('effective_context_model_id')
+        if payload.get('model_id') is not None and model is not None and payload['model_id']!=model:return
+        if (payload.get('provider_instance_id') is not None and selected.get('provider_instance_id') is not None
+                and payload['provider_instance_id']!=selected['provider_instance_id']):return
 
         native_increment=event_type=='internal.context'
         if native_increment and (binding.get('provider') not in ('codex','claude')
@@ -481,15 +517,26 @@ class MCPBroker:
             if event_type == 'context.usage':
                 used = payload.get('used_tokens')
                 if type(used) is int and 0 <= used <= 2**53-1:
+                    from .native_receipts import accepted_context_observation
+                    position=accepted_context_observation(binding,payload,record.get('context_observation_cursor'))
+                    if 'context_observation' in payload and position is None:return
+                    if position is not None:record['context_observation_cursor']=position
+                    if position is None and payload.get('source') in ('codex.native.last','claude.native.message'):
+                        # An unqualified native protocol has no safe ordering
+                        # fence: it can add pressure, never free an estimate or
+                        # consume the pending compaction boundary.
+                        current=budget.snapshot()
+                        budget.update(observed_input_tokens=max(used,current.components.get('provider_input',0)))
+                        return
                     budget.observe(used, total=maximum,
-                        after_compaction=record.get('context_compaction_complete') is True)
+                        after_compaction=record.get('context_compaction_complete') is True and position is not None)
                     acknowledged=payload.get('acknowledged_delivery_ids')
                     expected={'codex':'codex.native.last','claude':'claude.native.message'}
-                    if (binding.get('provider') in expected and payload.get('source')==expected[binding['provider']]
+                    if (position is not None and binding.get('provider') in expected and payload.get('source')==expected[binding['provider']]
                             and isinstance(acknowledged,list) and len(acknowledged)<=4096
                             and all(isinstance(value,str) and re.fullmatch('[a-f0-9]{32}',value) for value in acknowledged)):
                         budget.acknowledge_deliveries(acknowledged)
-                    if record.get('context_compaction_complete'):
+                    if record.get('context_compaction_complete') and position is not None:
                         record['context_compacting']=False
                         record['context_compaction_complete']=False
             else:
@@ -560,7 +607,8 @@ class MCPBroker:
             anchor['reference_coverage']=coverage
         binding['context_evidence_references']=refs
         binding['context_reference_coverage']=coverage
-        record['context_budget'].update(schemas=binding['model_tool_schemas'],
+        from harness.context.contracts import model_tool_contracts
+        record['context_budget'].update(schemas=model_tool_contracts(binding['model_tool_schemas']),
             anchor=binding.get('context_anchor') or {})
 
     def revalidate_context_result(self,binding,payload):
@@ -697,12 +745,12 @@ class MCPBroker:
                         return
                     self.store.authorize_capability(workspace.id, binding['user_id'],
                         capability_overrides.get(name) or base_runtime.registry.get(name), arguments,
-                        source_scope=access.get('effective_sources') if workspace.managed else None,
+                        source_scope=access.get('effective_sources') if workspace.managed or hasattr(self.store,'admin') else None,
                         configured_sources=workspace.sources,
                         configured_policy_version=workspace.policy_version)
                     from .sql_scope import validate_sql_source_scope
                     validate_sql_source_scope(base_runtime.data_service, name, arguments,
-                        access.get('effective_sources') if workspace.managed else workspace.sources)
+                        access.get('effective_sources') if workspace.managed or hasattr(self.store,'admin') else workspace.sources)
             except (ProductError, KnowledgeError) as error:
                 raise StoreError(error.code, str(error)) from None
         def validate_authority(name,arguments=None):
@@ -1013,7 +1061,7 @@ class MCPBroker:
                     from .task_leases import execution_lease
                     stack.enter_context(execution_lease(self.store,binding['task_id'],binding['lease_owner'],binding['lease_generation']))
                 if policy is not None and hasattr(policy,'actor_scope'):
-                    sources = access.get('effective_sources') if workspace.managed else workspace.sources
+                    sources = access.get('effective_sources') if workspace.managed or hasattr(self.store,'admin') else workspace.sources
                     stack.enter_context(policy.actor_scope(store=self.store,workspace_id=workspace.id,
                         user_id=binding['user_id'],sources=sources,expires_at=turn_deadline(binding),
                         session_id=binding['session_id']))

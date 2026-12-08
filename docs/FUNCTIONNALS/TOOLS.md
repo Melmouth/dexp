@@ -162,6 +162,16 @@ arriver au bout d’une recherche ne prouve pas que la source décrit tout le sy
 Le champ `mermaid` d’`etl_lineage` se rend dans un bloc Mermaid. Le lignage de tables
 ne prouve pas le lignage d’une colonne ; une occurrence SQL ne suffit pas.
 
+Avec `include_view_sql` activé sur le connecteur PostgreSQL,
+`etl_get_sql(table=...)` retrouve aussi le SELECT déployé d'une vue ou vue
+matérialisée. Il conserve séparément les observations de la base et de l'ETL,
+avec leurs dates, provenances et empreintes ; il ne les exécute pas.
+`etl_search_sql` recherche dans ces mêmes observations et
+`etl_inspect_processor` permet leur lecture complète par pages si nécessaire.
+Une définition ne mesure ni les données ni la dernière actualisation d'une vue
+matérialisée. Voir [configuration](../INSTALLATION/CONNECTORS.md) et
+[représentation dans le graphe](../ARCHITECTURE/SOURCES.md).
+
 Les outils ETL lisent aussi les modèles sémantiques Power BI lorsqu'un connecteur
 `powerbi` est admis, directement ou dans un `composite`. Une expression DAX est
 rendue comme `code` avec `language: "dax"`, provenance et SHA-256 ; `sql` reste
@@ -227,6 +237,15 @@ modifiée depuis son inspection. Les partitions distinguent les identifiants mê
 leurs noms sont identiques ; les noms de feuilles sont adaptés et leur correspondance
 est retournée. Les lignes et les sommes demandées sont contrôlées. Une suppression
 qui casserait une dépendance ou une transformation non préservable est refusée.
+
+Le moteur optimise les plans derrière ce même outil. Une copie de valeurs
+immédiatement filtrée ou triée puis agrégée peut être calculée comme une vue du
+détail : seul l'onglet de synthèse est matérialisé. Les opérations gardent leur
+ordre et leur sémantique, notamment les erreurs de conversion et les agrégats
+sensibles à l'ordre des lignes. Si les dépendances du classeur ne permettent pas
+cette équivalence, la copie ordinaire reste soumise à ses limites. Les copies
+conservées dans le livrable comptent intégralement dans le plafond de cellules ;
+une vue temporaire ne constitue pas un second onglet de détail alloué.
 
 Pour construire une feuille neuve, `create_sheet` accepte ses `headers` et ses
 `rows` dès l'initialisation. Les opérations suivantes du même lot peuvent ensuite

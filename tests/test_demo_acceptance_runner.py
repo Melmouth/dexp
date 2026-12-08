@@ -34,7 +34,9 @@ class Backend:
         path=request.url.path
         self.calls.append((request.method,path))
         body=json.loads(request.content) if request.content else {}
-        if path=='/auth/demo/login':return httpx.Response(200,json={'status':'connected'})
+        if path=='/auth/local/login':
+            assert body=={'username':'admin','password':'1234'}
+            return httpx.Response(200,json={'status':'connected'})
         if path=='/api/v1/status':return httpx.Response(200,json={'deployment_mode':'private_local_demo'})
         if path=='/api/v1/about':return httpx.Response(200,json={'version':'0.9.0','public_mcp_tools':77})
         if path=='/api/v1/me':return httpx.Response(200,json={'workspaces':[{'id':'atelier-achats'}]})

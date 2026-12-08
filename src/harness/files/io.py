@@ -261,7 +261,10 @@ def _append_literal_row(sheet, values, conversions, *, section="data"):
         converted.append(value)
     values = converted
     sheet.append(values)
-    row = sheet.max_row
+    # Worksheet.append records the exact inserted row in openpyxl 3.1.x.
+    # max_row scans all accumulated cells: querying it per row makes exports
+    # quadratic. The append cursor also preserves existing and empty row offsets.
+    row = sheet._current_row
     for column, value in enumerate(values, 1):
         if isinstance(value, str):
             sheet.cell(row, column).data_type = "f" if isinstance(value, _SourceFormula) else "s"

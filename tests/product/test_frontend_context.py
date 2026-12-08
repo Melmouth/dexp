@@ -126,6 +126,23 @@ def test_driver_emits_context_and_compaction_without_inventing_threshold(tmp_pat
     asyncio.run(run())
 
 
+def test_qualified_native_driver_does_not_publish_foreign_or_replayed_context(tmp_path):
+    driver=CodexDriver(SimpleNamespace(model='model-a',catalog=tmp_path/'missing.json',version='codex-cli 0.167.0'),
+        None,tmp_path,'http://127.0.0.1:1','fixture-token')
+    driver.binding={'task_id':'task','binding_id':'binding','selection':{'model_id':'model-a'}}
+    driver.thread_id='own-thread'
+    def events(thread,count):
+        return driver._optional_notifications('thread/tokenUsage/updated',{'threadId':thread,'tokenUsage':{
+            'total':{'inputTokens':count},'last':{'totalTokens':100},'modelContextWindow':1000}})
+    assert events('foreign-thread',100)==[]
+    first=[payload for kind,payload in events('own-thread',100) if kind=='context.usage']
+    assert len(first)==1 and first[0]['context_observation']['task_id']=='task'
+    assert not any(kind=='context.usage' for kind,_ in events('own-thread',100))
+    assert not any(kind=='context.usage' for kind,_ in events('own-thread',99))
+    next_frame=[payload for kind,payload in events('own-thread',200) if kind=='context.usage']
+    assert next_frame[0]['context_observation']['sequence']==2
+
+
 def preflight(store,session,task,**values):
     payload={'source':'api.preflight','status':'estimated','model_id':'model-a',
         'estimated_input_tokens':800,'estimate_method':'utf8-conservative-estimate:no-qualified-tokenizer',

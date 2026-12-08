@@ -146,6 +146,7 @@ function ConfirmationContent({ content }: { content: unknown }) {
 }
 export function NewConversation({
   purpose = "new",
+  initialWorkspaceId,
   workspaces,
   accounts,
   providers,
@@ -155,6 +156,7 @@ export function NewConversation({
   onRefresh,
 }: {
   purpose?: "new" | "continue";
+  initialWorkspaceId?: string;
   workspaces: {
     id: string;
     label?: string;
@@ -174,7 +176,11 @@ export function NewConversation({
   ) => Promise<void>;
   onRefresh: () => Promise<void>;
 }) {
-  const [workspace, setWorkspace] = useState(workspaces[0]?.id ?? ""),
+  const [workspace, setWorkspace] = useState(
+      workspaces.find((workspace) => workspace.id === initialWorkspaceId)?.id ??
+        workspaces[0]?.id ??
+        "",
+    ),
     [account, setAccount] = useState(""),
     [busy, setBusy] = useState(false);
   const workspacePermissions = workspaces.find(
@@ -528,7 +534,7 @@ export function NewConversation({
               <strong>{workspaces[0].label ?? workspaces[0].id}</strong>
             </div>
             <div className="conversation-context-row">
-              <span>Connexion</span>
+              <span>Connexion IA</span>
               <strong>
                 {choices[0].label ?? providerLabel(choices[0].provider)}
               </strong>
@@ -556,7 +562,7 @@ export function NewConversation({
         )}
         {choices.length !== 1 && (
           <label>
-            Connexion
+            Connexion IA
             <select
               aria-label="Connexion"
               value={account}
@@ -569,7 +575,8 @@ export function NewConversation({
               {choices.map((a) => {
                 return (
                   <option key={a.id} value={a.id}>
-                    {a.label}
+                    {a.label} ·{" "}
+                    {a.kind === "api" ? "API entreprise" : "Compte personnel"}
                     {a.enabled ? "" : " — indisponible"}
                   </option>
                 );
@@ -592,8 +599,8 @@ export function NewConversation({
         {selected && (
           <p className="quiet">
             {selected.kind === "api"
-              ? "Facturation à l’usage"
-              : "Abonnement personnel"}
+              ? "API d’entreprise · facturation à l’usage"
+              : "Compte IA personnel · abonnement"}
           </p>
         )}
         {selected && !selected.enabled && (
@@ -603,12 +610,12 @@ export function NewConversation({
         {!choices.length && (
           <div className="alert info">
             {deploymentMode === "private_local_demo"
-              ? "Connectez un compte Codex."
+              ? "Connectez votre compte IA personnel."
               : "Aucune connexion autorisée n’est disponible pour cet espace."}
           </div>
         )}
         <details className="connection-settings" open={!choices.length}>
-          <summary>Gérer les connexions</summary>
+          <summary>Comptes IA personnels</summary>
           {selected?.kind === "native" && (
             <div className="account-actions">
               <button
@@ -617,7 +624,7 @@ export function NewConversation({
                 disabled={busy || providerLogin?.status === "pending"}
                 onClick={() => void logoutProvider()}
               >
-                Déconnecter ce compte
+                Déconnecter ce compte IA
               </button>
             </div>
           )}
@@ -638,7 +645,7 @@ export function NewConversation({
                   }
                   onClick={() => void beginProviderLogin(p.id)}
                 >
-                  Connecter {providerLabel(p.id)}
+                  Connecter mon compte {providerLabel(p.id)}
                 </Button>
               ))}
           </div>

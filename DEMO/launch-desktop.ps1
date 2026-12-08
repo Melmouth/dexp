@@ -2,13 +2,20 @@
 param(
     [string]$Distribution = 'Ubuntu',
     [string]$InstallRoot = '',
-    [string]$DesktopExecutable = ''
+    [string]$DesktopExecutable = '',
+    [switch]$StartBackend,
+    [switch]$InstallShortcut
 )
 $ErrorActionPreference = 'Stop'
 if (-not $InstallRoot) {
     $InstallRoot = (& wsl.exe -d $Distribution --exec printenv HOME | Out-String).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'Could not locate the installed WSL product.' }
     $InstallRoot += '/.local/share/data-explorer-demo'
+}
+if ($StartBackend) {
+    & (Join-Path $PSScriptRoot 'docker-ready.ps1') -Distribution $Distribution
+    & wsl.exe -d $Distribution --exec "$InstallRoot/start.bsh"
+    if ($LASTEXITCODE -ne 0) { throw 'Demo startup failed. Inspect the installed status.bsh and health.bsh commands.' }
 }
 $profileRaw = (& wsl.exe -d $Distribution --exec cat "$InstallRoot/config/desktop-profile.json" | Out-String)
 if ($LASTEXITCODE -ne 0) { throw 'The demo must be installed before opening its console.' }
@@ -20,7 +27,7 @@ $ready = Invoke-RestMethod -Uri "$($profile.server_url)/health/ready" -TimeoutSe
 $about = Invoke-RestMethod -Uri "$($profile.server_url)/api/v1/about" -TimeoutSec 10
 $status = Invoke-RestMethod -Uri "$($profile.server_url)/api/v1/status" -TimeoutSec 10
 if ($ready.status -ne 'ready' -or $about.version -ne '0.9.0' -or $status.deployment_mode -ne 'private_local_demo') {
-    throw 'The admitted Data Explorer0.9.0 demo is not ready at its configured port.'
+    throw 'The admitted Data Explorer 0.9.0 demo is not ready at its configured port.'
 }
 # Run the catalogue gate from this trusted bootstrap, independently of any
 # older manager still installed during a rolling operator-tool update.
@@ -66,12 +73,13 @@ while ($true) {
         $admission.catalog_ready -eq $true -and $count -eq 4) { break }
     Start-Sleep -Milliseconds ([int][Math]::Min(5000,900000-$gateClock.ElapsedMilliseconds))
 }
+$deploymentRaw = (& wsl.exe -d $Distribution --exec cat "$InstallRoot/.data-explorer-demo.json" | Out-String)
+if ($LASTEXITCODE -ne 0) { throw 'The installed deployment receipt is missing.' }
+$deployment = $deploymentRaw | ConvertFrom-Json
+$payloadWindows = (& wsl.exe -d $Distribution --exec wslpath -w $deployment.payload | Out-String).Trim()
+if ($LASTEXITCODE -ne 0) { throw 'Could not locate the admitted desktop payload.' }
+$explicitDesktop = $DesktopExecutable
 if (-not $DesktopExecutable) {
-    $deploymentRaw = (& wsl.exe -d $Distribution --exec cat "$InstallRoot/.data-explorer-demo.json" | Out-String)
-    if ($LASTEXITCODE -ne 0) { throw 'The installed deployment receipt is missing.' }
-    $deployment = $deploymentRaw | ConvertFrom-Json
-    $payloadWindows = (& wsl.exe -d $Distribution --exec wslpath -w $deployment.payload | Out-String).Trim()
-    if ($LASTEXITCODE -ne 0) { throw 'Could not locate the admitted desktop payload.' }
     $admitted = Join-Path $payloadWindows 'payload/desktop'
     if (Test-Path -LiteralPath "$admitted/data-harness.exe" -PathType Leaf) {
         $manifest = Get-Content -LiteralPath (Join-Path $payloadWindows 'demo-release.json') -Raw | ConvertFrom-Json
@@ -116,11 +124,25 @@ if (-not $DesktopExecutable -or -not (Test-Path -LiteralPath $DesktopExecutable 
     throw 'Provide -DesktopExecutable pointing to the installed Data Explorer desktop client. The backend remains ready.'
 }
 $clientState = Join-Path $env:LOCALAPPDATA 'DataExplorer-Demo'
+if ($uri.Port -ne 8799) { $clientState += '-' + $uri.Port }
 New-Item -ItemType Directory -Force -Path $clientState | Out-Null
 # No account/token material is copied from another Electron or provider profile.
 $profilePath = Join-Path $clientState 'server-profile.json'
 [IO.File]::WriteAllText($profilePath, $profileRaw, [Text.UTF8Encoding]::new($false))
 [IO.File]::WriteAllText((Join-Path $clientState '.harness-private-local-demo'), "data-harness-private-local-demo-v1`n", [Text.UTF8Encoding]::new($false))
+if ($InstallShortcut) {
+    # Use the admitted installation copy so the ZIP and clone may be moved.
+    $launcher = Join-Path $payloadWindows 'launch-desktop.ps1'
+    $shortcutArgs = @('-NoProfile','-ExecutionPolicy','Bypass','-File',$launcher,'-StartBackend',
+        '-Distribution',$Distribution,'-InstallRoot',$InstallRoot)
+    if ($explicitDesktop) { $shortcutArgs += @('-DesktopExecutable',$explicitDesktop) }
+    $name = if ($uri.Port -eq 8799) { 'Data Explorer (demo).lnk' } else { "Data Explorer (demo $($uri.Port)).lnk" }
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) $name))
+    $link.TargetPath = Join-Path $PSHOME 'powershell.exe'
+    $link.Arguments = ($shortcutArgs | ForEach-Object { Quote-NativeArgument $_ }) -join ' '
+    $link.IconLocation = "$DesktopExecutable,0"
+    $link.Save()
+}
 $values = @{
     HARNESS_DESKTOP_PROFILE = $profilePath
     HARNESS_ALLOW_LOCAL_BACKEND = '1'

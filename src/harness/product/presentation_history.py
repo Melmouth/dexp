@@ -604,7 +604,8 @@ class PresentationHistory:
                     keep = ('id', 'kind', 'first_sequence', 'last_sequence', 'task_id', 'binding_id', 'binding_revision',
                             'role', 'channel', 'complete', 'legacy', 'selection', 'selection_effective', 'documents', 'activity_id', 'group_id', 'parent_id',
                             'name', 'label', 'status', 'error_code', 'error', 'code', 'origin', 'authority', 'replayed',
-                            'task_status', 'terminal_sequence', 'observed_status', 'late_result', 'document_details')
+                            'task_status', 'terminal_sequence', 'observed_status', 'late_result', 'document_details',
+                            'admission_refused', 'handler_executed', 'call_allocated', 'counts_as_operation')
                     content_cursor = self._sign({**state, 'kind': 'content', 'item': item['id'], 'offset': 0})
                     document_details = item['kind'] == 'activity' and document_activity(item)
                     item = {key: item[key] for key in keep if key in item} | {

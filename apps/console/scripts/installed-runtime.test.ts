@@ -90,12 +90,39 @@ const snapshot = async () => {
     await page.locator("body").innerText(),
   );
 };
+async function login(username: string) {
+  await page.getByLabel("Identifiant", { exact: true }).fill(username);
+  await page.getByLabel("Mot de passe", { exact: true }).fill("1234");
+  const posted = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/auth/local/login") &&
+      response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+  const response = await posted;
+  assert.equal(response.status(), 200, await response.text());
+  await page.getByRole("region", { name: "Accueil", exact: true }).waitFor();
+}
+async function switchAccount(username: string) {
+  await page.getByRole("button", { name: /Menu utilisateur/ }).click();
+  const signedOut = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/auth/logout") &&
+      response.request().method() === "POST",
+  );
+  await page
+    .getByRole("menuitem", { name: "Se déconnecter", exact: true })
+    .click();
+  assert.equal((await signedOut).status(), 200);
+  await page
+    .getByRole("button", { name: "Se connecter", exact: true })
+    .waitFor();
+  await login(username);
+}
 try {
   await page.goto(base + "/console/");
-  await page
-    .getByRole("button", { name: "Ouvrir la démo locale", exact: true })
-    .click();
-  await page.getByRole("heading", { name: "Accueil", exact: true }).waitFor();
+  assert.equal(await page.getByLabel("Identité de démonstration").count(), 0);
+  await login("admin");
   const meResponse = await context.request.get(base + "/api/v1/me");
   assert.equal(meResponse.status(), 200);
   const admin = await meResponse.json();
@@ -253,14 +280,16 @@ try {
     fullPage: true,
   });
   await page.locator("button.session").first().click();
-  await page.getByRole("navigation", { name: "Vue de la conversation" })
-    .getByRole("button", { name: "Documents", exact: true }).click();
   await page
-    .getByRole("button", { name: "Choisir des documents", exact: true })
+    .getByRole("navigation", { name: "Vue de la conversation" })
+    .getByRole("button", { name: "Documents", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Ajouter des documents", exact: true })
     .waitFor();
   await page.waitForFunction(() => {
     const button = [...document.querySelectorAll("button")].find(
-      (b) => b.textContent === "Choisir des documents",
+      (b) => b.textContent === "Ajouter des documents",
     );
     return button && !button.disabled;
   });
@@ -271,7 +300,8 @@ try {
       "# Contexte local\nCe document synthétique appartient uniquement à la recette.",
     ),
   });
-  await page.getByRole("button", { name: "Référencer", exact: true })
+  await page
+    .getByRole("button", { name: "Référencer", exact: true })
     .click({ timeout: 30000 });
   await page
     .getByTestId("composer-editor")
@@ -322,6 +352,12 @@ try {
     )
   ).json();
   assert.equal(pending.total, 1);
+  const nextInsight =
+    "Le référentiel de recette identifie chaque fournisseur par une clé unique.";
+  assert.equal(pending.items[0].content, nextInsight);
+  checks.push(
+    "real_certified_fact_deduplicates_and_distinct_fact_remains_proposed",
+  );
   const disconnected = path.join(state, "fixture-account-disconnected");
   const sessionsBeforeAccountFailure = (
     await (await context.request.get(base + "/api/v1/sessions")).json()
@@ -367,7 +403,7 @@ try {
   await page.getByRole("button", { name: /1 propositions en attente/ }).click();
   await page
     .getByRole("button", {
-      name: "Les montants du référentiel de recette sont exprimés hors taxes.",
+      name: nextInsight,
       exact: true,
     })
     .click();
@@ -401,7 +437,7 @@ try {
     await context.request.get(base + "/api/v1/admin/state")
   ).json();
   const stewardUser = adminState.users.find(
-    (item: any) => item.display_name === "Utilisateur",
+    (item: any) => item.display_name === "Utilisateur 1",
   );
   assert.ok(stewardUser);
   const assignment = stewardUser.assignments.find(
@@ -424,10 +460,7 @@ try {
     },
   );
   assert.equal(stewardAssignment.status(), 200, await stewardAssignment.text());
-  await page
-    .getByRole("combobox", { name: "Identité de démonstration", exact: true })
-    .selectOption("user");
-  await page.getByRole("heading", { name: "Accueil", exact: true }).waitFor();
+  await switchAccount("user1");
   const user = await (await context.request.get(base + "/api/v1/me")).json();
   assert.notEqual(user.user_id, admin.user_id);
   assert.equal(user.can_admin, false);
@@ -451,7 +484,7 @@ try {
     .click();
   await page.getByRole("button", { name: "Droits", exact: true }).click();
   await page
-    .getByRole("checkbox", { name: "Utilisateur", exact: true })
+    .getByRole("checkbox", { name: "Utilisateur 1", exact: true })
     .first()
     .waitFor();
   assert.equal(
@@ -474,10 +507,7 @@ try {
   checks.push(
     "real_non_admin_steward_named_directory_with_legacy_members_denied",
   );
-  await page
-    .getByRole("combobox", { name: "Identité de démonstration", exact: true })
-    .selectOption("viewer");
-  await page.getByRole("heading", { name: "Accueil", exact: true }).waitFor();
+  await switchAccount("viewer1");
   const viewer = await (await context.request.get(base + "/api/v1/me")).json();
   assert.notEqual(viewer.user_id, user.user_id);
   assert.equal(
@@ -510,10 +540,7 @@ try {
   checks.push("real_viewer_execution_and_private_conversation_denials");
   checks.push("real_viewer_has_no_create_action_or_keyboard_bypass");
   await snapshot();
-  await page
-    .getByRole("combobox", { name: "Identité de démonstration", exact: true })
-    .selectOption("admin");
-  await page.getByRole("heading", { name: "Accueil", exact: true }).waitFor();
+  await switchAccount("admin");
   await page.getByRole("button", { name: "KM", exact: true }).click();
   await page
     .getByRole("button", {

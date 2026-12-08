@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import replace
 from types import SimpleNamespace
+import time
 
 import pytest
 
@@ -51,6 +52,10 @@ def register_receipt(store,config,runtime,binding,*,value='business conclusion',
 def rig(tmp_path):
     root=tmp_path/'product'
     store=ProductStore(root)
+    # The host clock may be resynchronized while parallel suites run. Exercise
+    # revocation ordering against one steadily advancing fixture authority.
+    epoch,started=time.time(),time.monotonic()
+    store.clock=lambda:epoch+time.monotonic()-started
     main=Workspace('main',capabilities=('read',),users=('alice','bob'))
     other=Workspace('other',capabilities=('read',),users=('alice','bob'))
     config=ProductConfig(state=root,tenant_id='company',workspaces=(main,other))
@@ -89,6 +94,11 @@ def test_prepare_reads_previous_conversation_receipts_using_real_actor_column_wi
             assert refs[0]['evidence_ids']==receipt.evidence_ids
             assert binding['context_reference_coverage']['complete'] is True
             assert binding['model_tool_schemas']
+            from harness.context.contracts import model_tool_contracts
+            record=r.broker.identities[r.broker.bindings[r.broker._key(binding)]]
+            budget=record['context_budget']
+            assert budget.snapshot().components['schemas']==budget.counter.count(model_tool_contracts(binding['model_tool_schemas'])).value
+            assert any('meta' in item for item in binding['model_tool_schemas'])
             assert 'harness_read_result' in {item['name'] for item in binding['model_tool_schemas']}
             assert 'runtime_context' in binding['model_mcp_instructions']
             current=r.broker.revalidate_context_result(binding,{'call_id':receipt.call_id})
@@ -417,5 +427,31 @@ def test_server_investigation_projection_survives_progressive_result_reauthoriza
                 assert page.structuredContent['ok'],page.structuredContent
                 assert page.structuredContent['data']['content']['ready_for_answer'] is True
                 assert len(r.calls)==1
+        finally:await r.broker.close()
+    asyncio.run(scenario())
+
+
+def test_broker_exposes_only_task_scoped_corrected_unexecuted_refusal(rig):
+    from harness.context import TokenEstimate
+    from mcp.shared.memory import create_connected_server_and_client_session
+    r=rig
+    async def scenario():
+        try:
+            await r.broker.prepare_model_context(r.binding)
+            record=r.broker.identities[r.broker.bindings[r.broker._key(r.binding)]]
+            budget=record['context_budget']
+            budget.observe_preflight(TokenEstimate(272000,'full-fixture',True))
+            async with create_connected_server_and_client_session(record['server']) as client:
+                response=await client.call_tool('example_read',{'value':'exact pending question'})
+                assert not response.structuredContent['ok'] and r.calls==[]
+                assert r.broker.context_recovery_candidate(r.binding) is None
+                budget.observe_preflight(TokenEstimate(0,'compacted-fixture',True))
+                candidate=r.broker.context_recovery_candidate(r.binding)
+                assert candidate['tool_name']=='example_read'
+                assert candidate['arguments']=={'value':'exact pending question'}
+                assert candidate['handler_executed'] is candidate['call_allocated'] is False
+                assert r.broker.context_capacity(r.binding)['observation_revision']>candidate['observation_revision']
+                assert r.broker.context_recovery_candidate(r.binding|{'task_id':'another-task'}) is None
+                assert not r.calls
         finally:await r.broker.close()
     asyncio.run(scenario())

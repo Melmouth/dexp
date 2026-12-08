@@ -17,6 +17,10 @@ ROOT=Path(__file__).resolve().parents[1]
 POSTGRES_PARAMETERIZED_FILES=(
     'tests/test_industrialization_frozen.py',
     'tests/product/test_knowledge_authority.py',
+    'tests/product/test_knowledge_diffusion.py',
+    'tests/test_knowledge_publication_policy.py',
+    'tests/product/test_knowledge_repair.py',
+    'tests/product/test_verification_workflow.py',
     'tests/product/test_v08_integration_adversarial.py',
     'tests/product/test_read_evaluation.py',
     'tests/product/test_historical_reassessment.py',

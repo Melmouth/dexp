@@ -1,4 +1,4 @@
-"""Versioned product profiles; identity remains owned by the configured IdP.
+"""Versioned workspace grants, independent of local or federated authentication.
 
 Only trusted HTTP/operator composition supplies actor identities. Neither model
 arguments nor a profile label constitute permission or a source grant.
@@ -69,6 +69,14 @@ def label(value,maximum=100):
     return value.strip()
 
 
+def effective_workspace_label(config,row):
+    """Use the persisted name; only an untouched legacy default follows config."""
+    if row['revision']==1 and row['label']==row['id']:
+        template=next((workspace for workspace in config.workspaces if workspace.id==row['id']),None)
+        if template is not None:return template.label or template.id
+    return row['label']
+
+
 def resolve_persisted_workspace(config,row,*,connector_registry=None):
     """Pure filesystem read of a persisted workspace for runtime and operations.
 
@@ -78,7 +86,8 @@ def resolve_persisted_workspace(config,row,*,connector_registry=None):
     """
     if row['status']!='active':return None
     templates={workspace.id:workspace for workspace in config.workspaces}
-    if row['id'] in templates:return templates[row['id']]
+    if row['id'] in templates:
+        return replace(templates[row['id']],label=effective_workspace_label(config,row))
     template=templates.get(row['template_id'])
     if template is None:raise ProductError('workspace_template_unavailable','Modèle opérateur indisponible.',503)
     root=Path(config.state)/'managed-workspaces'
@@ -110,7 +119,7 @@ def resolve_persisted_workspace(config,row,*,connector_registry=None):
     loaded=Config.load(path,connector_registry=connector_registry)
     if set(loaded.sources)!=canonical or loaded.state!=(private/'state').resolve():
         raise ProductError('workspace_configuration_conflict','Les autorités de cet espace ne sont pas isolées.',409)
-    return replace(template,id=row['id'],config_path=path,exposed_root=private/'public',sources=tuple(sorted(canonical)),
+    return replace(template,id=row['id'],label=effective_workspace_label(config,row),config_path=path,exposed_root=private/'public',sources=tuple(sorted(canonical)),
         managed=True,owner_users=(row['owner_id'],),groups=(),users=(),documents_root=private/'documents',
         conversation_files_root=private/'conversations',source_namespaces={key:value for key,value in template.source_namespaces.items() if key in canonical})
 
@@ -196,11 +205,13 @@ class AdminService:
                         SELECT s.id,s.workspace_id,?,1,s.created_at FROM sessions s
                         WHERE s.workspace_id=? AND NOT EXISTS(SELECT 1 FROM collab_session_scopes frozen WHERE frozen.session_id=s.id)''',
                         (encode(workspace.sources),workspace.id))
-                owners=[v if len(v)==64 and all(c in '0123456789abcdef' for c in v)
+                identity=getattr(self.auth,'identity',None)
+                owners=[v if self.config.authentication_mode=='local' or len(v)==64 and all(c in '0123456789abcdef' for c in v)
+                        else identity.resolve_oidc_user_id(self.config.issuer,v,db=db) if identity
                         else user_identifier(self.config.issuer,v) for v in workspace.owner_users]
                 owner=owners[0] if owners else ''
                 db.execute('INSERT OR IGNORE INTO authz_workspaces VALUES(?,?,?,?,?,?,?,1)',
-                           (workspace.id,workspace.id,'active',workspace.id,encode(workspace.sources),encode(connections),owner))
+                           (workspace.id,workspace.label or workspace.id,'active',workspace.id,encode(workspace.sources),encode(connections),owner))
                 if workspace.managed:
                     rows=db.execute('SELECT * FROM collab_memberships WHERE workspace_id=?',(workspace.id,)).fetchall()
                     for row in rows:
@@ -329,7 +340,40 @@ class AdminService:
 
     def can_admin(self,user):
         with self._db() as db:
-            return bool(self._admin_scopes(db,user)) or self.auth.is_operator(user)
+            scoped = bool(self._admin_scopes(db,user)) or self.auth.is_operator(user)
+        identity = getattr(self.auth, 'identity', None)
+        return scoped or bool(identity and identity.is_credential_admin(user))
+
+    def lookup_account(self,user,workspace_id,query):
+        """Exact public identity lookup for an admitted workspace administrator.
+
+        This exposes no credentials or other-space memberships and grants no
+        access; the assignment command performs its normal transactional checks.
+        """
+        self.require_admin(user)
+        self.require(user.user_id,workspace_id,'identity.manage')
+        if self.config.authentication_mode=='local':
+            from .identity import normalize_username
+            _,query=normalize_username(query)
+            statement=('SELECT u.id,u.display_name,u.status FROM authz_users u JOIN local_credentials c '
+                       'ON c.user_id=u.id WHERE c.tenant_id=? AND c.normalized_username=?')
+            arguments=(self.config.tenant_id,query)
+        else:
+            identifier(query)
+            statement='SELECT id,display_name,status FROM authz_users WHERE id=?'
+            arguments=(query,)
+        with self._db() as db:
+            self._admit(db,user,workspace_id,'identity.manage')
+            row=db.execute(statement,arguments).fetchone()
+            if row is None:raise ProductError('identity_not_found','Compte introuvable.',404)
+            assignments=[]
+            assignment=db.execute('SELECT * FROM authz_assignments WHERE workspace_id=? AND user_id=?',
+                                  (workspace_id,row['id'])).fetchone()
+            if assignment:
+                assignments=[{'workspace_id':workspace_id,'profile_ids':json.loads(assignment['profile_ids']),
+                              'sources':json.loads(assignment['sources']),'connections':json.loads(assignment['connections']),
+                              'active':assignment['status']=='active','status':assignment['status']}]
+            return {**dict(row),'assignments':assignments}
 
     def require_admin(self,user):
         if not self.can_admin(user):raise ProductError('administration_denied','Administration non autorisée.',403)
@@ -343,6 +387,22 @@ class AdminService:
         result=self._workspace_row(row) if row else self._templates.get(workspace_id)
         if frame is not None:frame.workspaces[workspace_id]=result
         return result
+
+    def admission_label(self,workspace_id):
+        """Retain the historical operator label in persisted admission hashes.
+
+        Before editable names were resolved, static and materialized workspaces
+        both inherited this template label, including None. Display-only renames
+        must not require a new conversation binding or native account scope.
+        """
+        template=self._templates.get(workspace_id)
+        if template is None:
+            with self._db() as db:
+                row=db.execute('SELECT template_id FROM authz_workspaces WHERE id=?',(workspace_id,)).fetchone()
+            template=self._templates.get(row['template_id']) if row else None
+        if template is None:
+            raise ProductError('workspace_template_unavailable','Modèle opérateur indisponible.',503)
+        return template.label
 
     def workspaces_for(self,user):
         with self._db() as db:
@@ -455,17 +515,29 @@ class AdminService:
 
     def state(self,user):
         self.require_admin(user)
+        identity = getattr(self.auth, 'identity', None)
+        credential_admin = bool(identity and identity.is_credential_admin(user))
         with self._db() as db:
             scope=self._admin_scopes(db,user)
             result={'revision':db.execute('SELECT revision FROM authz_meta WHERE id=1').fetchone()[0],
                     'permissions':[{'id':key,'label':label} for key,label in PERMISSIONS.items()],
                     'profiles':[],'users':[],'workspaces':[],'policies':[],'verification_profiles':[]}
+            operator = self.auth.is_operator(user)
             for row in db.execute('SELECT * FROM authz_profiles ORDER BY id'):
                 dependencies={assignment['workspace_id'] for assignment in db.execute('SELECT workspace_id,profile_ids FROM authz_assignments')
                               if row['id'] in json.loads(assignment['profile_ids'])}
                 if not row['system'] and dependencies and not dependencies&scope:continue
+                targets = dependencies or scope
+                editable = not row['system'] and bool(targets) and targets <= scope
+                if editable and not operator:
+                    for target in targets:
+                        assignment = db.execute('SELECT profile_ids FROM authz_assignments WHERE workspace_id=? AND user_id=?',
+                                                (target, user.user_id)).fetchone()
+                        if assignment is None or 'profile.manage' not in self._permissions(db, json.loads(assignment[0])):
+                            editable = False
+                            break
                 result['profiles'].append({'id':row['id'],'label':row['label'],'permissions':json.loads(row['permissions']),
-                                           'system':bool(row['system']),'revision':row['revision']})
+                                           'system':bool(row['system']),'revision':row['revision'], 'can_manage':editable})
             for row in db.execute('SELECT * FROM authz_users ORDER BY display_name,id'):
                 item=dict(row);item['assignments']=[]
                 for assignment in db.execute('SELECT * FROM authz_assignments WHERE user_id=? ORDER BY workspace_id',(row['id'],)):
@@ -474,19 +546,29 @@ class AdminService:
                         'profile_ids':json.loads(assignment['profile_ids']),'sources':json.loads(assignment['sources']),
                         'connections':json.loads(assignment['connections']),'revision':assignment['revision'],
                         'status':assignment['status'],'active':assignment['status']=='active'})
-                if item['assignments']:result['users'].append(item)
+                if item['assignments'] or credential_admin:result['users'].append(item)
             for row in db.execute('SELECT * FROM authz_workspaces ORDER BY id'):
                 if row['id'] not in scope:continue
                 workspace=self._workspace_row(row)
                 assignment=db.execute('SELECT profile_ids FROM authz_assignments WHERE workspace_id=? AND user_id=?',
                     (row['id'],user.user_id)).fetchone()
-                can_policy=bool(assignment and 'knowledge.policy.manage' in self._permissions(db,json.loads(assignment[0])))
-                result['workspaces'].append({'id':row['id'],'label':row['label'],'status':row['status'],
+                permissions = self._permissions(db,json.loads(assignment[0])) if assignment else frozenset()
+                can_policy = 'knowledge.policy.manage' in permissions
+                result['workspaces'].append({'id':row['id'],'label':workspace.label or workspace.id,'status':row['status'],
                     'managed':workspace.managed,'sources':sorted(set(workspace.sources)&set(json.loads(row['sources']))),'connections':json.loads(row['connections']),
-                    'revision':row['revision'],'can_manage_policy':can_policy})
+                    'revision':row['revision'],'can_manage_policy':can_policy,
+                    'permissions':sorted(permissions),
+                    'actions':{'manage_members':operator or 'identity.manage' in permissions,
+                               'manage_workspace':operator or 'workspace.manage' in permissions,
+                               'manage_policy':can_policy,
+                               'manage_verification':operator or 'verification.profile.manage' in permissions}})
             for row in db.execute('SELECT * FROM authz_verification_profiles ORDER BY workspace_id'):
                 if row['workspace_id'] not in scope:continue
                 result['verification_profiles'].append({'workspace_id':row['workspace_id'],**json.loads(row['content']),'revision':row['revision']})
+            result['actions'] = {
+                'manage_profiles':bool(scope) and (operator or all('profile.manage' in w['permissions'] for w in result['workspaces'])),
+                'create_workspace':any(w['actions']['manage_workspace'] for w in result['workspaces']),
+            }
         for workspace in result['workspaces']:
             policy=(self.knowledge_policy(workspace['id'],user) if workspace['can_manage_policy'] else
                     {'consult':[],'exploit':[],'revision':0,'accessible':False})
@@ -537,7 +619,10 @@ class AdminService:
         if action=='profile':
             targets={row['workspace_id'] for row in db.execute('SELECT * FROM authz_assignments')
                      if object_id in json.loads(row['profile_ids'])}
-            for workspace in targets or self._admin_scopes(db,user):self._admit(db,user,workspace,'profile.manage')
+            scope = targets or self._admin_scopes(db,user)
+            if not scope and not self.auth.is_operator(user):
+                raise ProductError('administration_scope_denied','Aucun espace ne vous autorise à gérer ces profils.',403)
+            for workspace in scope:self._admit(db,user,workspace,'profile.manage')
         elif action in ('user','assignment'):self._admit(db,user,body.get('workspace_id'),'identity.manage')
         elif action=='workspace':
             row=db.execute('SELECT template_id FROM authz_workspaces WHERE id=?',(object_id,)).fetchone()
@@ -584,10 +669,14 @@ class AdminService:
         elif action in ('user','assignment'):
             actor=object_id
             if action=='user':
+                if self.config.authentication_mode=='local':
+                    raise ProductError('local_identity_required','Créez le compte personnel avant son affectation.',409)
                 subject=body.get('subject','')
                 if not isinstance(subject,str) or not subject.strip() or len(subject)>512:
                     raise ProductError('invalid_identity','Identifiant IdP requis.',400)
-                actor=user_identifier(self.config.issuer,subject)
+                identity=getattr(self.auth,'identity',None)
+                actor=(identity.resolve_oidc_user_id(self.config.issuer,subject,db=db) if identity
+                       else user_identifier(self.config.issuer,subject))
                 display_name=label(body.get('display_name'),200)
                 db.execute('INSERT INTO authz_users VALUES(?,?,?) ON CONFLICT(id) DO NOTHING',
                            (actor,display_name,'active'))
@@ -606,7 +695,7 @@ class AdminService:
                 connection_boundary&=set(json.loads(parent['connections'])) if parent and parent['status']=='active' else set()
             if not set(sources)<=set(template.sources) or not set(connections)<=connection_boundary:
                 raise ProductError('workspace_scope_denied','Le périmètre dépasse le modèle approuvé.',403)
-            workspace_label=label(body.get('label',object_id));owner=body.get('owner_user_id') or (current['owner_id'] if current else user.user_id)
+            workspace_label=label(body.get('label',object_id),256);owner=body.get('owner_user_id') or (current['owner_id'] if current else user.user_id)
             identifier(owner)
             if db.execute("SELECT id FROM authz_users WHERE id=? AND status='active'",(owner,)).fetchone() is None:
                 raise ProductError('workspace_owner_unknown','Le propriétaire doit être une identité préparée active.',400)

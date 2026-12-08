@@ -26,6 +26,8 @@ class Principal:
     expires_at: int
     token_id: str | None = None
     login_issued_at: int | None = None
+    password_change_required: bool = False
+    credential_version: int | None = None
 
 
 def credential_deadline(principal, max_age_seconds):

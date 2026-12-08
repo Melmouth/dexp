@@ -75,11 +75,11 @@ def anchor_text(anchor):
 
 
 def _native_contracts(schemas):
-    values=list(schemas.values()) if isinstance(schemas,dict) else schemas
-    if (not isinstance(values,(list,tuple)) or any(not isinstance(item,dict)
-            or not isinstance(item.get('name'),str) or not isinstance(item.get('inputSchema'),dict) for item in values)):
-        raise ProviderAdmissionError('context_tool_schemas_invalid')
-    return [{key:item[key] for key in ('name','description','inputSchema') if key in item} for item in values]
+    from harness.context.contracts import model_tool_contracts
+    try:
+        return model_tool_contracts(schemas)
+    except ValueError:
+        raise ProviderAdmissionError('context_tool_schemas_invalid') from None
 
 
 def native_request_preflight(profile, binding, *, message, instructions, schemas=None,

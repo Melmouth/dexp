@@ -280,12 +280,12 @@ def snapshot_sqlite_database(source_path:Path,target:Path,*,exclude_ephemeral=Fa
             if exclude_ephemeral:
                 tables={row[0] for row in destination.execute("SELECT name FROM sqlite_master WHERE type='table'")}
                 revision=destination.execute('SELECT version_num FROM alembic_version').fetchone()[0] if 'alembic_version' in tables else None
-                if revision not in (None,'0001_state_baseline','0002_state_contracts','0003_product_industrialization','0004_catalog_maintenance','0005_conversation_artifacts','0006_module_synergy',HEAD):
+                if revision not in (None,'0001_state_baseline','0002_state_contracts','0003_product_industrialization','0004_catalog_maintenance','0005_conversation_artifacts','0006_module_synergy','0007_knowledge_retention',HEAD):
                     raise ProductReleaseError('Unknown SQLite state revision')
                 # Scrub only the archive copy under its existing writer fence;
                 # a pre-upgrade backup must not claim the new schema revision.
                 destination.create_function('harness_writer_revision',0,lambda:revision or HEAD)
-                for table in ('private_auth_state','provider_logins'):
+                for table in ('private_auth_state','provider_logins','local_auth_tokens'):
                     if table in tables:destination.execute('DELETE FROM '+table)
                 destination.commit()
             if destination.execute('PRAGMA integrity_check').fetchone()[0]!='ok':

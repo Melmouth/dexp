@@ -559,7 +559,7 @@ class DemoInstallation:
             )
             declarations.append(
                 f'[sources.{alias}]\ndriver="postgres"\nlocation="{variable}"\nschema="{schema}"\n'
-                + 'schemas="accessible"\ntemporal_timezone="UTC"\n'
+                + 'schemas="accessible"\ntemporal_timezone="UTC"\ninclude_view_sql=true\n'
             )
         private_write(self.root / "secrets/readers.json", json.dumps(readers).encode())
         harness = (
@@ -593,6 +593,7 @@ class DemoInstallation:
             "allowed_hosts": ["localhost", "127.0.0.1"],
             "allowed_origins": [self.state["backend_url"]],
             "issuer": "https://private-local-demo.invalid",
+            "authentication_mode": "local",
             "provider_config": str(providers),
             "static_root": str(self.release() / "web"),
             "catalog_refresh": {
@@ -764,6 +765,37 @@ class DemoInstallation:
                 os.killpg(record["pid"], signal.SIGKILL)
         path.unlink(missing_ok=True)
 
+    def prepare_product_identity(self):
+        """Explicit install only: backup retained state, migrate, then seed once."""
+        server=strict_json(self.server_path().read_bytes())
+        product_state=safe_path(server['state'])
+        existing=(product_state/'product.sqlite3').exists()
+        command=[self.python(), "-I", "-B", "-m", "harness.product_cli"]
+        environment=self.product_environment()
+        operation={'status':'preparing','existing_product_state':existing}
+        self.state['identity_upgrade']=operation
+        self.save()
+        try:
+            if existing:
+                backup=self.root/'backups'/('identity-upgrade-'+time.strftime('%Y%m%dT%H%M%SZ',time.gmtime())+'-'+secrets.token_hex(3))
+                operation['backup']=str(backup)
+                self.save()
+                run([*command,'backup','--config',self.server_path(),'--output',backup,'--quiescent'],
+                    environment=environment,timeout=300)
+                operation['status']='backed_up'
+                self.save()
+            run([*command,'migrate-state','--config',self.server_path()],environment=environment,timeout=300)
+            operation['status']='migrated'
+            self.save()
+            run([*command,'bootstrap-demo-accounts','--config',self.server_path(),
+                 '--quiescent','--confirm-private-demo'],environment=environment,timeout=180)
+            operation['status']='ready'
+            self.save()
+        except BaseException:
+            operation['status']='failed'
+            self.save()
+            raise
+
     def start(self, *, initialize=False):
         print("Starting the three isolated source databases.", file=sys.stderr, flush=True)
         run(
@@ -816,6 +848,8 @@ class DemoInstallation:
                 self.wait_catalog_ready()
                 return self.status()
         self.configure_product()
+        if initialize:
+            self.prepare_product_identity()
         reuse = self.state.get("native_reuse")
         if reuse and not reuse.get("applied"):
             run(
@@ -930,6 +964,7 @@ class DemoInstallation:
                 "preserved": [
                     "three_source_databases",
                     "twenty_cycles",
+                    "product_accounts_and_permissions",
                     "native_accounts",
                     "shared_documents",
                 ],
@@ -998,6 +1033,7 @@ class DemoInstallation:
             "status": "reset",
             "scope": ["conversations", "knowledge", "relations"],
             "pipeline_rebuilt": False,
+            "product_accounts_preserved": True,
             "native_accounts_preserved": True,
             "shared_documents_preserved": True,
         }
@@ -1207,7 +1243,7 @@ def install(args):
         if args.public_key:
             command.extend(["--public-key", safe_path(args.public_key)])
         run(command, timeout=1200, environment=clean_environment())
-        if before and before != instance.state.get("previous_pointers"):
+        if before and any(strict_json((root / name).read_bytes()) != old for name, old in before.items()):
             instance.state["previous_pointers"] = before
         instance.state.update(
             payload=str(payload),
@@ -1257,6 +1293,21 @@ def rollback(instance):
         or not (instance.root / "product/runtime" / runtime).is_file()
     ):
         raise DeploymentError("The prior runtime is unavailable")
+    # The public state_schema remains v1 across additive Alembic revisions.
+    # Compare the actual persisted revision before stopping the working server.
+    candidate_python=instance.root/'product/runtime'/runtime
+    candidate_head=run([str(candidate_python),'-I','-B','-c',
+        'from harness.persistence.revisions import HEAD; print(HEAD)'],
+        environment=instance.product_environment(),timeout=30,capture=True).strip()
+    server=strict_json(instance.server_path().read_bytes())
+    database=safe_path(Path(server['state'])/'product.sqlite3')
+    import sqlite3
+    from contextlib import closing
+    with closing(sqlite3.connect(database.as_uri()+'?mode=ro',uri=True)) as db:
+        row=db.execute('SELECT version_num FROM alembic_version').fetchone()
+    if row is None or row[0]!=candidate_head:
+        raise DeploymentError('Rollback runtime is incompatible with the persisted Alembic revision; '
+                              'restore the verified pre-upgrade backup with its matching runtime')
     instance.stop_product()
     for name, value in previous.items():
         atomic_json(instance.root / name, value)

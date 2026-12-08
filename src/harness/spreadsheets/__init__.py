@@ -100,6 +100,7 @@ def _legacy_step(headers, rows, operation, *, source):
     from harness.files.errors import CliError
     from harness.files.tabular import TableData
     from .tabular import CellOrigin, ColumnOrigin, FormulaValue, RowOrigin, TabularResult
+    from .provenance import SourceCellRow
 
     name = operation["op"]
     if name in {"filter_rows", "sort_rows", "dedupe_rows", "aggregate_rows", "add_computed_column"}:
@@ -121,23 +122,16 @@ def _legacy_step(headers, rows, operation, *, source):
         for column in table.headers
     }
     row_origins, cells = [], []
+    original_mapping = tuple(original_columns.get(column) for column in table.headers)
     for row in table.rows:
         position = origins.get(id(row))
         row_origins.append((RowOrigin(source, position),) if position is not None else ())
-        cells.append(
-            [
-                (
-                    (CellOrigin(source, position, original_columns[column]),)
-                    if position is not None
-                    and column in original_columns
-                    and not (
-                        name == "set_cell" and position == operation["row"] and column == operation["column"]
-                    )
-                    else ()
-                )
-                for column in table.headers
-            ]
-        )
+        mapped = original_mapping
+        if name == "set_cell" and position == operation["row"]:
+            mapped = tuple(column if current != operation["column"] else None
+                           for current, column in zip(table.headers, original_mapping))
+        cells.append(SourceCellRow(source, position, mapped, CellOrigin)
+                     if position is not None else [()] * len(table.headers))
     return TabularResult(
         table.headers,
         table.rows,
@@ -151,14 +145,16 @@ def _legacy_step(headers, rows, operation, *, source):
 def _table_executor(
     headers, rows, operations, *, source, limits, semantics=DEFAULT_SEMANTICS, typed_columns=()
 ):
-    from .tabular import DEFAULT_LIMITS as TABLE_LIMITS, TabularError, apply_operations
+    from .tabular import DEFAULT_LIMITS as TABLE_LIMITS, TabularError, _Engine
+    from .provenance import SourceCellRow, ProjectedCellRow, reference_count
 
     table_limits = {
         key: min(value, TABLE_LIMITS[key]) for key, value in limits.items() if key in TABLE_LIMITS
     }
     operation_index = None
     try:
-        current = apply_operations(headers, rows, [], source=source, limits=table_limits)
+        engine = _Engine(headers, rows, source, table_limits)
+        current = engine.result()
         sources = {source: len(rows)}
         reports = []
         typed_columns = set(typed_columns)
@@ -240,59 +236,73 @@ def _table_executor(
                     "spreadsheet_limit_exceeded",
                     "L’opération dépasse les limites de lignes, colonnes ou cellules.",
                 )
-            next_value = (
-                apply_operations(current.headers, current.rows, [prepared], source=_STEP, limits=table_limits)
-                if not legacy and _new_table_operation(prepared)
-                else _legacy_step(current.headers, current.rows, prepared, source=_STEP)
-            )
-            positions = {name: index for index, name in enumerate(current.headers)}
-            consumed = 0
+            native = not legacy and _new_table_operation(prepared)
+            if native:
+                # The owned engine retains original provenance across the batch.
+                # Reinitializing with __working_table__ and composing every cell
+                # rebuilt a full dependency matrix even for a scalar cast.
+                engine.reports = []
+                engine.apply(prepared)
+                next_value = engine.result()
+            else:
+                next_value = _legacy_step(current.headers, current.rows, prepared, source=_STEP)
+                positions = {name: index for index, name in enumerate(current.headers)}
+                consumed = 0
 
-            def unique(values):
-                nonlocal consumed
-                result = {}
-                for value in values:
-                    if value in result:
-                        continue
-                    consumed += 1
+                def unique(values):
+                    nonlocal consumed
+                    result = engine._origins(values, remaining=limits["max_provenance_refs"] - consumed)
+                    consumed += len(result)
                     if consumed > limits["max_provenance_refs"]:
                         raise SpreadsheetError(
                             "spreadsheet_limit_exceeded", "La provenance du plan dépasse la limite admise."
                         )
-                    result[value] = None
-                return tuple(result)
+                    return result
 
-            row_origins = [
-                unique(
-                    nested
-                    for item in origin
-                    for nested in (current.row_origins[item.row] if item.source == _STEP else (item,))
-                )
-                for origin in next_value.row_origins
-            ]
-            column_origins = {
-                name: unique(
-                    nested
-                    for item in origin
-                    for nested in (current.column_origins[item.column] if item.source == _STEP else (item,))
-                )
-                for name, origin in next_value.column_origins.items()
-            }
-            cells = [
-                [
+                row_origins = [
                     unique(
                         nested
                         for item in origin
-                        for nested in (
-                            current.cell_origins[item.row][positions[item.column]]
-                            if item.source == _STEP
-                            else (item,)
-                        )
+                        for nested in (current.row_origins[item.row] if item.source == _STEP else (item,))
                     )
-                    for origin in row
+                    for origin in next_value.row_origins
                 ]
-                for row in next_value.cell_origins
-            ]
+                column_origins = {
+                    name: unique(
+                        nested
+                        for item in origin
+                        for nested in (current.column_origins[item.column] if item.source == _STEP else (item,))
+                    )
+                    for name, origin in next_value.column_origins.items()
+                }
+                cells = []
+                for row in next_value.cell_origins:
+                    if isinstance(row, SourceCellRow) and row.source == _STEP and row._extra is None:
+                        # Compatibility edits preserve row identity. Reuse the
+                        # prior cell mapping instead of expanding every origin.
+                        previous = current.cell_origins[row.row]
+                        indices = tuple(positions.get(column) for column in row.columns)
+                        if indices == tuple(range(len(previous))):
+                            mapped = previous
+                        elif isinstance(previous, SourceCellRow) and previous._extra is None:
+                            mapped = SourceCellRow(previous.source, previous.row,
+                                tuple(previous.columns[index] if index is not None else None for index in indices),
+                                previous.origin_type)
+                        else:
+                            mapped = ProjectedCellRow(previous, indices)
+                        consumed += reference_count([mapped])
+                        if consumed > limits["max_provenance_refs"]:
+                            raise SpreadsheetError("spreadsheet_limit_exceeded", "La provenance du plan dépasse la limite admise.")
+                        cells.append(mapped)
+                    else:
+                        cells.append([
+                            unique(nested for item in origin for nested in (
+                                current.cell_origins[item.row][positions[item.column]]
+                                if item.source == _STEP else (item,)))
+                            for origin in row])
+                next_value = replace(next_value, row_origins=row_origins,
+                                     column_origins=column_origins, cell_origins=cells)
+                engine.adopt(next_value, sources)
             policy = (
                 "historical_compatibility"
                 if legacy
@@ -335,9 +345,7 @@ def _table_executor(
                 typed_columns.remove(operation["from"])
                 typed_columns.add(operation["to"])
             typed_columns.intersection_update(next_value.headers)
-            current = replace(
-                next_value, row_origins=row_origins, column_origins=column_origins, cell_origins=cells
-            )
+            current = next_value
         used = {ref for refs in current.row_origins for ref in refs}
         current.report = {
             "operations": reports,

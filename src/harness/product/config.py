@@ -148,6 +148,11 @@ class ProductConfig:
     port: int = 8787
     allowed_origins: tuple[str, ...] = ()
     allowed_hosts: tuple[str, ...] = ('localhost', '127.0.0.1', '[::1]')
+    authentication_mode: str = 'oidc'
+    local_login_window_seconds: int = 300
+    local_login_account_limit: int = 12
+    local_login_peer_limit: int = 40
+    local_login_global_limit: int = 300
     issuer: str = ''
     audience: str = ''
     jwks_url: str = ''
@@ -183,6 +188,13 @@ class ProductConfig:
         object.__setattr__(self,'catalog_refresh',CatalogRefreshConfig.parse(self.catalog_refresh))
         object.__setattr__(self,'context_policy',ContextPolicy.parse(self.context_policy))
         _identifier(self.tenant_id, 'tenant_id')
+        if self.authentication_mode not in ('local', 'oidc'):
+            raise ValueError('authentication_mode must be local or oidc')
+        if type(self.local_login_window_seconds) is not int or not 10<=self.local_login_window_seconds<=3600:
+            raise ValueError('local_login_window_seconds must be between 10 and 3600')
+        for key in ('local_login_account_limit','local_login_peer_limit','local_login_global_limit'):
+            if type(getattr(self,key)) is not int or not 1<=getattr(self,key)<=100000:
+                raise ValueError(key+' must be between 1 and 100000')
         _identifier(self.native_host_id, 'native_host_id')
         if self.execution_role not in ('combined', 'api', 'worker'):
             raise ValueError('Invalid execution role')

@@ -68,7 +68,7 @@ def mount_collaboration_routes(app, store, principal, workspace_for, *, max_toke
             raise ProductError('administration_unavailable','L’annuaire de cet espace est indisponible.',503)
         return {'members':store.admin.directory(user.user_id,workspace_id)}
 
-    @app.put('/api/v1/workspaces/{workspace_id}/members/{user_id}')
+    @app.put('/api/v1/workspaces/{workspace_id}/members/{user_id:path}')
     def membership(workspace_id: str, user_id: str, body: MembershipChange, user=Depends(principal)):
         managed_workspace(user, workspace_id)
         if hasattr(store,'admin'):
@@ -86,13 +86,13 @@ def mount_collaboration_routes(app, store, principal, workspace_for, *, max_toke
         if body.active and authorize_share is not None:authorize_share(session_id,user)
         return store.share_session(session_id, user.user_id, **body.model_dump())
 
-    @app.put('/api/v1/sessions/{session_id}/participants/{user_id}')
+    @app.put('/api/v1/sessions/{session_id}/participants/{user_id:path}')
     def participant_update(session_id: str, user_id: str, body: ParticipantChange, user=Depends(principal)):
         owned_sharing_session(session_id, user)
         if body.active and authorize_share is not None:authorize_share(session_id,user)
         return store.share_session(session_id, user.user_id, user_id, **body.model_dump())
 
-    @app.delete('/api/v1/sessions/{session_id}/participants/{user_id}')
+    @app.delete('/api/v1/sessions/{session_id}/participants/{user_id:path}')
     def participant_delete(session_id: str, user_id: str,
                            expected_revision: int = Query(ge=0), user=Depends(principal)):
         owned_sharing_session(session_id, user)

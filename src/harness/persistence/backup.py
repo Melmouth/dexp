@@ -499,7 +499,7 @@ def backup_product(config,destination,*,quiescent=False,object_backend=None,bina
                 cursor.execute("SELECT set_config('harness.namespace',%s,false)",(schema,))
                 cursor.execute("SELECT relname FROM pg_class WHERE relnamespace=%s::regnamespace AND relkind='r'",(schema,))
                 for (table,) in cursor.fetchall():
-                    if table in {'private_auth_state','provider_logins'}:continue
+                    if table in {'private_auth_state','provider_logins','local_auth_tokens'}:continue
                     cursor.execute(sql.SQL('SELECT count(*) FROM {}.{}').format(sql.Identifier(schema),sql.Identifier(table)))
                     counts.append({'schema':schema,'table':table,'rows':cursor.fetchone()[0]})
                 cursor.execute('SELECT to_regclass(%s)',(schema+'.private_artifacts',))
@@ -520,7 +520,7 @@ def backup_product(config,destination,*,quiescent=False,object_backend=None,bina
             objects=_archive_objects(config,objects,destination,object_backend)
             command=[_binary('pg_dump',binary_dir),'--format=custom','--no-owner','--no-privileges','--file',str(archive)]
             for item in inventory:
-                command.extend(['--schema',item['schema'],'--exclude-table-data='+item['schema']+'.private_auth_state','--exclude-table-data='+item['schema']+'.provider_logins'])
+                command.extend(['--schema',item['schema'],'--exclude-table-data='+item['schema']+'.private_auth_state','--exclude-table-data='+item['schema']+'.provider_logins','--exclude-table-data='+item['schema']+'.local_auth_tokens'])
             process=subprocess.run(command,env=environment,capture_output=True,timeout=300)
             if process.returncode:raise RuntimeError('PostgreSQL product archive failed; no backup was declared successful')
     archive.chmod(0o600)
@@ -610,6 +610,9 @@ def restore_product(config,source,*,object_backend=None,binary_dir=None):
                     (session,task,json.dumps({'code':'restore_requires_reconciliation','message':'Cette demande a été interrompue lors de la restauration. Vérifiez les opérations déjà effectuées avant de la relancer.'}),time.time()))
             cursor.execute(sql.SQL("UPDATE {}.decisions SET status='superseded' WHERE status='pending'").format(sql.Identifier(product_schema)))
             cursor.execute(sql.SQL('DELETE FROM {}.native_account_leases').format(sql.Identifier(product_schema)))
+            cursor.execute('SELECT to_regclass(%s)',(product_schema+'.local_auth_tokens',))
+            if cursor.fetchone()[0]:
+                cursor.execute(sql.SQL('DELETE FROM {}.local_auth_tokens').format(sql.Identifier(product_schema)))
             for authority in inventory:
                 schema=authority['schema'];cursor.execute("SELECT set_config('harness.namespace',%s,false)",(schema,))
                 cursor.execute('SELECT to_regclass(%s)',(schema+'.action_authorizations',))
@@ -743,7 +746,7 @@ def _reconcile_local_authority(path,*,product=False,archive_sha256=''):
         db.row_factory=sqlite3.Row
         tables={row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         revision=db.execute('SELECT version_num FROM alembic_version').fetchone()[0] if 'alembic_version' in tables else None
-        if revision not in (None,'0001_state_baseline','0002_state_contracts','0003_product_industrialization','0004_catalog_maintenance','0005_conversation_artifacts','0006_module_synergy',HEAD):
+        if revision not in (None,'0001_state_baseline','0002_state_contracts','0003_product_industrialization','0004_catalog_maintenance','0005_conversation_artifacts','0006_module_synergy','0007_knowledge_retention',HEAD):
             raise ValueError('Unknown SQLite state revision')
         # Offline reconciliation precedes explicit migration. Its trusted
         # connection must satisfy the archived fence, never disable that fence
@@ -762,7 +765,7 @@ def _reconcile_local_authority(path,*,product=False,archive_sha256=''):
                         "reason=excluded.reason,cleared_at=NULL,cleared_by=NULL",(scope,host,job,generation,time.time()))
             active=[tuple(row) for row in db.execute("SELECT id,session_id FROM tasks WHERE status IN('queued','running','waiting','finalizing')")]
             db.execute("UPDATE tasks SET status='interrupted',error_code='restore_requires_reconciliation' WHERE status IN('queued','running','waiting','finalizing')")
-            for table in ('private_auth_state','provider_logins','native_session_state'):
+            for table in ('private_auth_state','provider_logins','local_auth_tokens','native_session_state'):
                 if table in tables:db.execute('DELETE FROM '+table)
             if 'task_dispatch' in tables:db.execute("UPDATE task_dispatch SET status='interrupted',owner=NULL,expires_at=0,checkpoint=NULL,cancel_requested=1 WHERE status IN('queued','running')")
             if 'native_login_dispatch' in tables:db.execute("UPDATE native_login_dispatch SET status='interrupted',owner=NULL,expires_at=0,error_code='restore_requires_reauthentication' WHERE status IN('queued','running')")
@@ -818,7 +821,7 @@ def restore_sqlite_product(config,source,*,object_backend=None,connector_registr
         with closing(sqlite3.connect(archived.as_uri()+'?mode=ro',uri=True)) as db, db:
             tables={row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             revision=db.execute('SELECT version_num FROM alembic_version').fetchone()[0] if 'alembic_version' in tables else None
-            if revision not in (None,'0001_state_baseline','0002_state_contracts','0003_product_industrialization','0004_catalog_maintenance','0005_conversation_artifacts','0006_module_synergy',HEAD):raise ValueError('Unknown SQLite state revision')
+            if revision not in (None,'0001_state_baseline','0002_state_contracts','0003_product_industrialization','0004_catalog_maintenance','0005_conversation_artifacts','0006_module_synergy','0007_knowledge_retention',HEAD):raise ValueError('Unknown SQLite state revision')
             needs_migration |= revision!=HEAD
             if 'harness_schema_contracts' in tables:
                 if config.persistence is not None:

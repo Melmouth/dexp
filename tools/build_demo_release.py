@@ -29,6 +29,7 @@ OPERATOR_FILES = (
     ".env.example",
     "install.ps1",
     "launch-desktop.ps1",
+    "docker-ready.ps1",
     "README.md",
     "DEMO.md",
     "acceptance/scenarios.json",

@@ -105,7 +105,8 @@ def prepare(service, report, *, call_id, context, ttl_seconds=900):
         raise KnowledgeError('knowledge_assistance_private_dependency', 'Ce contrôle dépend de connaissances personnelles.', 403)
     evidence = {key: report[key] for key in ('relation_revision', 'schema_fingerprint', 'source_state',
         'measurements', 'coverage', 'structural_validity', 'aggregation_safety', 'violations',
-        'incomplete_checks', 'limits', 'status') if key in report}
+        'incomplete_checks', 'limits', 'status', 'observed_cardinality', 'expected_cardinality',
+        'scope', 'freshness') if key in report}
     evidence['business_approval'] = False
     measured_state = report.get('source_state')
     if not isinstance(measured_state, dict) or not measured_state.get('read_snapshot'):

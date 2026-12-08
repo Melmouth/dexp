@@ -2,6 +2,7 @@ import type { ChatState, Message, ToolActivity } from "./contracts";
 
 export type TimelineRow =
   | { id: string; sequence: number; kind: "message"; message: Message }
+  | { id: string; sequence: number; kind: "incident"; activity: ToolActivity }
   | { id: string; sequence: number; kind: "work"; activities: ToolActivity[] };
 
 /** Visible messages are chronological boundaries, including streamed commentary. */
@@ -15,12 +16,29 @@ export function timelineRows(
       sequence: message.first_sequence ?? 0,
       message,
     })),
-    ...state.activities.map((activity): TimelineRow => ({
-      id: `activity:${activity.id}`,
-      kind: "work",
-      sequence: activity.first_sequence,
-      activities: [activity],
-    })),
+    ...state.activities
+      .filter(
+        (activity) =>
+          activity.counts_as_operation !== false ||
+          (activity.admission_refused === true &&
+            activity.handler_executed === false &&
+            activity.status === "failed"),
+      )
+      .map((activity): TimelineRow =>
+        activity.counts_as_operation === false
+          ? {
+              id: `activity:${activity.id}`,
+              kind: "incident",
+              sequence: activity.first_sequence,
+              activity,
+            }
+          : {
+              id: `activity:${activity.id}`,
+              kind: "work",
+              sequence: activity.first_sequence,
+              activities: [activity],
+            },
+      ),
   ];
   entries.sort((a, b) => a.sequence - b.sequence || a.id.localeCompare(b.id));
   const rows: TimelineRow[] = [];
@@ -52,7 +70,9 @@ export function timelineRows(
       if (
         (row.kind === "message"
           ? row.message.taskId
-          : row.activities[0]?.task_id) === message.taskId
+          : row.kind === "incident"
+            ? row.activity.task_id
+            : row.activities[0]?.task_id) === message.taskId
       )
         index = position;
     }

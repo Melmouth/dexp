@@ -771,6 +771,24 @@
           "maxLength": 4096,
           "title": "Reason",
           "type": "string"
+        },
+        "policy": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy"
         }
       },
       "required": [
@@ -1048,7 +1066,7 @@
           "type": "string"
         },
         "label": {
-          "maxLength": 100,
+          "maxLength": 256,
           "minLength": 1,
           "title": "Label",
           "type": "string"
@@ -1196,6 +1214,227 @@
         "idempotency_key"
       ],
       "title": "VerificationCommand",
+      "type": "object"
+    },
+    "LocalLogin": {
+      "additionalProperties": false,
+      "properties": {
+        "username": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Username",
+          "type": "string"
+        },
+        "password": {
+          "format": "password",
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Password",
+          "type": "string",
+          "writeOnly": true
+        },
+        "desktop_flow": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Desktop Flow"
+        }
+      },
+      "required": [
+        "username",
+        "password"
+      ],
+      "title": "LocalLogin",
+      "type": "object"
+    },
+    "LocalIdentityCreate": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_revision": {
+          "minimum": 1,
+          "title": "Expected Revision",
+          "type": "integer"
+        },
+        "idempotency_key": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "username": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Username",
+          "type": "string"
+        },
+        "display_name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Display Name",
+          "type": "string"
+        },
+        "password": {
+          "format": "password",
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Password",
+          "type": "string",
+          "writeOnly": true
+        },
+        "force_change": {
+          "default": true,
+          "title": "Force Change",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "expected_revision",
+        "idempotency_key",
+        "username",
+        "display_name",
+        "password"
+      ],
+      "title": "LocalIdentityCreate",
+      "type": "object"
+    },
+    "LocalIdentityUpdate": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_revision": {
+          "minimum": 1,
+          "title": "Expected Revision",
+          "type": "integer"
+        },
+        "idempotency_key": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "username": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Username"
+        },
+        "display_name": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Display Name"
+        },
+        "enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enabled"
+        }
+      },
+      "required": [
+        "expected_revision",
+        "idempotency_key"
+      ],
+      "title": "LocalIdentityUpdate",
+      "type": "object"
+    },
+    "LocalPasswordReset": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_revision": {
+          "minimum": 1,
+          "title": "Expected Revision",
+          "type": "integer"
+        },
+        "idempotency_key": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "password": {
+          "format": "password",
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Password",
+          "type": "string",
+          "writeOnly": true
+        },
+        "force_change": {
+          "default": true,
+          "title": "Force Change",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "expected_revision",
+        "idempotency_key",
+        "password"
+      ],
+      "title": "LocalPasswordReset",
+      "type": "object"
+    },
+    "PersonalPasswordChange": {
+      "additionalProperties": false,
+      "properties": {
+        "current_password": {
+          "format": "password",
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Current Password",
+          "type": "string",
+          "writeOnly": true
+        },
+        "new_password": {
+          "format": "password",
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "New Password",
+          "type": "string",
+          "writeOnly": true
+        },
+        "idempotency_key": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Idempotency Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "current_password",
+        "new_password",
+        "idempotency_key"
+      ],
+      "title": "PersonalPasswordChange",
       "type": "object"
     },
     "KnowledgePolicyCommand": {
